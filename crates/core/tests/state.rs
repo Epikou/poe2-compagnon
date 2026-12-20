@@ -693,9 +693,14 @@ fn ascendancy_points_are_offered_after_a_trial_until_the_next_fight() {
     s.apply(zone("g2_13", 22), 1);
     s.apply(zone("g1_town", 0), 2);
     assert_eq!(offered(&s), Some((1, true)), "sortie de l'epreuve");
+    let due = |s: &GameState| s.snapshot(0).ascend.map(|a| a.due);
+    assert_eq!(due(&s), Some(2));
+    assert_eq!(serde_json::to_value(s.snapshot(0)).unwrap()["ascend"]["due"], 2);
     s.step_ascend(1);
     assert_eq!(offered(&s), Some((2, true)), "deux points par epreuve");
+    assert_eq!(due(&s), Some(1));
     s.step_ascend(1);
+    assert_eq!(due(&s), Some(0));
     assert_eq!(offered(&s), Some((3, false)));
     // Sans reponse, la proposition s'en va au combat suivant sans rien cocher.
     s.apply(zone("g2_13", 22), 3);

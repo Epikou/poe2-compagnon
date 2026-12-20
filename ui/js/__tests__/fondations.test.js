@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { DEFAULTS } from '../bridge.js';
 import { soundFor } from '../alerts.js';
 import { view, store, setIn, addPanel, removePanel, panelIds, PANEL_KEYS } from '../panels.js';
-import { voiceFor } from '../voice.js';
+import { lectures, creeMemoire } from '../voice.js';
 
 describe('un son par evenement', () => {
   const S = { svol: 70, evs: { zone: 'carillon', death: 'none' } };
@@ -64,11 +64,15 @@ describe('plusieurs panneaux', () => {
 describe('voix du conteur : quoi lire', () => {
   const M = { zones: { g1_2: 'g1_2', g2_3: 'g2_3a' }, villes: { g1_town: 'ville_g1_town' }, bonus: { g1_2: 'bonus_g1_2' }, conseils: { survive: ['conseil_survive_1', 'conseil_survive_2'] } };
   const S = { voice: true, vstory: true, vtown: true, vbonus: true, vadvice: true };
-  const snap = (id, extra = {}) => ({ zone: { id }, storyZone: id, ...extra });
+  const snap = (id, extra = {}) => ({ zone: { id }, storyZone: id, tips: [{ kind: 'perm' }], ...extra });
+  const voiceFor = (alerts, sn, s, m, rand, memo = creeMemoire()) => lectures(alerts, sn, s, m, memo, Date.now(), rand).map((x) => x.id);
   it('nouvelle zone : le recit puis le bonus', () => expect(voiceFor(['zone', 'first', 'lore'], snap('g1_2'), S, M)).toEqual(['g1_2', 'bonus_g1_2']));
   it('deux zones au meme recit partagent le fichier', () => expect(voiceFor(['zone', 'first', 'lore'], snap('g2_3'), S, M)).toEqual(['g2_3a']));
-  it('zone deja visitee : rien', () => expect(voiceFor(['zone'], snap('g1_2'), S, M)).toEqual([]));
-  it('premiere arrivee en ville', () => expect(voiceFor(['zone', 'first'], { zone: { id: 'g1_town' }, storyZone: 'g1_1' }, S, M)).toEqual(['ville_g1_town']));
+  it('zone deja visitee, tout entendu : rien', () => {
+    const memo = creeMemoire(JSON.stringify({ '': { 'zone:g1_2': 1, 'recit:g1_2': 1, 'bonus:g1_2': 1 } }));
+    expect(voiceFor(['zone'], snap('g1_2'), S, M, undefined, memo)).toEqual([]);
+  });
+  it('premiere arrivee en ville', () => expect(voiceFor(['zone', 'first'], { zone: { id: 'g1_town' }, storyZone: 'g1_1', tips: [] }, S, M)).toEqual(['ville_g1_town']));
   it('conseil : une variante au hasard', () => {
     const sn = snap('g1_2', { advice: { code: 'survive', n: 2 } });
     expect(voiceFor(['death', 'advice'], sn, S, M, () => 0)).toEqual(['conseil_survive_1']);
@@ -94,13 +98,10 @@ describe('corrections de relecture', () => {
     expect(store(s, 1, { ...C, secs: { ...C.secs, time: false, pts: true } }).panels[0].secs).toMatchObject({ pts: true, time: false, build: true });
   });
   it('l\'extrait de voix prend une lecture qui existe, meme sans recit', async () => {
-    const { sampleId, adviceSpoken } = await import('../voice.js');
+    const { sampleId } = await import('../voice.js');
     expect(sampleId({ zones: {}, villes: { g1_town: 'ville_g1_town' } })).toBe('ville_g1_town');
     expect(sampleId({ zones: { g1_2: 'g1_2' }, villes: { a: 'b' } })).toBe('g1_2');
     expect(sampleId(null)).toBeNull();
-    const M = { conseils: { survive: ['conseil_survive_1'] } };
-    expect(adviceSpoken(['ville_g1_town'], M)).toBe(false);
-    expect(adviceSpoken(['ville_g1_town', 'conseil_survive_1'], M)).toBe(true);
   });
 });
 

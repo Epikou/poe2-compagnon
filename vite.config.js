@@ -10,7 +10,7 @@ export default defineConfig({
     outDir: '../dist',
     emptyOutDir: true,
     target: 'chrome110',
-    rollupOptions: { input: { overlay: resolve('ui/overlay.html'), popup: resolve('ui/popup.html'), aide: resolve('ui/aide.html'), choix: resolve('ui/choix.html') } },
+    rollupOptions: { input: { overlay: resolve('ui/overlay.html'), popup: resolve('ui/popup.html'), aide: resolve('ui/aide.html'), choix: resolve('ui/choix.html'), edition: resolve('ui/edition.html') } },
   },
   test: { root: '.', include: ['ui/js/__tests__/**/*.test.js'], environment: 'node' },
 });

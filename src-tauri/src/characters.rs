@@ -211,6 +211,28 @@ mod tests {
     }
 
     #[test]
+    fn an_older_profile_is_converted_when_it_is_read_and_keeps_its_places() {
+        let dir = tmp("ancien");
+        let store = Store { dir: dir.clone() };
+        let common = dir.join("settings.json");
+        std::fs::write(&common, r#"{"theme":"givre","x":1,"input":"mouse"}"#).unwrap();
+        let file = store.settings_of("Alpha");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(&file, r#"{"theme":"vaal","x":7,"y":8,"input":"pad","secs":{"skills":true,"zone":true},"gx":4,"when":{"zone":"both"},"alt":{"main":{"x":70,"y":80,"secs":{"miss":true}},"panels":[]}}"#).unwrap();
+        let own = CharPrefs { own_settings: true, ..CharPrefs::default() };
+        let (s, _) = settings_for(&store, &common, "Alpha", &own, &Settings::default());
+        assert_eq!((s.theme.as_str(), s.x, s.place.as_str(), s.secs["skills"]), ("vaal", Some(7), "map", false));
+        assert_eq!((s.confs["pad/town"].main.x, s.confs["pad/town"].main.secs["skills"], s.confs["pad/town"].help.gx), (Some(7), true, Some(4)));
+        assert_eq!((s.confs["mouse/map"].main.x, s.confs["mouse/town"].main.y), (Some(70), Some(80)));
+        settings::save(&file, &s).unwrap();
+        assert_eq!(settings_for(&store, &common, "Alpha", &own, &Settings::default()).0, s, "converti une seule fois");
+        // Les communs sont convertis de leur cote.
+        let (s, _) = settings_for(&store, &common, "Beta", &own, &Settings::default());
+        assert_eq!((s.x, s.confs["mouse/town"].main.x), (Some(1), Some(1)));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn prefs_survive_a_round_trip_and_a_broken_file() {
         let dir = tmp("prefs");
         let path = dir.join("personnages.json");

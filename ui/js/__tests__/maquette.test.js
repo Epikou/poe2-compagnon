@@ -6,7 +6,7 @@ import { DEFAULTS } from '../bridge.js';
 import { viewModel, secHtml, townSkills, SECTIONS } from '../sections.js';
 import { MENU, SECS, COLORS, disabledWhy, labelKeys, toggleSection } from '../menu.js';
 import { look, contrast } from '../look.js';
-import { voiceFor, newsIds, speaks, voiceFile } from '../voice.js';
+import { lectures, annonces, creeMemoire, speaks, voiceFile } from '../voice.js';
 import { TUTO_STEPS, tutoKeys } from '../tuto.js';
 
 beforeEach(() => setLang('fr'));
@@ -15,8 +15,8 @@ const snap = { character: { level: 6 }, tips: [], chapters: [], town: true, skil
 const vm = viewModel(snap, DEFAULTS);
 
 describe('« Palier » et « Mes competences » : deux contenus distincts', () => {
-  it('huit contenus, les competences juste apres le palier', () => {
-    expect(SECTIONS).toEqual(['zone', 'miss', 'build', 'skills', 'pts', 'adv', 'lore', 'time']);
+  it('neuf contenus, les competences juste apres le palier, l\'ascendance apres les points', () => {
+    expect(SECTIONS).toEqual(['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore', 'time']);
     expect(DEFAULTS.order).toEqual(SECTIONS);
     expect(DICTS.fr['sec.build']).toBe('Palier');
     expect(DICTS.fr[SECS.skills[0]]).toBe('Mes compétences');
@@ -73,6 +73,8 @@ describe('une couleur par element', () => {
 describe('la voix existe en francais et en anglais', () => {
   const m = { langs: ['fr', 'us'], zones: { z: 'z' }, annonces: { palier: ['a'] } };
   const s = { storyZone: 'z', zone: { id: 'z' } };
+  const voiceFor = (alerts, snapshot, C, manifest) => lectures(alerts, snapshot, C, manifest, creeMemoire()).map((x) => x.id);
+  const newsIds = (news, C, manifest) => annonces(news, {}, s, C, manifest, creeMemoire()).map((x) => x.id);
   it('muette en espagnol, sans toucher au reglage', () => {
     const C = { ...DEFAULTS, lang: 'es' };
     expect(speaks(C, m)).toBe(false);
@@ -84,7 +86,7 @@ describe('la voix existe en francais et en anglais', () => {
     for (const lang of ['fr', 'us']) {
       const C = { ...DEFAULTS, lang };
       expect(voiceFor(['lore'], s, C, m)).toEqual(['z']);
-      expect(newsIds(['palier'], C, m, () => 0)).toEqual(['a']);
+      expect(newsIds(['palier'], C, m)).toEqual(['a']);
       expect(voiceFile('z', C)).toBe(`./voix/${lang}/z.ogg`);
     }
   });

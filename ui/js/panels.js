@@ -2,9 +2,9 @@
 // Plusieurs panneaux : le principal garde ses reglages a la racine, les autres dans `panels`.
 // Chaque panneau a sa forme (format, sections, taille, place) ; tout le reste (theme, sons, voix...) est commun.
 
-export const PANEL_KEYS = ['mode', 'rows', 'pdir', 'secs', 'order', 'fs', 'anchor', 'vanchor', 'w', 'pw', 'ph', 'lw', 'x', 'y', 'dens'];
+export const PANEL_KEYS = ['mode', 'rows', 'pdir', 'secs', 'order', 'fs', 'anchor', 'vanchor', 'w', 'pw', 'ph', 'lw', 'x', 'y', 'rw', 'rh', 'dens'];
 export const MAX_PANELS = 7;
-const SECTIONS = ['zone', 'miss', 'build', 'skills', 'pts', 'adv', 'lore', 'time'];
+const SECTIONS = ['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore', 'time'];
 
 const find = (settings, id) => (id > 0 ? (settings.panels || []).find((p) => p.id === id) : null);
 
@@ -87,7 +87,7 @@ export function addPanel(settings) {
   let id = 1;
   while (panels.some((p) => p.id === id)) id += 1;
   const secs = Object.fromEntries(SECTIONS.map((s) => [s, s === take.name]));
-  const panel = { id, mode: 'panel', rows: 1, pdir: 'down', secs, order: [...SECTIONS], fs: settings.fs || 15, anchor: 'left', vanchor: 'top', w: {}, pw: 300, ph: 0, lw: 0, x: null, y: null, dens: 'normal' };
+  const panel = { id, mode: 'panel', rows: 1, pdir: 'down', secs, order: [...SECTIONS], fs: settings.fs || 15, anchor: 'left', vanchor: 'top', w: {}, pw: 300, ph: 0, lw: 0, x: null, y: null, rw: null, rh: null, dens: 'normal' };
   const base = take.from == null ? settings : setIn(settings, take.from, `secs.${take.name}`, false);
   return { ...base, panels: [...(base.panels || []), panel] };
 }

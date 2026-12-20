@@ -1,10 +1,11 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
-//! Deux dispositions : une quand une manette est branchee, une au clavier et a la souris.
+//! Quatre configurations : avec une manette ou au clavier et a la souris, en ville ou en map.
 //! Celles de depart ont ete faites sur un ecran 2560 x 1440 ; elles sont recalculees pour l'ecran du joueur.
 
 use crate::geometry::Rect;
-use crate::settings::{self, Layout, Panel, Settings};
+use crate::settings::{self, Conf, Help, Panel, Settings};
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
 /// Disposition et apparence d'une installation neuve.
@@ -18,7 +19,7 @@ const GAP: i32 = 8;
 /// Une manette sans fil se coupe parfois un instant : on attend qu'elle soit vraiment la (ou partie).
 const STEADY: Duration = Duration::from_secs(2);
 
-/// Nom de la disposition : celle de la manette, ou celle du clavier et de la souris.
+/// Nom de la commande : celle de la manette, ou celle du clavier et de la souris.
 pub fn input_name(pad: bool) -> &'static str {
     if pad {
         "pad"
@@ -45,9 +46,22 @@ impl Steady {
     }
 }
 
-/// La disposition affichee en ce moment.
-pub fn layout_of(s: &Settings) -> Layout {
-    Layout {
+fn place_name(town: bool) -> &'static str {
+    if town {
+        "town"
+    } else {
+        "map"
+    }
+}
+
+/// Nom d'une configuration : "pad/town", "mouse/map"...
+pub fn key(input: &str, place: &str) -> String {
+    format!("{input}/{place}")
+}
+
+/// La configuration affichee en ce moment.
+pub fn conf_of(s: &Settings) -> Conf {
+    Conf {
         main: Panel {
             id: 1,
             dens: s.dens.clone(),
@@ -69,35 +83,127 @@ pub fn layout_of(s: &Settings) -> Layout {
             rh: s.rh,
         },
         panels: s.panels.clone(),
+        help: Help {
+            haide: s.haide,
+            hgame: s.hgame.clone(),
+            hctl: s.hctl.clone(),
+            hmode: s.hmode.clone(),
+            hfs: s.hfs,
+            hx: s.hx,
+            hy: s.hy,
+            hrw: s.hrw,
+            hrh: s.hrh,
+            gx: s.gx,
+            gy: s.gy,
+            grw: s.grw,
+            grh: s.grh,
+        },
     }
 }
 
-pub fn set_layout(s: &mut Settings, l: Layout) {
-    let m = l.main;
+pub fn set_conf(s: &mut Settings, c: Conf) {
+    let m = c.main;
     (s.dens, s.mode, s.rows, s.pdir) = (m.dens, m.mode, m.rows, m.pdir);
     (s.secs, s.order, s.fs) = (m.secs, m.order, m.fs);
     (s.anchor, s.vanchor, s.w) = (m.anchor, m.vanchor, m.w);
     (s.pw, s.ph, s.lw) = (m.pw, m.ph, m.lw);
     (s.x, s.y, s.rw, s.rh) = (m.x, m.y, m.rw, m.rh);
-    s.panels = l.panels;
+    s.panels = c.panels;
+    let h = c.help;
+    (s.haide, s.hgame, s.hctl, s.hmode, s.hfs) = (h.haide, h.hgame, h.hctl, h.hmode, h.hfs);
+    (s.hx, s.hy, s.hrw, s.hrh) = (h.hx, h.hy, h.hrw, h.hrh);
+    (s.gx, s.gy, s.grw, s.grh) = (h.gx, h.gy, h.grw, h.grh);
 }
 
-/// La manette vient d'etre branchee ou debranchee : l'autre disposition prend la place, celle-ci est gardee.
-/// Rend vrai si ce qui est enregistre a change.
-pub fn follow(s: &mut Settings, pad: bool) -> bool {
-    let input = input_name(pad);
-    if !s.per_input || s.input == input {
-        return false;
+/// La configuration de cette commande a cet endroit. Elle n'existe pas encore : celle de l'autre commande au meme endroit, sinon celle d'a present.
+pub fn conf_at(s: &Settings, pad: bool, town: bool) -> Conf {
+    let place = place_name(town);
+    let find = |pad| {
+        let k = key(input_name(pad), place);
+        if k == key(&s.input, &s.place) {
+            Some(conf_of(s))
+        } else {
+            s.confs.get(&k).cloned()
+        }
+    };
+    find(pad).or_else(|| find(!pad)).unwrap_or_else(|| conf_of(s))
+}
+
+/// La manette vient d'etre branchee ou debranchee, ou le joueur change d'endroit (`town` ; `None` : zone inconnue) :
+/// la configuration voulue prend la place, celle d'avant est gardee. Rend vrai si ce qui est enregistre a change.
+pub fn follow(s: &mut Settings, pad: bool, town: Option<bool>) -> bool {
+    let mut changed = false;
+    if !matches!(s.input.as_str(), "pad" | "mouse") {
+        // Reglages d'avant cette option : leur configuration est celle de la commande presente, rien ne bouge.
+        s.input = input_name(pad).into();
+        // La migration avait range la meme chose pour les deux commandes : une seule suffit, l'autre suivra.
+        for place in ["town", "map"] {
+            let other = key(input_name(!pad), place);
+            if s.confs.contains_key(&other) && s.confs.get(&other) == s.confs.get(&key(&s.input, place)) {
+                s.confs.remove(&other);
+            }
+        }
+        let active = key(&s.input, &s.place);
+        s.confs.remove(&active);
+        changed = true;
     }
-    // Reglages d'avant cette option : leur disposition vaut pour les deux, rien ne bouge.
-    if matches!(s.input.as_str(), "pad" | "mouse") {
-        let now = layout_of(s);
-        let next = s.alt.take().unwrap_or_else(|| now.clone());
-        s.alt = Some(now);
-        set_layout(s, next);
+    let pad = if s.per_input { pad } else { s.input == "pad" };
+    let town = town.unwrap_or(s.place == "town");
+    let (from, to) = (key(&s.input, &s.place), key(input_name(pad), place_name(town)));
+    if from == to {
+        return changed;
     }
-    s.input = input.into();
+    let next = conf_at(s, pad, town);
+    let now = conf_of(s);
+    s.confs.insert(from, now);
+    s.confs.remove(&to);
+    set_conf(s, next);
+    (s.input, s.place) = (input_name(pad).into(), place_name(town).into());
     true
+}
+
+/// Ce que le mode edition enregistre : `{ perInput, hl, hsym, input, confs }`. Tout est nettoye comme un fichier lu.
+/// Une configuration illisible : erreur, et rien ne change. `pad` et `town` disent laquelle afficher ensuite.
+pub fn apply_edit(s: &mut Settings, edited: Value, pad: bool, town: Option<bool>) -> Result<(), String> {
+    let given = edited.get("confs").and_then(Value::as_object).ok_or("configurations absentes")?;
+    let mut next = s.clone();
+    next.per_input = edited.get("perInput").and_then(Value::as_bool).unwrap_or(s.per_input);
+    let input = match edited.get("input").and_then(Value::as_str) {
+        Some(i @ ("pad" | "mouse")) => i,
+        _ if matches!(s.input.as_str(), "pad" | "mouse") => &s.input,
+        _ => input_name(pad),
+    };
+    // Memes regles que le fichier pour la couleur et les symboles ; absents, ils ne changent pas.
+    let look = |name: &str, old: &str| edited.get(name).cloned().unwrap_or_else(|| json!(old));
+    let look = settings::merge_with_defaults(json!({ "confs": {}, "hl": look("hl", &s.hl), "hsym": look("hsym", &s.hsym) }));
+    (next.hl, next.hsym) = (look.hl, look.hsym);
+    let inputs: &[&str] = if next.per_input { &["pad", "mouse"] } else { &[input] };
+    let mut confs = BTreeMap::new();
+    let mut read = false;
+    for (input, town) in inputs.iter().flat_map(|i| [(*i, true), (*i, false)]) {
+        let k = key(input, place_name(town));
+        let conf = match given.get(&k) {
+            Some(raw) => {
+                read = true;
+                settings::merge_conf(raw).ok_or_else(|| format!("configuration illisible : {k}"))?
+            }
+            // Pas envoyee : elle reste comme elle etait.
+            None => conf_at(s, input == "pad", town),
+        };
+        confs.insert(k, conf);
+    }
+    if !read {
+        return Err("aucune configuration".into());
+    }
+    next.input = if next.per_input { input_name(pad) } else { input }.into();
+    if let Some(town) = town {
+        next.place = place_name(town).into();
+    }
+    let active = confs.remove(&key(&next.input, &next.place)).ok_or("configuration absente")?;
+    set_conf(&mut next, active);
+    next.confs = confs;
+    *s = next;
+    Ok(())
 }
 
 fn start() -> Value {
@@ -139,8 +245,8 @@ fn fit(p: &mut Panel, screen: Rect, dpi: f64, taken: &mut Vec<Rect>) {
 }
 
 /// La disposition de depart pour cet ecran.
-pub fn start_layout(pad: bool, screen: Rect, dpi: f64) -> Layout {
-    let mut l: Layout = settings::merge_layout(&start()[input_name(pad)]).expect("la disposition de depart est complete");
+fn start_layout(pad: bool, screen: Rect, dpi: f64) -> Conf {
+    let mut l = settings::merge_conf(&start()[input_name(pad)]).expect("la disposition de depart est complete");
     let mut taken = Vec::new();
     fit(&mut l.main, screen, dpi, &mut taken);
     for p in &mut l.panels {
@@ -149,7 +255,13 @@ pub fn start_layout(pad: bool, screen: Rect, dpi: f64) -> Layout {
     l
 }
 
-/// Reglages d'une installation neuve : apparence et dispositions de depart.
+/// Et ce qu'elle montre a cet endroit : les competences, en ville seulement.
+fn start_conf(pad: bool, town: bool, screen: Rect, dpi: f64) -> Conf {
+    let when = BTreeMap::from([("skills".to_string(), "town".to_string())]);
+    settings::at_place(start_layout(pad, screen, dpi), &when, place_name(town))
+}
+
+/// Reglages d'une installation neuve : apparence et configurations de depart.
 /// Ce qui tient au joueur (langue, tutoriel, menu complet, journaux, build) vient de `from`.
 pub fn start_settings(from: &Settings, pad: bool, screen: Rect, dpi: f64) -> Settings {
     let mut raw = json!(Settings::default());
@@ -162,32 +274,51 @@ pub fn start_settings(from: &Settings, pad: bool, screen: Rect, dpi: f64) -> Set
     s.per_input = true;
     let k = f64::from(screen.h) / f64::from(MODEL.h);
     s.hfs = ((f64::from(s.hfs) * k).max(READABLE) / dpi).round().clamp(10.0, 34.0) as u32;
-    set_layout(&mut s, start_layout(pad, screen, dpi));
-    s.alt = Some(start_layout(!pad, screen, dpi));
-    s.input = input_name(pad).into();
+    let help = conf_of(&s).help;
+    (s.input, s.place) = (input_name(pad).into(), from.place.clone());
+    s.confs.clear();
+    for (pad, town) in [(true, true), (true, false), (false, true), (false, false)] {
+        let conf = Conf { help: help.clone(), ..start_conf(pad, town, screen, dpi) };
+        let k = key(input_name(pad), place_name(town));
+        if k == key(&s.input, &s.place) {
+            set_conf(&mut s, conf);
+        } else {
+            s.confs.insert(k, conf);
+        }
+    }
     s
 }
 
-/// Place et taille de depart pour les panneaux du joueur ; ce qu'ils affichent ne change pas.
-/// Rend les panneaux que la disposition de depart ne connait pas.
-pub fn replace_panels(s: &mut Settings, pad: bool, screen: Rect, dpi: f64) -> Vec<u32> {
+/// Place et taille de depart pour les panneaux du joueur, en ville comme en map ; ce qu'ils affichent ne change pas.
+/// Ceux que la disposition de depart ne connait pas vont en escalier, en haut a gauche.
+pub fn replace_panels(s: &mut Settings, pad: bool, screen: Rect, dpi: f64) {
     fn put(to: &mut Panel, from: &Panel) {
         (to.x, to.y, to.rw, to.rh) = (from.x, from.y, from.rw, from.rh);
         (to.pw, to.ph, to.lw, to.w) = (from.pw, from.ph, from.lw, from.w.clone());
         (to.anchor, to.vanchor, to.pdir) = (from.anchor.clone(), from.vanchor.clone(), from.pdir.clone());
     }
     let model = start_layout(pad, screen, dpi);
-    let mut l = layout_of(s);
-    put(&mut l.main, &model.main);
-    let mut unknown = Vec::new();
-    for (i, p) in l.panels.iter_mut().enumerate() {
-        match model.panels.get(i) {
-            Some(m) => put(p, m),
-            None => unknown.push(p.id),
+    let replace = |c: &mut Conf| {
+        put(&mut c.main, &model.main);
+        let mut step = 0;
+        for p in &mut c.panels {
+            // Par numero : le meme panneau va au meme endroit en ville et en map.
+            if let Some(m) = model.panels.iter().find(|m| m.id == p.id) {
+                put(p, m);
+            } else {
+                (p.x, p.y) = (Some(screen.x + 60 + step), Some(screen.y + 60 + 2 * step));
+                step += 40;
+            }
+        }
+    };
+    let mut now = conf_of(s);
+    replace(&mut now);
+    set_conf(s, now);
+    for place in ["town", "map"] {
+        if let Some(c) = s.confs.get_mut(&key(input_name(pad), place)) {
+            replace(c);
         }
     }
-    set_layout(s, l);
-    unknown
 }
 
 #[cfg(test)]
@@ -200,7 +331,7 @@ mod tests {
     fn at(w: u32, h: u32) -> Rect {
         Rect { x: 0, y: 0, w, h }
     }
-    fn all(l: &Layout) -> Vec<&Panel> {
+    fn all(l: &Conf) -> Vec<&Panel> {
         std::iter::once(&l.main).chain(&l.panels).collect()
     }
     fn place(p: &Panel) -> (i32, i32, i32, i32) {
@@ -255,43 +386,156 @@ mod tests {
     }
 
     #[test]
-    fn a_new_player_keeps_his_language_and_gets_both_layouts() {
+    fn a_new_player_keeps_his_language_and_gets_the_four_configurations() {
         let from = Settings { lang: "es".into(), log_path: Some("X:/Client.txt".into()), ..Settings::default() };
         let s = start_settings(&from, false, at(1920, 1080), 1.0);
         assert_eq!((s.lang.as_str(), s.log_path.as_deref(), s.tuto, s.advanced, s.build_source.as_str()), ("es", Some("X:/Client.txt"), false, false, "default"));
-        assert_eq!((s.input.as_str(), s.per_input, s.bg.as_str(), s.c_title.as_str()), ("mouse", true, "ardoise", "#ba974f"));
-        assert_eq!(layout_of(&s), start_layout(false, at(1920, 1080), 1.0));
-        assert_eq!(s.alt, Some(start_layout(true, at(1920, 1080), 1.0)));
+        assert_eq!((s.input.as_str(), s.place.as_str(), s.per_input, s.bg.as_str(), s.c_title.as_str()), ("mouse", "map", true, "ardoise", "#ba974f"));
+        assert_eq!(s.confs.keys().collect::<Vec<_>>(), ["mouse/town", "pad/map", "pad/town"]);
+        for (pad, town) in [(true, true), (true, false), (false, true), (false, false)] {
+            let c = conf_at(&s, pad, town);
+            assert_eq!(all(&c).iter().filter(|p| p.secs["skills"]).count(), usize::from(town), "competences en ville seulement");
+            assert_eq!(all(&c).iter().filter(|p| p.secs["pts"] && p.secs["asc"]).count(), 1);
+            let model = start_layout(pad, at(1920, 1080), 1.0);
+            assert_eq!(all(&c).iter().map(|p| place(p)).collect::<Vec<_>>(), all(&model).iter().map(|p| place(p)).collect::<Vec<_>>());
+            assert_eq!((c.help.hfs, c.help.haide), (12, true));
+        }
         assert_eq!(settings::parse(&serde_json::to_string(&s).unwrap()), s, "relu a l'identique");
+        // Remis a neuf en ville : c'est la configuration de la ville qui s'affiche.
+        let s = start_settings(&Settings { place: "town".into(), ..from }, true, MODEL, 1.0);
+        assert_eq!((s.place.as_str(), s.confs.contains_key("pad/town"), s.confs.len()), ("town", false, 3));
     }
 
     #[test]
-    fn plugging_the_pad_swaps_layouts_and_each_keeps_its_changes() {
+    fn each_command_and_each_place_keeps_its_changes() {
         let mut s = start_settings(&Settings::default(), false, MODEL, 1.0);
-        assert!(!follow(&mut s, false), "rien n'a change");
-        s.x = Some(7);
+        assert!(!follow(&mut s, false, Some(false)) && !follow(&mut s, false, None), "rien n'a change");
+        let before = s.clone();
         s.theme = "givre".into();
-        assert!(follow(&mut s, true));
-        assert_eq!((s.x, s.input.as_str(), s.theme.as_str()), (Some(353), "pad", "givre"));
-        s.x = Some(9);
-        assert!(follow(&mut s, false));
-        assert_eq!(s.x, Some(7));
-        assert!(follow(&mut s, true));
-        assert_eq!(s.x, Some(9));
-        s.per_input = false;
-        assert!(!follow(&mut s, false));
-        assert_eq!(s.x, Some(9), "option coupee : une seule disposition");
+        // Chaque configuration recoit sa marque (place, et aide manette).
+        for (n, (pad, town)) in [(false, false), (false, true), (true, true), (true, false)].into_iter().enumerate() {
+            assert_eq!(follow(&mut s, pad, Some(town)), n > 0);
+            (s.x, s.gx) = (Some(n as i32), Some(100 + n as i32));
+            assert_eq!(s.confs.len(), 3);
+            assert!(!s.confs.contains_key(&key(&s.input, &s.place)));
+        }
+        for (n, (pad, town)) in [(false, false), (false, true), (true, true), (true, false)].into_iter().enumerate() {
+            assert_eq!(conf_at(&s, pad, town).main.x, Some(n as i32));
+            assert!(follow(&mut s, pad, Some(town)));
+            assert_eq!((s.x, s.gx, s.theme.as_str()), (Some(n as i32), Some(100 + n as i32), "givre"));
+        }
+        // Zone inconnue : on reste au meme endroit.
+        follow(&mut s, true, Some(true));
+        assert!(follow(&mut s, false, None));
+        assert_eq!((s.x, s.place.as_str(), s.input.as_str()), (Some(1), "town", "mouse"));
+        // Un aller-retour sans toucher a rien ne change rien.
+        let mut t = before.clone();
+        follow(&mut t, true, Some(true));
+        follow(&mut t, false, Some(false));
+        assert_eq!(t, before);
     }
 
     #[test]
-    fn older_settings_keep_their_layout_for_both() {
-        let mut s = settings::merge_with_defaults(json!({"lang": "fr", "x": 50, "y": 60}));
-        assert_eq!((s.input.as_str(), s.per_input), ("", true));
-        assert!(follow(&mut s, false));
-        assert_eq!((s.x, s.input.as_str()), (Some(50), "mouse"));
-        assert!(follow(&mut s, true));
-        assert_eq!(s.x, Some(50));
+    fn with_the_option_off_only_the_place_counts() {
+        let mut s = start_settings(&Settings::default(), true, MODEL, 1.0);
+        s.per_input = false;
+        assert!(!follow(&mut s, false, Some(false)));
+        assert!(follow(&mut s, false, Some(true)));
+        assert_eq!((s.input.as_str(), s.place.as_str()), ("pad", "town"));
+    }
+
+    #[test]
+    fn older_settings_keep_their_panels_for_both_commands() {
+        for (pad, name) in [(false, "mouse"), (true, "pad")] {
+            for per_input in [true, false] {
+                let mut s = settings::merge_with_defaults(json!({"lang": "fr", "x": 50, "y": 60, "perInput": per_input}));
+                assert_eq!((s.input.as_str(), s.place.as_str()), ("", "map"));
+                let before = conf_of(&s);
+                assert!(follow(&mut s, pad, None));
+                assert_eq!((s.input.as_str(), s.confs.keys().cloned().collect::<Vec<_>>()), (name, vec![key(name, "town")]));
+                assert_eq!(conf_of(&s), before, "rien ne bouge");
+                assert!(follow(&mut s, pad, Some(true)));
+                assert!(s.secs["skills"]);
+                // L'autre commande part de la meme chose, endroit par endroit.
+                let town = conf_of(&s);
+                assert_eq!(follow(&mut s, !pad, Some(true)), per_input);
+                assert_eq!(conf_of(&s), town);
+                assert!(follow(&mut s, !pad, Some(false)));
+                assert_eq!(conf_of(&s), before);
+            }
+        }
         assert_eq!(Settings::default().input, "new");
+    }
+
+    #[test]
+    fn a_missing_configuration_falls_back() {
+        let mut s = start_settings(&Settings::default(), true, MODEL, 1.0);
+        s.confs.remove("mouse/town");
+        s.confs.remove("mouse/map");
+        assert_eq!(conf_at(&s, false, true), s.confs["pad/town"]);
+        assert_eq!(conf_at(&s, false, false), conf_of(&s));
+        s.confs.clear();
+        assert_eq!(conf_at(&s, false, true), conf_of(&s));
+    }
+
+    /// Ce que la page envoie : les quatre configurations, chacune avec sa marque.
+    fn edited(s: &Settings) -> Value {
+        let mut confs = serde_json::Map::new();
+        for (n, (pad, town)) in [(true, true), (true, false), (false, true), (false, false)].into_iter().enumerate() {
+            let mut c = conf_at(s, pad, town);
+            (c.main.x, c.help.hx) = (Some(-1000 - n as i32), Some(n as i32));
+            confs.insert(key(input_name(pad), place_name(town)), json!(c));
+        }
+        json!({"perInput": true, "hl": "#FF9D2E", "hsym": "xbox", "input": "pad", "confs": confs})
+    }
+
+    #[test]
+    fn saving_the_edition_replaces_every_configuration() {
+        let start = start_settings(&Settings::default(), true, MODEL, 1.0);
+        let mut s = start.clone();
+        apply_edit(&mut s, edited(&start), false, Some(true)).unwrap();
+        assert_eq!((s.input.as_str(), s.place.as_str(), s.x, s.hx, s.y), ("mouse", "town", Some(-1002), Some(2), Some(1179)));
+        assert_eq!((s.hl.as_str(), s.hsym.as_str(), s.theme.as_str()), ("#ff9d2e", "xbox", start.theme.as_str()));
+        assert_eq!(s.confs.iter().map(|(k, c)| (k.as_str(), c.main.x.unwrap())).collect::<Vec<_>>(), [("mouse/map", -1003), ("pad/map", -1001), ("pad/town", -1000)]);
+        assert_eq!(settings::parse(&serde_json::to_string(&s).unwrap()), s);
+        // Zone inconnue : l'endroit d'avant.
+        let mut s = start.clone();
+        apply_edit(&mut s, edited(&start), true, None).unwrap();
+        assert_eq!((s.place.as_str(), s.x), ("map", Some(-1001)));
+    }
+
+    #[test]
+    fn the_same_panels_for_both_commands_forget_the_other_one() {
+        let start = start_settings(&Settings::default(), false, MODEL, 1.0);
+        let mut e = edited(&start);
+        e["perInput"] = json!(false);
+        e["confs"].as_object_mut().unwrap().retain(|k, _| k.starts_with("pad/"));
+        let mut s = start.clone();
+        apply_edit(&mut s, e, false, Some(false)).unwrap();
+        assert_eq!((s.per_input, s.input.as_str(), s.x), (false, "pad", Some(-1001)));
+        assert_eq!(s.confs.keys().collect::<Vec<_>>(), ["pad/town"]);
+    }
+
+    #[test]
+    fn a_broken_edition_changes_nothing() {
+        let start = start_settings(&Settings::default(), true, MODEL, 1.0);
+        let mut broken = edited(&start);
+        broken["confs"]["mouse/town"] = json!({"main": "x"});
+        for e in [Value::Null, json!({}), json!({"confs": {}}), json!({"confs": {"pirate": {}}}), broken] {
+            let mut s = start.clone();
+            assert!(apply_edit(&mut s, e, true, Some(true)).is_err());
+            assert_eq!(s, start);
+        }
+        // Une configuration pas envoyee reste telle quelle ; les valeurs folles sont nettoyees.
+        let mut e = edited(&start);
+        e["confs"].as_object_mut().unwrap().remove("mouse/map");
+        e["confs"]["pad/map"]["main"]["fs"] = json!(900);
+        e["confs"]["pad/map"]["help"]["hgame"] = json!("geant");
+        e["hl"] = json!("rouge");
+        let mut s = start.clone();
+        apply_edit(&mut s, e, true, Some(false)).unwrap();
+        assert_eq!(s.confs["mouse/map"], start.confs["mouse/map"]);
+        assert_eq!((s.fs, s.hgame.as_str(), s.hl.as_str()), (15, "compact", "#22d3ee"));
     }
 
     #[test]
@@ -317,8 +561,16 @@ mod tests {
         let mut third = s.panels[0].clone();
         third.id = 9;
         s.panels.push(third);
-        assert_eq!(replace_panels(&mut s, true, MODEL, 1.0), [9]);
+        let town = s.confs.get_mut("pad/town").unwrap();
+        (town.main.x, town.panels[0].x) = (Some(3), Some(3));
+        town.panels.remove(1);
+        s.confs.get_mut("mouse/map").unwrap().main.x = Some(5);
+        replace_panels(&mut s, true, MODEL, 1.0);
         assert_eq!((s.x, s.panels[0].y), (Some(353), Some(754)));
+        assert_eq!((s.panels[2].x, s.panels[2].y), (Some(60), Some(60)), "inconnu : en haut a gauche");
+        let town = &s.confs["pad/town"];
+        assert_eq!((town.main.x, town.panels[0].x, town.panels.len()), (Some(353), Some(2184), 1));
+        assert_eq!(s.confs["mouse/map"].main.x, Some(5), "l'autre commande ne bouge pas");
         assert!(s.secs["time"]);
     }
 

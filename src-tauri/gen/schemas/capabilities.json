@@ -1,1 +1,1 @@
-{"default":{"identifier":"default","description":"Droits des deux fenetres du compagnon","local":true,"windows":["overlay","popup","aide","choix","panel-*"],"permissions":["core:default","core:event:default"]}}
+{"default":{"identifier":"default","description":"Droits des fenetres du compagnon","local":true,"windows":["overlay","popup","aide","choix","edition","panel-*"],"permissions":["core:default","core:event:default"]}}

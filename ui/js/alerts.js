@@ -35,7 +35,7 @@ const replay = (el, c) => { if (!el) return; el.classList.remove(c); void el.off
 export function trigger(alerts, settings, win, level) {
   const sec = (n) => win.querySelector(`[data-sec=${n}]`);
   const flash = win.querySelector('.flash');
-  if (alerts.includes('zone') && settings.fx && settings.trans) ['zone', 'miss', 'build', 'pts', 'adv', ...(alerts.includes('lore') ? ['lore'] : [])].forEach((n) => replay(sec(n), 'swap'));
+  if (alerts.includes('zone') && settings.fx && settings.trans) ['zone', 'miss', 'build', 'pts', 'asc', 'adv', ...(alerts.includes('lore') ? ['lore'] : [])].forEach((n) => replay(sec(n), 'swap'));
   if (alerts.includes('level') && settings.fx) {
     replay(win.querySelector('.lv'), 'lvup');
     // Nouveau niveau : un nouveau point passif a prendre.

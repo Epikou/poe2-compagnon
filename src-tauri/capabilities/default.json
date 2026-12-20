@@ -1,12 +1,13 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Droits des deux fenetres du compagnon",
+  "description": "Droits des fenetres du compagnon",
   "windows": [
     "overlay",
     "popup",
     "aide",
     "choix",
+    "edition",
     "panel-*"
   ],
   "permissions": [

@@ -4,7 +4,17 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./art/polices/polices.css">
 <link rel="stylesheet" href="./css/jetons.css">
-<link rel="stylesheet" href="./css/popup.css"></head>
+<link rel="stylesheet" href="./css/popup.css">
+<style>
+/* journal introuvable : la place du message est reservee, la fenetre ne change jamais de taille */
+.menu.choix.journal{width:460px}
+.journal .ltext{margin:0 0 4px;font-size:13px;line-height:1.5;color:var(--text)}
+.journal .lfield{display:block;margin-top:14px;font-size:12px;color:var(--dim)}
+.journal .lfield input{margin-top:5px}
+.journal .bmsg,.journal .bmsg:empty{display:block;min-height:34px}
+.journal .act.padcur{border-color:var(--accent);box-shadow:0 0 0 2px var(--win),0 0 0 4px var(--accent)}
+.journal .act.padcur:not(.go){background:var(--soft);color:var(--text)}
+</style></head>
 <body><div id="root"></div>
 <script type="module" src="./js/choix.js"></script>
 </body></html>

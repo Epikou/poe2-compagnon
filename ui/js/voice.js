@@ -10,25 +10,6 @@ export const speaks = (settings, m) => !voiceLang(settings) || (m?.langs || VOIC
 /** Le fichier d'une lecture, dans la langue de la voix. */
 export const voiceFile = (id, settings) => `./voix/${VOICES.includes(voiceLang(settings)) ? voiceLang(settings) : VOICES[0]}/${id}.ogg`;
 
-/** Les lectures a enchainer pour ces alertes. `manifest` : ce qui existe en audio. */
-export function voiceFor(alerts, snap, settings, manifest, rand = Math.random, toldAt = () => -Infinity) {
-  if (!settings?.voice || !manifest || !snap || !speaks(settings, manifest)) return [];
-  const out = [];
-  const zone = snap.zone?.id;
-  if (alerts.includes('lore') && settings.vstory && manifest.zones?.[snap.storyZone]) out.push(manifest.zones[snap.storyZone]);
-  if (alerts.includes('first')) {
-    if (settings.vtown && manifest.villes?.[zone]) out.push(manifest.villes[zone]);
-    if (settings.vbonus && manifest.bonus?.[zone]) out.push(manifest.bonus[zone]);
-  } else if (alerts.includes('zone') && settings.vbonus && manifest.reste?.[zone] && (snap.tips || []).some((x) => x.kind === 'perm') && Date.now() - toldAt(zone) > REMIND) {
-    // De retour dans une zone : on ne relit que le bonus permanent qui n'est pas coche.
-    out.push(manifest.reste[zone]);
-  }
-  if (alerts.includes('advice') && settings.vadvice) out.push(...one(adviceLines(snap, manifest), rand));
-  return out;
-}
-/** Un rappel (ce qui reste dans une zone, un choix a y faire) n'est redit qu'apres ce delai. */
-export const REMIND = 1800000;
-const one = (list, rand) => (list?.length ? [list[Math.min(list.length - 1, Math.floor(rand() * list.length))]] : []);
 /** « Inutile de tout nettoyer » n'est vrai qu'une fois faites les lignes « A ne pas rater » : s'il y en a, le conseil le precise. */
 function adviceLines(snap, manifest) {
   const code = snap.advice?.code;
@@ -39,10 +20,9 @@ function adviceLines(snap, manifest) {
 // ---------- annonces : ce qui vient d'apparaitre dans le build ----------
 /**
  * Compare l'etat a ce qu'on en savait (`mem`) : ascendance proposee, point cle a prendre, palier atteint, competences a jour en ville,
- * recompense a choisir dans cette zone. `known` : la derniere liste de competences annoncee pour ce personnage.
- * Au premier etat recu, et quand le personnage change, on prend note sans rien dire.
+ * recompense a choisir dans cette zone. Au premier etat recu, et quand le personnage change, on prend note sans rien dire.
  */
-export function buildNews(mem, snap, known = '') {
+export function buildNews(mem, snap) {
   const p = snap?.passive;
   const step = snap?.buildStep;
   const level = snap?.character?.level;
@@ -50,21 +30,13 @@ export function buildNews(mem, snap, known = '') {
     who: snap?.character?.name || '',
     ascend: !!snap?.ascend?.offered,
     keystone: p?.kind === 'k' && p.due > 0 ? `${p.number}:${p.name}` : '',
-    palier: step && level != null && step.level <= level ? `${step.index}` : '',
+    palier: step && level != null && step.level <= level ? `${step.index}:${step.level}:${step.skill?.us ?? ''}` : '', // le numero seul ne dit pas de quel build
     skills: (snap?.town ? snap.skills || [] : []).map((s) => `${s.name}+${(s.supports || []).join('+')}`).join('|'),
     choice: (snap?.tips || []).some((x) => x.pick?.length) ? snap.zone?.id || '' : '',
   };
   if (!mem || mem.who !== now.who) return { mem: now, news: [] };
-  const news = ['ascend', 'keystone', 'palier', 'choice'].filter((k) => now[k] && now[k] !== mem[k]);
-  if (now.skills && now.skills !== mem.skills && now.skills !== known) news.push('skills');
-  return { mem: now, news };
+  return { mem: now, news: ['ascend', 'keystone', 'palier', 'choice', 'skills'].filter((k) => now[k] && now[k] !== mem[k]) };
 }
-/** Les lectures de ces annonces : une phrase au hasard pour chacune. */
-export function newsIds(news, settings, manifest, rand = Math.random) {
-  if (!settings?.voice || settings.vbuild === false || !speaks(settings, manifest)) return [];
-  return news.flatMap((k) => one(manifest?.annonces?.[k], rand));
-}
-
 /** Une lecture a faire entendre pour regler le volume : un recit si possible, sinon ce qui existe. */
 export function sampleId(m) {
   if (!m) return null;
@@ -73,12 +45,6 @@ export function sampleId(m) {
     if (id) return id;
   }
   return Object.values(m.conseils || {}).flat()[0] || null;
-}
-
-/** Un conseil fait-il partie de ces lectures ? */
-export function adviceSpoken(ids, m) {
-  const all = Object.values(m?.conseils || {}).flat();
-  return ids.some((id) => all.includes(id));
 }
 
 /** Le fichier du recit courant, s'il existe. */
@@ -126,7 +92,7 @@ export function storyActs(chapters, m) {
 /** D'une demande de lecture, ne garde que les fichiers que la liste connait : un identifiant devient un chemin, il ne s'invente pas. */
 export function knownIds(ids, m) {
   if (!Array.isArray(ids) || !m) return [];
-  const all = new Set([m.zones, m.villes, m.bonus].flatMap((g) => Object.values(g || {})).concat(Object.values(m.conseils || {}).flat()));
+  const all = new Set([m.tuto, ...[m.zones, m.villes, m.bonus, m.reste, m.conseils, m.annonces].flatMap((g) => Object.values(g || {}).flat())]);
   return ids.filter((id) => typeof id === 'string' && all.has(id));
 }
 
@@ -151,10 +117,8 @@ let loading = null;
 let current = null;
 let currentId = null; // la lecture en cours (ou en pause)
 let chaining = false; // une lecture vient de finir, la suivante de la file va commencer
-let queue = [];
-let lastAdvice = 0;
+let queue = []; // { id, who, cles } : `cles` absent pour une lecture demandee par un clic
 let news = null; // ce que les annonces savent deja
-const told = new Map(); // derniere fois qu'un rappel ou une annonce a ete dit
 let run = 0; // change a chaque arret : une lecture ou une attente d'avant l'arret ne reprend pas
 
 /** Charge la liste des lectures disponibles (une fois). */
@@ -163,21 +127,24 @@ export function loadVoice() {
   return loading;
 }
 
+const level = (settings) => Math.max(0, Math.min(1, (settings?.vvol ?? 80) / 100));
 function next(settings, mine) {
   if (mine !== run) return;
-  const id = queue.shift();
+  const item = queue.shift();
+  const id = item?.id;
   chaining = false;
   currentId = id || null;
   if (!id) { current = null; tell(); return; }
   const a = new Audio(voiceFile(id, settings));
   current = a;
-  a.volume = Math.max(0, Math.min(1, (settings?.vvol ?? 80) / 100));
+  a.volume = level(settings);
   let done = false;
-  const then = (wait) => { if (done) return; done = true; if (queue.length) { chaining = true; tell(); } setTimeout(() => next(settings, mine), wait); };
+  const then = (wait) => { if (done || mine !== run) return; done = true; if (queue.length) { chaining = true; tell(); } setTimeout(() => next(settings, mine), wait); };
   a.onended = () => then(700);
   a.onerror = () => then(0);
   a.onplay = a.onpause = tell;
-  a.play().catch(() => then(0));
+  // Retenu seulement quand on l'entend vraiment : une lecture coupee avant de commencer reste due.
+  a.play().then(() => { if (item.cles) noter(item.who, item.cles); }, () => then(0));
 }
 
 /** Arrete la lecture en cours et vide la file. `quiet` : sans l'annoncer (une autre lecture demarre aussitot). */
@@ -198,57 +165,6 @@ function begin(settings) {
   setTimeout(() => { if (mine === run) { current = null; next(settings, mine); } }, 900);
 }
 
-const skillsKey = (who) => `voix-competences:${who}`;
-const stored = (who) => { try { return localStorage.getItem(skillsKey(who)) || ''; } catch { return ''; } };
-/** Annonce ce qui vient d'apparaitre dans le build. Passe avant le recit, pas par-dessus la phrase en cours. */
-export async function tellNews(snap, settings) {
-  const r = buildNews(news, snap, stored(snap?.character?.name || ''));
-  news = r.mem;
-  // La meme annonce ne revient pas a chaque clic ; un choix deja signale dans cette zone non plus.
-  const list = r.news.filter((k) => {
-    const key = k === 'choice' ? `choice:${r.mem.choice}` : k;
-    if (Date.now() - (told.get(key) ?? -Infinity) < (k === 'choice' ? REMIND : 180000)) return false;
-    told.set(key, Date.now());
-    return true;
-  });
-  if (!list.length) return;
-  if (list.includes('skills')) { try { localStorage.setItem(skillsKey(r.mem.who), r.mem.skills); } catch { /* sans gravite */ } }
-  const ids = newsIds(list, settings, manifest || (await loadVoice()));
-  if (!ids.length) return;
-  // Les alertes du meme instant (changement de zone) coupent la lecture d'avant : on passe apres elles.
-  setTimeout(() => { queue.unshift(...ids); begin(settings); }, 250);
-}
-
-/** Lit ce que ces alertes appellent. Un changement de zone coupe la lecture precedente. */
-export async function speak(alerts, snap, settings) {
-  const m = manifest || (await loadVoice());
-  if (alerts.includes('zone')) stopVoice();
-  // Les conseils reviennent souvent : la voix n'en dit qu'un toutes les dix minutes au plus.
-  const quiet = alerts.includes('advice') && Date.now() - lastAdvice < 600000;
-  const ids = voiceFor(quiet ? alerts.filter((a) => a !== 'advice') : alerts, snap, settings, m, Math.random, (z) => told.get(`reste:${z}`) ?? -Infinity);
-  if (!ids.length) return;
-  if (Object.values(m.reste || {}).some((id) => ids.includes(id))) told.set(`reste:${snap.zone?.id}`, Date.now());
-  if (adviceSpoken(ids, m)) lastAdvice = Date.now();
-  queue.push(...ids);
-  begin(settings);
-}
-
-/** Lit un extrait pour regler le volume. */
-export async function sample(settings) {
-  const m = manifest || (await loadVoice());
-  const id = sampleId(m);
-  stopVoice();
-  if (id && speaks(settings, m)) { queue = [id]; next(settings, run); }
-}
-
-/** Tutoriel : fait entendre la voix ; un second clic l'arrete. */
-export async function playTuto(settings) {
-  const m = manifest || (await loadVoice());
-  const again = currentId === m?.tuto;
-  stopVoice();
-  if (m?.tuto && !again && speaks(settings, m)) { queue = [m.tuto]; next(settings, run); }
-}
-
 /** Bouton du recit : met en pause, reprend, ou relit le recit courant depuis le debut. */
 export async function toggleStory(snap, settings) {
   if (current && typeof current.pause === 'function') {
@@ -259,7 +175,7 @@ export async function toggleStory(snap, settings) {
   const id = storyId(snap, m);
   if (!id || !speaks(settings, m)) return;
   stopVoice();
-  queue = [id];
+  queue = [{ id }];
   next(settings, run);
 }
 
@@ -268,7 +184,7 @@ export async function playList(ids, settings) {
   const list = speaks(settings, manifest) ? knownIds(ids, manifest || (await loadVoice())) : [];
   if (!list.length) { stopVoice(); return; }
   stopVoice(true);
-  queue = list;
+  queue = list.map((id) => ({ id }));
   next(settings, run);
 }
 
@@ -288,6 +204,174 @@ export function hostVoice({ listen, broadcast, snap, settings }) {
   listen('snapshot', async (e) => say({ has: await hasStory(e.payload, settings()) }));
   return say;
 }
+
+// ---------- ce qui est lu tout seul : quoi, quand, et sans se repeter ----------
+/** « Parfois » : au plus une fois dans ce delai, par sujet (les conseils : tous ensemble). */
+export const RYTHME = { vstory: 1800000, vtown: 1800000, vbonus: 1800000, vadvice: 600000, vbuild: 180000 };
+
+/**
+ * Ce qui a deja ete entendu : personnage > sujet > quand. `texte` : ce qui etait garde (un texte abime est ignore, en tout ou en partie).
+ */
+export function creeMemoire(texte = '') {
+  const persos = new Map();
+  const note = (who, sujet, quand) => { if (!persos.has(who)) persos.set(who, new Map()); persos.get(who).set(sujet, quand); };
+  try {
+    for (const [who, sujets] of Object.entries(JSON.parse(texte) || {})) for (const [k, v] of Object.entries(sujets || {})) if (Number.isFinite(v)) note(who, k, v);
+  } catch { /* rien de garde, ou illisible : on repart de zero */ }
+  return {
+    note,
+    quand: (who, sujet) => persos.get(who)?.get(sujet) ?? -Infinity,
+    vide: () => persos.clear(),
+    oublie: (who) => persos.delete(who),
+    /** Ce que `de` a entendu passe a `vers` ; rend s'il y avait quelque chose. */
+    passe: (de, vers) => { const l = persos.get(de); persos.delete(de); for (const [k, v] of l || []) note(vers, k, v); return !!l; },
+    texte: () => JSON.stringify(Object.fromEntries([...persos].map(([who, l]) => [who, Object.fromEntries(l)]))),
+  };
+}
+
+/** Une phrase au hasard, parmi celles qui disent la meme chose. */
+const auHasard = (list, rand) => list[Math.floor(rand() * list.length)];
+/** Cette lecture est-elle voulue (son interrupteur, son detail) et due (regle de repetition) ? */
+function voulue(s, { cat, part, sujet }, quand, now) {
+  if (s[cat] === false || (part && (s.voff || []).includes(part))) return false;
+  const mode = s.vrep?.[cat] || 'never';
+  if (mode === 'always') return true;
+  if (mode === 'never') return quand(sujet) === -Infinity;
+  return Math.abs(now - quand(cat === 'vadvice' ? cat : sujet)) > RYTHME[cat];
+}
+/** Parmi ces envies `{ cat, part, sujet, list }`, les lectures a faire : `{ id, cles }` (`cles` : ce qu'il faudra retenir une fois entendu). */
+function choisir(envies, snap, s, m, memoire, now, rand) {
+  if (!s?.voice || !m || !snap || !speaks(s, m)) return [];
+  const who = snap.character?.name || '';
+  const out = [];
+  for (const e of envies) {
+    const id = auHasard((e.list || []).filter(Boolean), rand);
+    if (id && !out.some((x) => x.id === id) && voulue(s, e, (k) => memoire.quand(who, k), now)) out.push({ id, who, cles: [e.sujet, e.cat] });
+  }
+  return out;
+}
+/** Les lectures que ces alertes appellent : recit, ville, choses a ne pas rater, conseil. `again` : cette zone a deja ete traversee. */
+export function lectures(alerts, snap, s, m, memoire, now = Date.now(), rand = Math.random) {
+  const z = snap?.zone?.id;
+  const a = snap?.advice;
+  const enter = entre(alerts);
+  const envies = [];
+  if (alerts.includes('lore') || (enter && z === snap?.storyZone)) envies.push({ cat: 'vstory', sujet: `recit:${snap?.storyZone}`, list: [m?.zones?.[snap?.storyZone]] });
+  if (enter) {
+    envies.push({ cat: 'vtown', sujet: `ville:${z}`, list: [m?.villes?.[z]] });
+    const again = memoire.quand(snap?.character?.name || '', `zone:${z}`) !== -Infinity;
+    // Premiere visite : tout ce qui est a ne pas rater ; au retour, seulement le bonus permanent qui n'est pas coche.
+    if ((snap?.tips || []).some((x) => !again || x.kind === 'perm')) envies.push({ cat: 'vbonus', part: again ? 'back' : 'first', sujet: `bonus:${z}`, list: [(again ? m?.reste : m?.bonus)?.[z]] });
+  }
+  // « Zone trop facile » : seulement a partir de l'avance choisie.
+  if (alerts.includes('advice') && a && !(a.code === 'ahead' && a.n < (s?.vahead || 1))) envies.push({ cat: 'vadvice', part: a.code, sujet: `conseil:${a.code}:${z}`, list: adviceLines(snap, m || {}) });
+  return choisir(envies, snap, s, m, memoire, now, rand);
+}
+const entre = (alerts) => alerts.includes('zone') || alerts.includes('first');
+/** Les lectures de ces annonces (voir buildNews, `mem` : ce qu'il vient de noter) : une phrase au hasard pour chacune. */
+export function annonces(news, mem, snap, s, m, memoire, now = Date.now(), rand = Math.random) {
+  const sujet = { ...mem, ascend: snap?.ascend?.number };
+  return choisir(news.map((k) => ({ cat: k === 'choice' ? 'vbonus' : 'vbuild', part: k, sujet: `${k}:${sujet[k]}`, list: m?.annonces?.[k] })), snap, s, m, memoire, now, rand);
+}
+
+const MEMO = 'voix-memo';
+let memoire = creeMemoire();
+let disque = false;
+/** La page qui joue la voix, et elle seule, garde sur le disque ce qui a ete entendu. */
+export function garderMemoire() {
+  disque = true;
+  try { memoire = creeMemoire(localStorage.getItem(MEMO) || ''); } catch { /* stockage indisponible : la memoire ne vaut que pour cette fois */ }
+}
+const garder = () => { if (disque) try { localStorage.setItem(MEMO, memoire.texte()); } catch { /* sans gravite */ } };
+function noter(who, cles) {
+  for (const k of cles) memoire.note(who, k, Date.now());
+  garder();
+}
+let vu = null; // le dernier etat recu : { who, z, ahead }
+/** Le jeu ne nomme un personnage qu'a sa premiere montee de niveau : ce qu'il a entendu sans nom devient le sien. */
+function nommer(who) {
+  if (vu?.who !== '' || !who) return;
+  for (const q of queue) if (q.who === '') q.who = who;
+  if (memoire.passe('', who)) garder();
+}
+/** « Tout reentendre » : rien n'a ete lu, pour aucun personnage. */
+export function oublier() {
+  memoire.vide();
+  if (disque) try { localStorage.removeItem(MEMO); } catch { /* sans gravite */ }
+}
+
+/** Met ces lectures en attente, sauf un sujet qui y est deja. `first` : avant les autres (jamais par-dessus la phrase en cours). */
+function enFile(list, settings, first = false) {
+  const neuves = list.filter((x) => !queue.some((q) => q.cles?.[0] === x.cles[0]));
+  if (first) queue.unshift(...neuves); else queue.push(...neuves);
+  if (neuves.length) begin(settings);
+}
+/** Lit ce que ces alertes appellent. Un changement de zone coupe la lecture precedente. */
+export async function speak(alerts, snap, settings) {
+  const m = manifest || (await loadVoice());
+  if (entre(alerts)) stopVoice();
+  const who = snap?.character?.name || '';
+  const zone = `zone:${snap?.zone?.id}`;
+  // Premiere visite d'une zone deja notee : un autre personnage (encore sans nom, ou recree sous le meme nom). Il n'a rien entendu.
+  if (alerts.includes('first') && memoire.quand(who, zone) !== -Infinity) memoire.oublie(who);
+  const list = lectures(alerts, snap, settings, m, memoire);
+  if (entre(alerts) && snap?.zone?.id) noter(who, [zone]);
+  enFile(list, settings);
+}
+/** Annonce ce qui vient d'apparaitre dans le build, et le conseil « trop facile » quand l'avance atteint le seuil sans changer de zone (aucune alerte ne le dit). */
+export async function tellNews(snap, settings) {
+  const etat = { who: snap?.character?.name || '', z: snap?.zone?.id, ahead: snap?.advice?.code === 'ahead' ? snap.advice.n : null };
+  nommer(etat.who);
+  const seuil = settings?.vahead || 1;
+  if (vu?.ahead != null && vu.who === etat.who && vu.z === etat.z && vu.ahead < seuil && etat.ahead >= seuil) speak(['advice'], snap, settings);
+  vu = etat;
+  const r = buildNews(news, snap);
+  news = r.mem;
+  const m = manifest || (await loadVoice());
+  // Les alertes du meme instant (changement de zone) coupent la lecture d'avant, et peuvent vider la memoire : on passe apres elles.
+  if (r.news.length) setTimeout(() => enFile(annonces(r.news, r.mem, snap, settings, m, memoire), settings, true), 250);
+}
+
+/** Ce que la voix peut dire de chaque contenu montre : { contenu: { all, play } } (all : ce qui allume son bouton, play : ce qu'un clic lance). */
+export function sectionVoices(snap, settings, m) {
+  if (!m || !snap || !speaks(settings, m)) return {};
+  const out = {};
+  const z = snap.zone?.id;
+  const tips = snap.tips || [];
+  const says = m.annonces || {};
+  const add = (name, list, play = list) => { const all = list.filter(Boolean); if (all.length) out[name] = { all, play: play.filter(Boolean) }; };
+  add('lore', [storyId(snap, m)]);
+  add('zone', [m.villes?.[z]]);
+  add('adv', adviceLines(snap, m) || []);
+  const pick = tips.some((x) => x.pick?.length);
+  const first = tips.some((x) => x.kind === 'perm') ? (snap.checks?.lastHere && m.reste?.[z]) || m.bonus?.[z] || m.reste?.[z] : tips.length ? m.bonus?.[z] : null;
+  if (first || pick) add('miss', [m.bonus?.[z], m.reste?.[z], ...(pick ? says.choice || [] : [])], first ? [first] : says.choice || []);
+  if (snap.buildStep && snap.character?.level >= snap.buildStep.level) add('build', says.palier || []);
+  if (snap.skills?.length) add('skills', says.skills || []);
+  if (snap.passive?.kind === 'k' && snap.passive.due > 0) add('pts', says.keystone || []);
+  if (snap.ascend?.offered) add('asc', says.ascend || []);
+  return out;
+}
+/**
+ * L'extrait que la fenetre des reglages a lance elle-meme : la fermer ne coupe que lui, jamais le recit en cours (qui peut etre le meme fichier).
+ * `lance` au clic, `etat` a chaque nouvel etat de la voix, `ferme` : faut-il arreter ce qui joue ?
+ */
+export function suiviExtrait() {
+  let id = null;
+  let commence = false;
+  return {
+    lance(x) { id = x; commence = false; },
+    etat(cur) { if (cur === id) commence = true; else if (commence) id = null; },
+    ferme(cur) { const oui = !!id && cur === id; id = null; return oui; },
+  };
+}
+/** La lecture d'essai (volume) et celle du tutoriel : la fenetre des reglages les demande a celle qui joue. */
+export const sampleOf = async () => sampleId(manifest || (await loadVoice()));
+export const tutoOf = async () => (manifest || (await loadVoice()))?.tuto || null;
+/** La liste des lectures, si elle est deja chargee. */
+export const voices = () => manifest;
+/** Le volume suit le reglage, meme en pleine phrase. */
+export function volume(settings) { if (current && typeof current.pause === 'function') current.volume = level(settings); }
 
 /** Le recit courant a-t-il une lecture, dans la langue du joueur ? */
 export async function hasStory(snap, settings) {

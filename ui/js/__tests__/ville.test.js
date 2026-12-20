@@ -1,51 +1,45 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
 import { describe, it, expect, beforeEach } from 'vitest';
+import { readFileSync, readdirSync } from 'node:fs';
 import { setLang, DICTS } from '../i18n.js';
 import { DEFAULTS } from '../bridge.js';
-import { viewModel, secHtml, townSkills, isHere, SECTIONS } from '../sections.js';
-import { nextWhen, WHEN, buildGaps, isNinja, MENU } from '../menu.js';
+import { viewModel, secHtml, townSkills, SECTIONS } from '../sections.js';
+import { buildGaps, DENS, isNinja, MENU } from '../menu.js';
 import { PAD_KEYS, padKeysHtml } from '../pad.js';
 
 beforeEach(() => setLang('fr'));
 const skills = [{ level: 1, name: 'Ice Strike', supports: ['Loyalty'] }];
 const buildStep = { level: 4, skill: { fr: 'Onde' }, detail: {}, index: 1, count: 2, skills: [] };
 const snap = { character: { level: 6 }, tips: [], chapters: [], skills, buildStep, sessionSeconds: 60 };
-const vmOf = (town, when) => viewModel({ ...snap, town }, { ...DEFAULTS, when: { ...DEFAULTS.when, ...when } });
+const asc = { number: 1, total: 8, due: 2, name: 'Waking Dream', kind: 'n', stat: '', offered: true };
+const passive = { number: 1, due: 1, total: 9, name: 'A', kind: 's', stat: '', next: [] };
+const plein = { ...snap, ascend: asc, passive, advice: { code: 'behind1', n: 1 }, zone: { id: 'z', act: 1, level: 5, names: { fr: 'Ici' }, known: true }, tips: [{ kind: 'perm', key: 'z:0', text: { fr: 'a' }, reward: { fr: 'b' }, detail: {} }] };
 
-describe('contenu : en ville, en map ou les deux', () => {
-  it('au depart : les competences en ville, tout le reste partout', () => {
-    expect(DEFAULTS.when).toEqual({ ...Object.fromEntries(SECTIONS.map((s) => [s, 'both'])), skills: 'town' });
-    expect(vmOf(true).skills).toHaveLength(1);
-    expect(vmOf(false).skills).toHaveLength(0);
-    expect(townSkills(vmOf(false), { mode: 'line', secs: {} })).toBe('');
+describe('la densite decide partout, en ville comme en map', () => {
+  it('chaque contenu se montre pareil aux deux endroits, dans chaque densite', () => {
+    for (const name of SECTIONS) for (const dens of DENS) for (const o of [{ line: true }, { line: false }, { open: true }, { bubble: true }]) {
+      const [ville, map] = [true, false].map((town) => secHtml(name, viewModel({ ...plein, town }, DEFAULTS), dens, o));
+      expect(ville, `${name} ${dens}`).toEqual(map);
+    }
   });
-  it('regle : ville, map, les deux', () => {
-    expect([true, false].map((town) => isHere('zone', town, { when: { zone: 'town' } }))).toEqual([true, false]);
-    expect([true, false].map((town) => isHere('zone', town, { when: { zone: 'map' } }))).toEqual([false, true]);
-    expect([true, false].map((town) => isHere('zone', town, {}))).toEqual([true, true]);
+  it('les competences en barre : les memes aux deux endroits, seul le titre tombe en compact', () => {
+    for (const dens of DENS) {
+      const [ville, map] = [true, false].map((town) => townSkills(viewModel({ ...plein, town }, DEFAULTS), { mode: 'line', dens, secs: {} }));
+      expect(ville).toBe(map);
+      expect(ville).toContain('Loyalty');
+      expect(ville.includes(DICTS.fr['skills.all']), dens).toBe(dens !== 'compact');
+    }
   });
-  it('un contenu qui n\'est pas d\'ici s\'efface, et revient', () => {
-    expect(secHtml('time', vmOf(false, { time: 'town' }), 'normal').state).toBe('hide');
-    expect(secHtml('time', vmOf(true, { time: 'town' }), 'normal').state).not.toBe('hide');
+  it('un ancien reglage « ville ou map » ne change plus rien', () => {
+    const vieux = { ...DEFAULTS, ['wh' + 'en']: Object.fromEntries(SECTIONS.map((s) => [s, 'town'])) };
+    for (const town of [true, false]) expect(viewModel({ ...plein, town }, vieux)).toEqual(viewModel({ ...plein, town }, DEFAULTS));
   });
-  it('palier et competences se reglent separement', () => {
-    expect(secHtml('skills', vmOf(true, { build: 'map' }), 'normal').html).toContain('Loyalty');
-    expect(secHtml('build', vmOf(true, { build: 'map' }), 'normal').state).toBe('hide');
-    const onlyStep = secHtml('build', vmOf(false), 'normal').html;
-    expect(onlyStep).toContain('Onde');
-    expect(secHtml('skills', vmOf(false), 'normal').state).toBe('hide');
-    expect(secHtml('build', vmOf(false, { build: 'town' }), 'normal').state).toBe('hide');
-  });
-  it('le panneau principal ne s\'efface que pour des contenus qu\'il montre', () => {
-    const away = (secs) => viewModel({ ...snap, town: false }, { ...DEFAULTS, secs: { ...DEFAULTS.secs, ...secs } }).someAway;
-    expect(away({ skills: true })).toBe(true);
-    expect(away({ skills: false })).toBe(false);
-  });
-  it('le bouton passe par ses trois positions, en trois langues', () => {
-    expect(nextWhen('both')).toBe('town');
-    expect(nextWhen('town')).toBe('map');
-    expect(nextWhen('map')).toBe('both');
-    for (const l of ['us', 'es', 'fr']) for (const w of WHEN) for (const k of [`when.${w}`, `when.${w}.sub`]) expect(DICTS[l][k], `${l} ${k}`).toBeTruthy();
+  it('plus aucune trace de cet ancien reglage dans les ecrans ni dans leurs textes', () => {
+    for (const f of readdirSync('ui/js').filter((x) => x.endsWith('.js'))) {
+      const code = readFileSync(`ui/js/${f}`, 'utf8');
+      expect(code, f).not.toMatch(/\.when\b|['"`]when[.'"`]|\bwhen:\s*\{|isHere|nextWhen|someAway/);
+    }
+    for (const l of ['us', 'es', 'fr']) expect(Object.keys(DICTS[l]).filter((k) => k.startsWith('when.')), l).toEqual([]);
   });
 });
 

@@ -5,7 +5,7 @@ import { t, pick } from './i18n.js';
 import { fitCount } from './fit.js';
 import { densOf, groupStarts } from './layout.js';
 
-export const SECTIONS = ['zone', 'miss', 'build', 'skills', 'pts', 'adv', 'lore', 'time'];
+export const SECTIONS = ['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore', 'time'];
 const STATUS = { above: 'ok', equal: 'mid', below: 'low', unknown: 'none' };
 const MINUS = '\u2212';
 // Le crane en glyphe de texte (jamais en emoji), dans une police de symboles.
@@ -31,14 +31,9 @@ function advShort(code, n) {
  * Objet simple, en texte brut (jamais de HTML), decrivant tout l'affichage.
  * `ui` : etat propre a la fenetre (`fresh` : un chapitre du recit vient d'arriver et n'a pas ete lu).
  */
-/** Ce contenu se montre-t-il la ou est le joueur ? « town » : en ville seulement, « map » : hors de la ville seulement. */
-export const isHere = (name, town, settings) => {
-  const when = settings?.when?.[name];
-  return when === 'town' ? !!town : when === 'map' ? !town : true;
-};
 export function viewModel(snapshot, settings, ui = {}) {
   const snap = snapshot || {};
-  const vm = { message: null, warning: null, zone: null, miss: null, build: null, skills: [], town: false, asc: null, pts: null, adv: null, lore: null, time: null, away: {}, someAway: false };
+  const vm = { message: null, warning: null, zone: null, miss: null, build: null, skills: [], asc: null, pts: null, adv: null, lore: null, time: null };
   if (snap.logStatus === 'missing') {
     vm.message = t('log.missing');
     return vm;
@@ -77,9 +72,8 @@ export function viewModel(snapshot, settings, ui = {}) {
       idx: num(step.index), total: num(step.count), undo: !!step.undo, skills: step.skills || [],
     };
   }
-  // En ville : toutes les competences accessibles, avec leurs soutiens (la section se deplie).
+  // Toutes les competences accessibles, avec leurs soutiens. Ville et map ont chacune leur configuration : rien ne depend de l'endroit ici.
   vm.skills = snap.skills || [];
-  vm.town = !!snap.town;
 
   const p = snap.passive;
   // Point d'attribut au choix : l'attribut retenu par le build, dans la langue de l'interface.
@@ -95,9 +89,9 @@ export function viewModel(snapshot, settings, ui = {}) {
       next: (p.next || []).slice(0, p.due - 1).map((x, i) => ({ ...(x.kind === 'k' ? { key: true } : {}), label: t('pts.then', { n: p.number + i + 1 }), name: x.name, stat: x.stat || '', big: big(x.kind) })),
     };
   }
-  // L'ascendance : proposee a la sortie d'une epreuve ; le reste du temps, seulement quand on deplie la section.
+  // L'ascendance : un contenu a part, montre a la sortie d'une epreuve.
   const a = snap.ascend;
-  if (a) vm.asc = { offered: !!a.offered, undo: !!a.undo, label: t('asc.now', { n: a.number, t: a.total }), name: a.name, stat: a.stat || '', big: big(a.kind) };
+  if (a?.offered) vm.asc = { undo: !!a.undo, due: a.due, label: t('asc.now', { n: a.number, t: a.total }), name: a.name, stat: a.stat || '', big: big(a.kind) };
   // Rien a placer a ce niveau : la section disparait jusqu'au prochain point gagne.
 
   if (snap.advice) vm.adv = { text: t(`adv.${snap.advice.code}${snap.advice.code === 'ahead' && snap.tips?.length ? 'tips' : ''}`, { n: snap.advice.n }), dim: false, code: snap.advice.code, ...advShort(snap.advice.code, snap.advice.n) };
@@ -113,12 +107,6 @@ export function viewModel(snapshot, settings, ui = {}) {
     clock: clock(snap.sessionSeconds), n: deaths, here: num(snap.zoneDeaths),
     deaths: deaths === 0 ? t('time.deaths.zero') : deaths === 1 ? t('time.deaths.one') : t('time.deaths.many', { n: deaths }),
   };
-  // Ville, map ou les deux : ce qui n'est pas d'ici s'efface.
-  const here = (n) => isHere(n, snap.town, settings);
-  for (const n of SECTIONS) if (!here(n)) vm.away[n] = true;
-  if (!here('build')) vm.build = null;
-  if (!here('skills')) vm.skills = [];
-  vm.someAway = SECTIONS.some((n) => settings?.secs?.[n] !== false && !here(n));
   return vm;
 }
 
@@ -136,23 +124,20 @@ const ptHtml = (x) => `<span class="dim">${esc(x.label)}</span> ${x.key ? `<span
 export const ptLineHtml = (pts) => (pts.uptodate ? `<span class="dim">${esc(pts.label)}</span>` : `${pts.badge ? `<span class="due">${esc(pts.badge)}</span> ` : ''}${ptHtml(pts)}${pts.stat ? ` <span class="dim">${esc(pts.stat)}</span>` : ''}`);
 /** Les boutons en bout de ligne, toujours visibles : retour arriere, puis « c'est place ». */
 export const ptActsHtml = (pts) => (pts.undo ? `<button class="ptok" data-act="pt-undo" title="${esc(pts.undoTitle || '')}">↶</button>` : '') + (pts.uptodate ? '' : `<button class="ptok" data-act="pt-done" title="${esc(pts.done || '')}">✓</button>`);
-/** L'ascendance : le point a prendre ; a la sortie d'une epreuve, « c'est pris » et « pas reussi ». */
+/** L'ascendance : le point a prendre, « c'est pris » et « pas reussi ». */
 const ascHtml = (vm, o) => {
   const a = vm.asc;
-  const acts = o.bubble ? '' : (a.undo ? btn('asc-undo', t('asc.undo')) : '') + btn('asc-done', t('asc.done')) + (a.offered ? btn('asc-no', t('asc.no')) : '');
-  return `<div class="item asc${a.offered ? ' on' : ''}"><span class="dim">${esc(a.label)}</span> <span class="${a.big ? 'perm' : 'skill'}">${esc(a.name)}</span>${a.stat ? ` <span class="dim">${esc(a.stat)}</span>` : ''}${acts}</div>`;
+  const acts = o.bubble ? '' : (a.undo ? btn('asc-undo', t('asc.undo')) : '') + btn('asc-done', t('asc.done')) + btn('asc-no', t('asc.no'));
+  return `<div class="item asc"><span class="dim">${esc(a.label)}</span> <span class="${a.big ? 'perm' : 'skill'}">${esc(a.name)}</span>${a.stat ? ` <span class="dim">${esc(a.stat)}</span>` : ''}${acts}</div>`;
 };
 /** Des competences et leurs soutiens, une par ligne. */
 const supHtml = (list) => list.map((s) => `<div class="item ski"><span class="skill">${esc(s.name)}</span>${s.supports.length ? `<small>${s.supports.map(esc).join(' · ')}</small>` : ''}</div>`).join('');
-/** Les competences du personnage et leurs soutiens, en entier. */
-const skillsHtml = (vm, titled = true) => `<div class="sklist">${titled ? `<div class="ttl"><span>${esc(t('skills.all'))}</span></div>` : ''}${supHtml(vm.skills)}</div>`;
-const SHORT = 3;
-/** Hors de la ville : les premieres competences sur une ligne, et combien il en reste. Le compteur n'est jamais coupe. */
-const skillsShort = ({ skills }) => `<span class="sks"><span class="tx">${skills.slice(0, SHORT).map((s) => `<span class="skill">${esc(s.name)}</span>`).join(' <span class="dim">·</span> ')}</span>${skills.length > SHORT ? `<b class="n num">+${skills.length - SHORT}</b>` : ''}</span>`;
-/** En barre, « Mes competences » a son propre encart sous la ligne : en ville le titre et la liste, ailleurs la ligne courte. Vide = rien. */
+/** Les competences du personnage et leurs soutiens, en entier ; le titre disparait en compact. */
+const skillsHtml = (vm, titled) => `<div class="sklist">${titled ? `<div class="ttl"><span>${esc(t('skills.all'))}</span></div>` : ''}${supHtml(vm.skills)}</div>`;
+/** En barre, « Mes competences » a son propre encart sous la ligne. Vide = rien. */
 export const townSkills = (vm, settings) => {
   if (settings.mode !== 'line' || vm.message || !vm.skills.length || settings.secs?.skills === false) return '';
-  return vm.town ? skillsHtml(vm, densOf(settings.dens) !== 'compact') : skillsShort(vm);
+  return skillsHtml(vm, densOf(settings.dens) !== 'compact');
 };
 /** Bulle des points passifs : celui du niveau, puis les suivants. */
 export const ptsHtml = (pts) => [pts, ...pts.next].map((x) => `<div class="item">${ptHtml(x)}${x.stat ? `<small>${esc(x.stat)}</small>` : ''}</div>`).join('');
@@ -225,28 +210,32 @@ const R = {
     return { html: title(o, 'build') + two(head, dot([esc(b.detail), esc(when), esc(rank)])) + (o.line ? '' : supHtml(b.skills.filter((s) => s.supports.length))) };
   },
 
-  // En barre, l'encart sous la ligne s'en charge (townSkills). En panneau : la liste en ville ou depliee, sinon la ligne courte.
+  // En barre, l'encart sous la ligne s'en charge (townSkills).
   skills(vm, dens, o) {
     if (!vm.skills.length || o.line) return { state: 'hide', html: '' };
-    const all = vm.town || o.open || o.bubble;
-    return { html: all ? skillsHtml(vm, dens !== 'compact') : (dens === 'full' ? title(o, 'skills') : '') + skillsShort(vm) };
+    return { html: skillsHtml(vm, dens !== 'compact') };
   },
 
   pts(vm, dens, o) {
     const p = vm.pts;
-    const asc = vm.asc && (vm.asc.offered || (dens === 'full' && !o.line)) ? ascHtml(vm, o) : '';
-    if (!p) return vm.asc?.offered ? { html: (dens === 'full' ? title(o, 'pts') : '') + asc } : { state: 'hide', html: '' };
+    if (!p) return { state: 'hide', html: '' };
     // A jour : rien a lire, l'icone grisee suffit (en panneau, le texte tient a cote).
     if (p.uptodate) return { state: 'icon', html: title(dens === 'full' ? o : { line: true }, 'pts') + ptLineHtml(p) };
-    if (dens === 'compact') return { html: pill(p.short, 'p') + xtra(o, `<span class="${p.big ? 'perm' : 'skill'}">${esc(p.name)}</span>${p.key ? ` ${esc(p.stat)}` : ''}`) + asc };
-    if (dens === 'normal') return { html: asc && !o.line ? `<div class="item">${ptLineHtml(p)}</div>${asc}` : ptLineHtml(p) + asc };
+    if (dens === 'compact') return { html: pill(p.short, 'p') + xtra(o, `<span class="${p.big ? 'perm' : 'skill'}">${esc(p.name)}</span>${p.key ? ` ${esc(p.stat)}` : ''}`) };
+    if (dens === 'normal') return { html: ptLineHtml(p) };
     const badge = `<span class="due">${esc(p.badge)}</span> `;
     if (o.line) {
       const then = p.next.length ? `${esc(t('d.pts.then'))} ${p.next.slice(0, 2).map((x) => esc(x.name)).join(', ')}` : '';
-      return { html: two(badge + ptHtml(p) + asc, dot([esc(p.stat), then])) };
+      return { html: two(badge + ptHtml(p), dot([esc(p.stat), then])) };
     }
     const rows = [p, ...p.next.slice(0, 2)].map((x, i) => `<div class="item">${i === 0 ? badge : ''}${ptHtml(x)}${x.stat ? `<small>${esc(x.stat)}</small>` : ''}</div>`).join('');
-    return { html: title(o, 'pts') + rows + asc };
+    return { html: title(o, 'pts') + rows };
+  },
+
+  asc(vm, dens, o) {
+    if (!vm.asc) return { state: 'hide', html: '' };
+    if (dens === 'compact') return { html: `${pill(t('d.t.asc'))} <span class="perm">${esc(vm.asc.name)}</span>` };
+    return { html: `${dens === 'full' ? title(o, 'asc') : ''}<span class="due">${esc(t('pts.due', { n: vm.asc.due || 1 }))}</span>${ascHtml(vm, o)}` };
   },
 
   adv(vm, dens, o) {
@@ -265,12 +254,10 @@ const R = {
     if (!l) return { state: 'hide', html: '' };
     const name = l.title || l.short;
     if (dens === 'compact') return { state: 'icon', html: xtra(o, esc(name), 'lt').trim() };
-    // Relire le recit a voix haute (le bouton ne se montre que si une lecture existe).
-    const play = o.bubble ? '' : `<a class="vplay" data-act="voice" title="${esc(t('d.lore.play'))}"></a>`;
-    if (dens === 'normal') return { html: `<span class="lt">${esc(name)}</span>${play}` };
-    if (o.line) return { html: two(`<span class="lt">${esc(name)}</span>${play}`, l.title ? esc(l.short) : '') };
+    if (dens === 'normal') return { html: `<span class="lt">${esc(name)}</span>` };
+    if (o.line) return { html: two(`<span class="lt">${esc(name)}</span>`, l.title ? esc(l.short) : '') };
     const all = o.bubble ? '' : `<a class="all" data-act="story">${esc(t('d.lore.all'))} ›</a>`;
-    return { html: `${title(o, 'lore')}<div class="item"><b class="lt">${esc(name)}${play}</b>${l.title && l.short ? `<small>${esc(l.short)}</small>` : ''}</div>${all}` };
+    return { html: `${title(o, 'lore')}<div class="item"><b class="lt">${esc(name)}</b>${l.title && l.short ? `<small>${esc(l.short)}</small>` : ''}</div>${all}` };
   },
 
   time(vm, dens, o) {
@@ -291,17 +278,16 @@ const R = {
  * `opts.line` : format barre ; `opts.bubble` : pour la bulle native (ni titre, ni lien) ; `opts.tail` : la duree, logee au bout de la ligne zone.
  */
 export function secHtml(name, vm, dens, opts = {}) {
-  if (vm.away?.[name]) return { state: 'hide', html: '', more: '', tone: '' };
   const r = R[name](vm, densOf(dens), opts);
   return { state: 'ok', more: '', tone: '', ...r };
 }
 
-/**
- * La section a deplier toute seule pour ces alertes, ou rien. Une seule a la fois : palier > bonus > conseil > points.
- * `advChanged` : le conseil vient de changer (en plus de l'alerte « advice » que l'application envoie dans ce cas).
- */
 /** Duree du depliage automatique quand le reglage `peek` n'existe pas encore. */
 export const PEEK_DEFAULT = 6;
+/**
+ * La section a deplier toute seule pour ces alertes, ou rien. Une seule a la fois : palier > bonus > conseil > points > ascendance.
+ * `advChanged` : le conseil vient de changer (en plus de l'alerte « advice » que l'application envoie dans ce cas).
+ */
 export function peekTarget(alerts, vm, settings, advChanged = false) {
   if (!(settings?.peek ?? PEEK_DEFAULT) || densOf(settings?.dens) === 'full' || !vm || vm.message) return null;
   const has = (a) => alerts.includes(a);
@@ -309,8 +295,9 @@ export function peekTarget(alerts, vm, settings, advChanged = false) {
   if (has('palier') && vm.build) list.push('build');
   if (has('zone') && vm.miss?.perm > 0) list.push('miss');
   if (has('death') && vm.adv && !vm.adv.dim && (advChanged || has('advice'))) list.push('adv');
-  if ((has('level') && vm.pts?.due > 0) || (has('zone') && vm.asc?.offered)) list.push('pts');
-  return list.find((n) => settings.secs?.[n] !== false && !vm.away?.[n]) ?? null;
+  if (has('level') && vm.pts?.due > 0) list.push('pts');
+  if (has('zone') && vm.asc) list.push('asc');
+  return list.find((n) => settings.secs?.[n] !== false) ?? null;
 }
 
 // ---------- ecriture dans la page ----------
@@ -342,6 +329,21 @@ export function fitTips(root, vm, all = false) {
   return items.length - k;
 }
 
+/** Le bouton lecture / pause d'un contenu : a cote de son titre s'il en a un, sinon en bout de ligne, jamais coupe. */
+function putVoice(el, name, on) {
+  const old = el.querySelector('.vplay');
+  if (!on) { old?.remove(); return; }
+  const item = el.querySelector('.sklist .item');
+  const where = el.querySelector('.ttl > span') || el.querySelector(':scope > .body') || item;
+  if (old && old.previousElementSibling === where) return;
+  old?.remove();
+  const b = document.createElement('a');
+  b.className = 'vplay';
+  b.dataset.act = 'voice';
+  b.dataset.v = name;
+  if (where === item) item.append(b); else where?.after(b);
+}
+
 /** La duree se loge au bout de la ligne zone, en panneau, quand les deux sections sont actives. */
 export const timeMerged = (settings) => settings.mode !== 'line' && settings.secs?.zone !== false && settings.secs?.time !== false;
 
@@ -364,7 +366,7 @@ export function render(root, vm, settings, ui = {}) {
   if (vm.message) return 0;
 
   q('.lv').textContent = vm.zone.lv;
-  const merged = timeMerged(settings) && !vm.away.zone;
+  const merged = timeMerged(settings);
   let hidden = 0;
   const shown = [];
   for (const name of SECTIONS) {
@@ -373,7 +375,7 @@ export function render(root, vm, settings, ui = {}) {
     const fold = line ? ui.fold?.[name] || 0 : 0;
     const d = open && !line ? 'full' : fold ? 'compact' : dens;
     const tail = name === 'zone' && merged ? secHtml('time', vm, d === 'full' ? 'normal' : d, { line: true }).html : '';
-    const r = secHtml(name, vm, d, { line, tail, open });
+    const r = secHtml(name, vm, d, { line, tail });
     const gone = r.state === 'hide' || (name === 'time' && merged);
     el.classList.toggle('empty', gone);
     // Repliee a son icone : la zone garde son medaillon de niveau, les autres leur icone et, s'il y en a un, leur compteur.
@@ -414,6 +416,9 @@ export function render(root, vm, settings, ui = {}) {
   sec('lore').classList.toggle('fresh', !!vm.lore?.fresh);
   // Sous-niveau : la zone le signale d'un point (reglage « point rouge »).
   sec('zone').classList.toggle('under', vm.zone.delta != null && vm.zone.delta < 0);
+
+  for (const name of SECTIONS) { const el = sec(name); putVoice(el, name, !!vm.say?.[name] && !el.matches('.empty,.ico')); }
+  if (town) putVoice(q('.sktown'), 'skills', !!vm.say?.skills);
 
   // Panneau : un filet seulement entre les groupes, dans l'ordre affiche.
   const order = (settings.order || SECTIONS).filter((n) => shown.includes(n));

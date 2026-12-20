@@ -4,13 +4,13 @@ import { invoke, listen, broadcast, inTauri, DEFAULTS } from './bridge.js';
 import { setLang, t, pick } from './i18n.js';
 import { esc } from './sections.js';
 import { play } from './sound.js';
-import { sample, playTuto, onVoiceState, speaks, stopVoice, loadVoice, storyActs, storyButtons, hostVoice } from './voice.js';
+import { speaks, loadVoice, storyActs, storyButtons, hostVoice, sampleOf, tutoOf, suiviExtrait } from './voice.js';
 import { THEME, FRAMES, themeOf, themePatch, applyLook, look, artUrl } from './look.js';
-import { view, setIn, addPanel, addPanelWhy, removePanel, panelIds } from './panels.js';
+import { view, setIn, removePanel, panelIds } from './panels.js';
 import { FLAGS, FLAG_NAMES, THEMES, BGS, FRAME_NAMES, LINKS, EVENTS, BAD_EVENTS, EVO, EVS, SECS, ANCHORS, ANCHOR_LABELS,
-  CHECK_ROWS, VOICE_LANGS, visibleMenu, disabledWhy, nextWhen, buildGaps, isNinja, sectionOwner, toggleSection, panelNumber, opensTo, openPatch, resetLayout, focusTarget } from './menu.js';
+  CHECK_ROWS, VOICE_LANGS, VOIX, REPETER, FICHE, FICHE_AIDE, visibleMenu, disabledWhy, buildGaps, isNinja, sectionOwner, toggleSection, panelNumber, opensTo, openPatch, resetLayout, focusTarget } from './menu.js';
 import { moveSection } from './layout.js';
-import { PRESETS, presetOf, tryPreset, undoPreset } from './presets.js';
+import { PRESETS, presetOf, tryPreset, undoPreset, confKey } from './presets.js';
 import { TUTO_STEPS } from './tuto.js';
 import { padFamily, padKeysHtml } from './pad.js';
 
@@ -23,8 +23,18 @@ let tabName = 'tab.panels';
 /** Le panneau que le menu regle : 0 = le principal. */
 let sel = 0;
 let syncers = [];
-/** La disposition d'avant le premier prereglage essaye depuis l'ouverture de la fenetre, pour pouvoir y revenir. */
-let undo = null;
+/** Par configuration (confKey) : la disposition d'avant le premier prereglage essaye depuis l'ouverture de la fenetre, pour pouvoir y revenir. */
+let undo = {};
+/** Le personnage en cours s'il a ses propres reglages, sinon '' (les communs) : les copies de `undo` ne valent que pour ces reglages-la. */
+let profil = '';
+async function lireProfil() {
+  try {
+    const who = (await invoke('list_characters'))?.find((r) => r.current);
+    return who?.ownSettings ? who.name : '';
+  } catch { return profil; }
+}
+/** Le journal du jeu manque : le menu simple montre aussi de quoi l'indiquer. */
+let sansJournal = false;
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 /** Les reglages tels que le panneau choisi les voit. */
@@ -41,7 +51,7 @@ function ready() {
     const box = root.querySelector('.menu');
     const pane = box?.querySelector('.pane.on');
     if (pane) {
-      const around = [...box.children].filter((c) => !c.contains(pane)).reduce((sum, c) => sum + c.offsetHeight, 0);
+      const around = [...box.children].filter((c) => !c.contains(pane) && !c.classList.contains('bgl')).reduce((sum, c) => sum + c.offsetHeight, 0);
       // la marge du cadre, en haut et en bas, fait partie de la fenetre
       const cs = getComputedStyle(box);
       const frame = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
@@ -62,14 +72,15 @@ function tint() {
   const lk = applyLook(root, C, kind === 'story' || kind === 'bubble' ? undefined : { menu: true });
   document.body.classList.toggle('lightwin', lk.light);
   document.body.classList.toggle('halo', lk.halo);
+  root.style.setProperty('--hl', C.hl);
   root.style.setProperty('--orn-titre', artUrl('ornements/feuille-aldine.svg'));
 }
 
-/** Le panneau que regle l'onglet Panneaux se signale a l'ecran ('panel-focus' { id } ; null : plus aucun). `picked` : on vient de cliquer sa puce. */
+/** Le panneau que regle l'onglet Panneaux se signale a l'ecran ('panel-focus' { id } ; null : plus aucun). */
 let focused = null;
-function focusPanel(picked = false) {
-  const id = C ? focusTarget({ kind, tab: tabName, sel, count: panelIds(C).length, picked }) : null;
-  if (id === focused && !picked) return;
+function focusPanel() {
+  const id = C ? focusTarget({ kind, tab: tabName, sel, count: panelIds(C).length }) : null;
+  if (id === focused) return;
   focused = id;
   broadcast('panel-focus', { id });
 }
@@ -81,8 +92,9 @@ function sync() {
   if (kind === 'menu') focusPanel();
 }
 
-async function save(next) {
-  C = (await invoke('save_settings', { settings: next })) || next;
+/** `places` : les panneaux reviennent aussi a la place que disent ces reglages (sinon l'application garde la leur). */
+async function save(next, places = false) {
+  C = (await invoke('save_settings', { settings: next, places })) || next;
 }
 
 /** Change un reglage : dans le panneau choisi s'il lui est propre, sinon pour tous. */
@@ -220,7 +232,96 @@ const PRESET_ART = {
 let charsFill = null;
 let checksFill = null;
 let padFill = null;
+const opened = {}; // la voix : le sujet deplie
 const BLOCKS = {
+  // Ce que la voix lit toute seule : chaque sujet se deplie sur ses parties et sa regle de repetition.
+  voixquoi() {
+    const box = el('div', 'vq');
+    const off = (part) => (C.voff || []).includes(part);
+    const toggle = (label, change) => {
+      const i = el('input', 'sw');
+      i.type = 'checkbox';
+      i.setAttribute('aria-label', t(label));
+      i.onchange = () => change(i.checked);
+      return i;
+    };
+    for (const [cat, label, parts] of VOIX) {
+      const one = el('div', 'vqs');
+      const head = el('div', 'vqh');
+      const fold = el('button', 'vqb');
+      const body = el('div', 'vqc');
+      const sw = toggle(label, (on) => set(cat, on));
+      head.append(fold, sw);
+      for (const [part, name, sub] of parts) {
+        const row = el('div', 'row');
+        const text = el('span', '', t(name));
+        if (sub) text.append(el('small', '', t(`${name}.sub`)));
+        const i = toggle(name, (on) => set('voff', on ? C.voff.filter((x) => x !== part) : [...(C.voff || []), part]));
+        syncers.push(() => { i.checked = !off(part); });
+        row.append(text, ctl(i));
+        body.append(row);
+      }
+      if (cat === 'vadvice') {
+        // « Zone trop facile » : a partir de combien de niveaux d'avance.
+        const row = item(['range', 'vahead', 'vq.min', 1, 8, 1, '']);
+        row.classList.add('sub');
+        const value = row.querySelector('.val');
+        const input = row.querySelector('input');
+        const plus = () => { value.textContent = `+${input.value}`; };
+        input.addEventListener('input', plus);
+        syncers.push(() => { row.hidden = off('ahead'); plus(); });
+        body.append(row);
+      }
+      const repeat = item(['seg', `vrep.${cat}`, REPETER.map((r) => [r, `vq.${r}`]), 'vq.rep']);
+      const note = el('small');
+      repeat.querySelector('span').append(note);
+      body.append(repeat);
+      syncers.push(() => {
+        const n = parts.filter(([part]) => !off(part)).length;
+        const rule = t(`vq.${cat}.${C.vrep?.[cat] || 'never'}`);
+        const open = !!opened[cat];
+        sw.checked = C[cat] !== false && speaks(C);
+        note.textContent = rule;
+        fold.innerHTML = `<i></i><b>${esc(t(label))}</b><small>${esc((n < parts.length ? `${t('vq.n', { n, t: parts.length })} · ` : '') + rule)}</small>`;
+        fold.setAttribute('aria-expanded', open);
+        one.classList.toggle('on', open);
+        one.classList.toggle('non', !sw.checked);
+        body.hidden = !open;
+        body.inert = !sw.checked;
+      });
+      fold.onclick = () => {
+        const was = opened[cat];
+        for (const k of Object.keys(opened)) delete opened[k];
+        opened[cat] = !was;
+        sync();
+        ready();
+        if (!was) one.scrollIntoView({ block: 'nearest' });
+      };
+      one.append(head, body);
+      box.append(one);
+    }
+    const row = el('div', 'row');
+    const text = el('span', '', t('vq.oubli'));
+    text.append(el('small', '', t('vq.oubli.sub')));
+    const go = el('button', 'act', t('vq.oubli.go'));
+    go.onclick = () => {
+      broadcast('voix-oubli', null);
+      go.textContent = `✓ ${t('vq.oubli.ok')}`;
+      setTimeout(() => { go.textContent = t('vq.oubli.go'); }, 1800);
+    };
+    row.append(text, ctl(go));
+    box.append(row);
+    return box;
+  },
+  // Les panneaux se placent et se reglent dans l'ecran d'edition.
+  edition() {
+    const box = el('div');
+    const b = el('button', 'act go edgo');
+    b.innerHTML = `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h16M2 13h16M7 2v16M13 2v16"/></svg>${esc(t('edit.go'))}`;
+    b.onclick = () => invoke('edit_start', { id: sel });
+    box.append(b, el('p', 'hint', t('edit.sub')));
+    return box;
+  },
   flags() {
     const box = el('div', 'flags');
     for (const k of ['us', 'es', 'fr']) {
@@ -238,72 +339,19 @@ const BLOCKS = {
     const box = el('div');
     const grid = el('div', 'presets');
     const back = el('button', 'act', t('d.preset.undo'));
-    const go = async (st) => { undo = st.undo; sel = 0; await save(st.settings); sync(); ready(); };
+    const go = async (st, places) => { undo = st.undo; sel = 0; await save(st.settings, places); sync(); ready(); };
     for (const name of PRESETS) {
       const b = el('button', 'pcard');
       b.innerHTML = `<svg viewBox="0 0 72 44" aria-hidden="true"><rect class="scr" x=".5" y=".5" width="71" height="43" rx="2"/>${PRESET_ART[name] || ''}</svg>`
         + `<span><b>${esc(t(`d.preset.${name}`))}</b><small>${esc(t(`d.preset.${name}.sub`))}</small></span><em>${esc(t('preset.active'))}</em>`;
-      b.onclick = () => go(tryPreset({ undo, settings: C }, name));
+      // Les places relues a l'instant : un panneau a pu etre deplace depuis l'ouverture de la fenetre.
+      b.onclick = async () => { const settings = (await invoke('get_settings')) || C; await go(tryPreset({ undo, settings }, name)); };
       grid.appendChild(b);
       syncers.push(() => { const on = presetOf(C) === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     }
-    back.onclick = () => go(undoPreset({ undo, settings: C }));
+    back.onclick = () => go(undoPreset({ undo, settings: C }), true);
     box.append(grid, back);
-    syncers.push(() => { back.hidden = !undo; });
-    return box;
-  },
-  // Le panneau que l'on regle : une puce par panneau (avec sa croix de suppression, a confirmer), et « + » pour en ajouter un.
-  panels() {
-    const box = el('div', 'chips');
-    let armed = null; // panneau dont la croix attend sa confirmation
-    let timer = null;
-    const disarm = () => { clearTimeout(timer); timer = null; armed = null; };
-    const fill = () => {
-      box.innerHTML = '';
-      if (!panelIds(C).includes(armed)) disarm();
-      for (const id of panelIds(C)) {
-        const n = panelNumber(C, id);
-        const b = el('button', id === sel ? 'chip on' : 'chip', t('panel.name', { n }));
-        b.onclick = () => { sel = id; focused = id; sync(); focusPanel(true); ready(); };
-        if (id === 0) { box.appendChild(b); continue; }
-        // panneau supplementaire : la croix supprime en deux clics (le premier l'arme quatre secondes)
-        const wrap = el('span', id === sel ? 'chipw on' : 'chipw');
-        const x = el('button', armed === id ? 'chipx arm' : 'chipx', armed === id ? t('btn.confirm') : '✕');
-        x.title = t('panel.remove', { n });
-        x.setAttribute('aria-label', x.title);
-        x.onclick = async () => {
-          if (armed !== id) { disarm(); armed = id; timer = setTimeout(() => { disarm(); fill(); }, 4000); fill(); return; }
-          disarm();
-          const next = removePanel(C, id);
-          if (sel === id) sel = 0;
-          await save(next);
-          sync();
-          ready();
-        };
-        wrap.append(b, x);
-        box.appendChild(wrap);
-      }
-      const add = el('button', 'chip add', '+');
-      const why = addPanelWhy(C);
-      add.disabled = !!why;
-      add.title = t(why || 'panel.add');
-      add.setAttribute('aria-label', t('panel.add'));
-      add.onclick = async () => {
-        const next = addPanel(C);
-        if (next === C) return;
-        const id = next.panels.at(-1).id;
-        await save(next);
-        sel = id;
-        focused = id;
-        sync();
-        focusPanel(true);
-        ready();
-      };
-      box.appendChild(add);
-      // « + » grise : la raison est ecrite, pas seulement en infobulle
-      if (why) box.appendChild(el('p', 'hint why', t(why)));
-    };
-    syncers.push(fill);
+    syncers.push(() => { back.hidden = !undo[confKey(C)]; });
     return box;
   },
   delpanel() {
@@ -321,19 +369,13 @@ const BLOCKS = {
   // « S'ouvre vers » : la bulle d'une barre, ou l'empilement des cases d'un panneau.
   dir() {
     const row = el('div', 'row');
-    const s = el('div', 'seg');
-    for (const [value, label] of [['down', 'opt.pdown'], ['up', 'opt.pup']]) {
-      const b = el('button', '', t(label));
-      b.onclick = async () => {
-        let next = C;
-        for (const [k, v] of Object.entries(openPatch(value))) next = setIn(next, sel, k, v);
-        await save(next);
-        sync();
-      };
-      s.appendChild(b);
-      syncers.push(() => b.classList.toggle('on', opensTo(V()) === value));
-    }
-    row.append(el('span', '', t('opt.pdir')), ctl(s));
+    const go = async (value) => {
+      let next = C;
+      for (const [k, v] of Object.entries(openPatch(value))) next = setIn(next, sel, k, v);
+      await save(next);
+      sync();
+    };
+    row.append(el('span', '', t('opt.pdir')), ctl(seg([['down', 'opt.pdown'], ['up', 'opt.pup']], () => opensTo(V()), go)));
     return row;
   },
   // Point d'attache : le cote qui ne bouge pas quand le panneau change de largeur. En hauteur, il suit « S'ouvre vers ».
@@ -428,57 +470,53 @@ const BLOCKS = {
     });
     return row;
   },
-  // Chaque section : afficher ou non dans ce panneau, et sa place.
-  secs() {
-    const box = el('div', 'secl');
-    // Ville, map ou les deux : un clic passe a la position suivante.
-    const place = (name) => {
-      const w = C.when?.[name] || 'both';
-      const b = el('button', `mini wh${w === 'both' ? '' : ' on'}`, t(`when.${w}`));
-      b.title = t(`when.${w}.sub`);
-      b.onclick = () => set(`when.${name}`, nextWhen(w));
+  // Les contenus, une ligne chacun : ceux du panneau d'abord (ou, ordre), puis ceux qu'on peut y mettre, avec le numero du panneau qui les montre.
+  contenus() {
+    const box = el('div', 'cont');
+    const mini = (text, title, go, off) => {
+      const b = el('button', 'mini', text);
+      b.title = title;
+      b.setAttribute('aria-label', title);
+      b.disabled = off;
+      b.onclick = go;
       return b;
     };
     const fill = () => {
       box.innerHTML = '';
       const v = V();
-      v.order.forEach((name, i) => {
-        const [label, sub] = SECS[name] || [];
-        if (!label) return;
+      const mine = v.order.filter((name) => v.secs[name]);
+      const move = (name, delta) => set('order', moveSection(v.order, name, delta, mine));
+      for (const name of [...mine, ...v.order.filter((n) => !v.secs[n])]) {
         const on = !!v.secs[name];
         const owner = on ? null : sectionOwner(C, sel, name);
-        const row = el('div', on ? 'row' : 'row hid');
-        const span = el('span');
-        span.innerHTML = esc(t(label)) + (owner != null ? `<em>${esc(t('panel.in', { n: panelNumber(C, owner) }))}</em>` : '') + (sub ? `<small>${esc(t(sub))}</small>` : '');
-        const up = el('button', 'mini', '▲');
-        const down = el('button', 'mini', '▼');
-        up.title = t('sec.up');
-        down.title = t('sec.down');
-        up.disabled = i === 0;
-        down.disabled = i === v.order.length - 1;
-        up.onclick = () => set('order', moveSection(V().order, name, -1));
-        down.onclick = () => set('order', moveSection(V().order, name, 1));
-        const input = el('input', 'sw');
-        input.type = 'checkbox';
-        input.checked = on;
-        input.setAttribute('aria-label', t(label));
-        // Jamais un panneau sans section : l'interrupteur qui le viderait est grise, avec la raison.
+        const row = el('div', on ? 'cl on' : 'cl');
+        const label = el('span', '', t(SECS[name][0]));
+        label.title = t(SECS[name][1]);
+        row.append(label);
+        if (on && mine.length > 1) {
+          row.append(mini('▲', t('sec.up'), () => move(name, -1), name === mine[0]), mini('▼', t('sec.down'), () => move(name, 1), name === mine.at(-1)));
+        }
+        if (owner != null) {
+          const n = el('i', 'own', panelNumber(C, owner));
+          n.title = t('panel.in', { n: panelNumber(C, owner) });
+          row.append(n);
+        }
+        const sw = el('input', 'sw');
+        sw.type = 'checkbox';
+        sw.checked = on;
+        sw.setAttribute('aria-label', t(SECS[name][0]));
+        // Jamais un panneau sans contenu : l'interrupteur qui le viderait est grise, avec la raison.
         const hold = el('span', 'hold');
-        hold.appendChild(input);
+        hold.append(sw);
         if (toggleSection(C, sel, name, !on) === C) {
           hold.classList.add('dis');
           hold.title = on ? t('sec.last') : t('panel.only', { n: panelNumber(C, owner ?? 0) });
-          input.inert = true;
+          sw.inert = true;
         }
-        input.onchange = async () => {
-          const next = toggleSection(C, sel, name, input.checked);
-          if (next === C) { input.checked = !input.checked; return; }
-          await save(next);
-          sync();
-        };
-        row.append(span, place(name), up, down, hold);
-        box.appendChild(row);
-      });
+        sw.onchange = async () => { await save(toggleSection(C, sel, name, sw.checked)); sync(); ready(); };
+        row.append(hold);
+        box.append(row);
+      }
     };
     syncers.push(fill);
     return box;
@@ -520,11 +558,8 @@ const BLOCKS = {
   // Volume de la voix, avec un extrait pour l'entendre.
   vvol() {
     const row = item(['range', 'vvol', 'opt.vvol', 0, 100, 5, '%']);
-    const hear = el('button', 'mini play');
-    hear.innerHTML = ICON_PLAY;
-    hear.title = t('voice.sample');
-    hear.setAttribute('aria-label', hear.title);
-    hear.onclick = () => sample(C);
+    const hear = el('button', 'vplay vol');
+    listenTo(hear, sampleOf, (on) => { hear.classList.toggle('on', on); hear.title = t(on ? 'voix.pause' : 'voice.sample'); hear.setAttribute('aria-label', hear.title); });
     row.querySelector('.ctl').prepend(hear);
     row.querySelector('.ctl').classList.add('wide');
     return row;
@@ -647,13 +682,12 @@ const BLOCKS = {
     syncers.push(() => { const ok = speaks(C); p.textContent = t(ok ? 'voice.ok' : 'voice.hint'); p.classList.toggle('warn', !ok); p.hidden = ok && !always; });
     return p;
   },
+  // L'aide manette revient a sa place d'origine : l'ecran d'edition, qui la tient, s'en charge.
   helpplace() {
     const row = el('div', 'row');
     const b = el('button', 'act', t('opt.hplace.go'));
-    b.onclick = () => invoke('reset_help');
-    const text = el('span', '', t('opt.hplace'));
-    text.appendChild(el('small', '', t('opt.hplace.sub')));
-    row.append(text, ctl(b));
+    b.onclick = () => broadcast('aide-place', null);
+    row.append(el('span', '', t('opt.hplace')), ctl(b));
     return row;
   },
   paste() {
@@ -779,13 +813,14 @@ function ctl(...nodes) {
   return box;
 }
 
-function seg(path, options) {
+/** Un choix parmi quelques-uns : `options` [valeur, libelle], `now` rend la valeur du moment, `go` la change. */
+function seg(options, now, go) {
   const s = el('div', 'seg');
   for (const [value, label] of options) {
     const b = el('button', '', t(label));
-    b.onclick = () => set(path, value);
+    b.onclick = () => go(value);
     s.appendChild(b);
-    syncers.push(() => b.classList.toggle('on', get(path) === value));
+    syncers.push(() => { const on = now() === value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   }
   return s;
 }
@@ -817,7 +852,8 @@ function line(it) {
   const row = el('div', 'row');
   const label = el('span');
   if (type === 'seg') {
-    if (c) { label.innerHTML = esc(t(c)) + (d ? `<small>${esc(t(d))}</small>` : ''); row.append(label, ctl(seg(a, b))); } else { row.classList.add('col'); row.appendChild(seg(a, b)); }
+    const choice = seg(b, () => get(a), (value) => set(a, value));
+    if (c) { label.innerHTML = esc(t(c)) + (d ? `<small>${esc(t(d))}</small>` : ''); row.append(label, ctl(choice)); } else { row.classList.add('col'); row.appendChild(choice); }
   } else if (type === 'sw') {
     label.innerHTML = esc(t(b)) + (c ? `<small>${esc(t(c))}</small>` : '');
     const input = el('input', 'sw');
@@ -862,9 +898,10 @@ function item(it) {
 
 /** Barre de titre facon fenetre : on la saisit pour deplacer, la croix ferme. */
 function close() {
-  stopVoice();
+  if (kind === 'fiche') { broadcast('fiche-ferme', null); return; }
+  hush();
   kind = null;
-  broadcast('menu-open', false);
+  broadcast('menu-etat', false);
   focusPanel();
   invoke('hide_popup');
 }
@@ -892,7 +929,7 @@ function menu() {
   root.querySelector('.bgl').after(titleBar(t('menu.title'), level));
   const tabs = root.querySelector('.tabs');
   const panes = root.querySelector('.panes');
-  const list = visibleMenu(!!C.advanced);
+  const list = visibleMenu(!!C.advanced, sansJournal);
   const show = (i) => {
     tab = i;
     tabName = list[i][0];
@@ -916,6 +953,73 @@ function menu() {
   // On reste sur le meme onglet quand on change de niveau, s'il existe encore.
   show(Math.max(0, list.findIndex(([name]) => name === tabName)));
   focusPanel();
+}
+
+/** Un bouton lecture / pause de cette fenetre : la fenetre principale joue, comme pour les panneaux. */
+const extrait = suiviExtrait();
+function listenTo(b, which, paint) {
+  let id = null;
+  const now = () => paint(!!id && voice.id === id && !!voice.playing);
+  paint(false);
+  which().then((x) => { id = x; now(); });
+  addEventListener('voix', now);
+  broadcast('voice-ask', null);
+  b.onclick = () => { if (voice.id === id) broadcast('voice-toggle', null); else { extrait.lance(id); broadcast('voice-play', { ids: [id] }); } };
+}
+/** Fermer la fenetre arrete l'extrait qu'elle avait lance, pas les autres voix. */
+const hush = () => { if (extrait.ferme(voice.id)) broadcast('voice-play', { ids: [] }); };
+
+// ---------- fiche d'un panneau (mode edition) ----------
+const plis = { secs: false, more: false };
+/** Le cadre d'une fiche : sa barre (`mark` : ce que porte l'encoche, `title` : le nom) et ses lignes. */
+function cadre(mark, title, nodes) {
+  root.innerHTML = '<div class="menu fiche"><i class="bgl"></i><div class="pane on"></div></div>';
+  const bar = titleBar('', null);
+  root.querySelector('.bgl').after(bar);
+  root.querySelector('.pane').append(...nodes);
+  syncers.push(() => { bar.querySelector('.tt').innerHTML = `<i class="fnum">${mark()}</i>${esc(title)}`; });
+  sync();
+  ready();
+}
+const PAD_ICON = '<svg viewBox="0 0 24 16" width="17" height="12" fill="currentColor"><path d="M7 1h10c4 0 6.500 5 6.500 9.500 0 3-1.500 4.500-3.200 4.500-2.300 0-3-3.500-5.300-3.500H9C6.700 11.500 6 15 3.700 15 2 15 .5 13.500.5 10.500.5 6 3 1 7 1z"/></svg>';
+/** La fiche de l'aide manette : memes gestes, ses propres reglages. `moment` : en jeu, ou aux commandes (apres Start + Select). */
+let moment = 'game';
+function ficheAide() {
+  syncers = [];
+  const row = el('div', 'row');
+  row.append(el('span', '', t('f.moment')), ctl(seg([['game', 'opt.hgame'], ['ctl', 'opt.hctl']], () => moment, (id) => { moment = id; broadcast('aide-moment', id); ficheAide(); })));
+  const wide = (it) => { const n = item(it); n.classList.add('large'); return n; };
+  const del = el('button', 'act danger');
+  confirmable(del, () => t('f.aide.del'), () => broadcast('aide-suppr', null));
+  cadre(() => PAD_ICON, t('f.aide'), [row, wide(FICHE_AIDE[moment]), item(FICHE_AIDE.mode), wide(FICHE_AIDE.hsym), item(FICHE_AIDE.hfs), item(FICHE_AIDE.place), del]);
+}
+function fiche() {
+  syncers = [];
+  const fold = (key, label, sub, ...nodes) => {
+    const box = el('div', 'pli');
+    const b = el('button', 'plib');
+    const body = el('div', 'plic');
+    body.append(...nodes);
+    const paint = () => {
+      b.innerHTML = `<b>${esc(t(label))}</b><small>${esc(sub())}</small><i></i>`;
+      b.setAttribute('aria-expanded', plis[key]);
+      box.classList.toggle('on', plis[key]);
+      body.hidden = !plis[key];
+    };
+    b.onclick = () => { plis[key] = !plis[key]; paint(); ready(); };
+    syncers.push(paint);
+    box.append(b, body);
+    return box;
+  };
+  const named = () => V().order.filter((n) => V().secs[n]).map((n) => t(SECS[n][0])).join(', ');
+  const rows = item(FICHE.rows);
+  syncers.push(() => { rows.hidden = V().mode !== 'line'; });
+  cadre(() => panelNumber(C, sel), t('panel.name', { n: '' }).trim(), [
+    item(FICHE.mode), rows, item(FICHE.dens), item(FICHE.dir),
+    fold('secs', 'h.content', named, item(FICHE.contenus)),
+    fold('more', 'f.more', () => t('f.more.sub'), item(FICHE.fs), item(FICHE.anchor)),
+    item(FICHE.delpanel),
+  ]);
 }
 
 // ---------- tutoriel du premier lancement ----------
@@ -963,11 +1067,9 @@ const TUTO_BODY = {
   voice: () => {
     const box = el('div');
     const play = el('button', 'act go');
-    const label = (on) => { play.textContent = `${on ? '■' : '▶'} ${t(on ? 'tuto.voice.stop' : 'tuto.voice.play')}`; };
-    label(false);
+    const label = (on) => { play.innerHTML = `<i class="vplay${on ? ' on' : ''}"></i>${esc(t(on ? 'voix.pause' : 'tuto.voice.play'))}`; play.classList.add('govoix'); };
     syncers.push(() => { play.disabled = !speaks(C); });
-    play.onclick = () => playTuto(C);
-    onVoiceState((on) => label(on));
+    listenTo(play, tutoOf, label);
     const lore = el('div', 'bcard vlore');
     lore.innerHTML = `<i class="vplay"></i><small>${esc(t('tuto.voice.lore'))}</small>`;
     box.append(play, BLOCKS.voicenote(null), item(Object.assign(['sw', 'voice', 'opt.voice'], { voix: true })),
@@ -976,7 +1078,7 @@ const TUTO_BODY = {
   },
   menu: () => {
     const d = el('div', 'demo');
-    d.innerHTML = `<i class="dh"><b></b><b></b><b></b></i><span>12</span><span>${C.lang === 'fr' ? 'La Clairière' : 'Clearfell'}</span><span class="dd">·</span><span class="dd">…</span>`;
+    d.innerHTML = `<i class="dh"><svg viewBox="0 0 16 16"><path d="M6.6 1h2.8l.4 2 1.3.6 1.8-1.1 2 2-1.1 1.8.6 1.3 2 .4v2.8l-2 .4-.6 1.3 1.1 1.8-2 2-1.8-1.1-1.3.6-.4 2H6.600l-.4-2-1.3-.6-1.8 1.100-2-2 1.100-1.8-.6-1.300-2-.4V6.600l2-.4.6-1.300L1.100 3.100l2-2 1.800 1.100 1.300-.6zM8 5.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z" fill-rule="evenodd"/></svg></i><span>12</span><span>${C.lang === 'fr' ? 'La Clairière' : 'Clearfell'}</span><span class="dd">·</span><span class="dd">…</span>`;
     return d;
   },
   pad: () => BLOCKS.padinfo(),
@@ -994,12 +1096,12 @@ const TUTO_BODY = {
 };
 
 function tuto() {
-  stopVoice();
+  hush();
   syncers = [];
   const name = TUTO_STEPS[step];
   const last = step === TUTO_STEPS.length - 1;
   root.innerHTML = '<div class="menu tuto"><i class="bgl"></i><div class="pane on"></div><div class="tfoot"></div></div>';
-  const finish = async () => { const first = !C.tuto; stopVoice(); C.tuto = true; C = (await invoke('save_settings', { settings: C })) || C; await invoke('hide_popup'); if (first) invoke('tuto_done'); };
+  const finish = async () => { const first = !C.tuto; hush(); C.tuto = true; C = (await invoke('save_settings', { settings: C })) || C; await invoke('hide_popup'); if (first) invoke('tuto_done'); };
   const dots = el('span', 'dots');
   TUTO_STEPS.forEach((_, i) => dots.appendChild(el('i', i === step ? 'on' : '')));
   root.querySelector('.bgl').after(titleBar(t('tuto.title'), dots));
@@ -1019,24 +1121,46 @@ function tuto() {
 // ---------- ouverture ----------
 async function open(payload) {
   kind = payload.kind;
-  broadcast('menu-open', kind === 'menu' || kind === 'tuto');
+  // La fiche vit dans l'ecran d'edition : elle ne dit rien aux panneaux.
+  if (kind !== 'fiche') broadcast('menu-etat', kind === 'menu' || kind === 'tuto');
   C = await invoke('get_settings');
+  if (kind === 'menu' || kind === 'tuto') {
+    const [snap, who] = await Promise.all([invoke('get_snapshot'), lireProfil()]);
+    sansJournal = snap?.logStatus === 'missing';
+    profil = who;
+  }
   setLang(C.lang);
-  // Le menu s'ouvre sur le panneau depuis lequel on l'a appele.
-  sel = kind === 'menu' && panelIds(C).includes(payload.panel) ? payload.panel : 0;
+  // Le menu s'ouvre sur le panneau depuis lequel on l'a appele, ou sur celui qu'on demande (retour de l'ecran d'edition).
+  const wanted = payload.payload?.panel ?? payload.panel;
+  sel = (kind === 'menu' || kind === 'fiche') && panelIds(C).includes(wanted) ? wanted : 0;
   tint();
   if (kind !== 'menu') focusPanel();
-  undo = null;
+  undo = {};
   if (kind === 'menu' && payload.payload?.tab) tabName = payload.payload.tab;
   if (kind === 'bubble') bubble(payload.payload);
   else if (kind === 'story') await story();
   else if (kind === 'tuto') { step = 0; tuto(); }
+  else if (kind === 'fiche') (payload.payload === 'aide' ? ficheAide : fiche)();
   else menu();
 }
 
 Promise.resolve(listen('popup-open', (e) => open(e.payload))).then(() => { if (inTauri) invoke('page_ready'); });
-listen('characters-changed', () => { if (kind === 'menu') charsFill?.(); });
-listen('snapshot', () => { if (kind === 'menu') checksFill?.(); });
+listen('characters-changed', async () => {
+  if (kind === 'menu') charsFill?.();
+  if (kind !== 'menu' && kind !== 'tuto') return;
+  const who = await lireProfil();
+  if (who === profil) return; // meme reglages : un simple changement de build, de niveau ou d'endroit
+  profil = who;
+  undo = {};
+  sync();
+});
+listen('snapshot', (e) => {
+  const manque = e.payload?.logStatus === 'missing';
+  const montrer = manque && !sansJournal && kind === 'menu' && !C.advanced;
+  sansJournal = manque;
+  if (montrer) menu(); // (retrouve : le bloc reste jusqu'a la prochaine ouverture, avec son message)
+  else if (kind === 'menu') checksFill?.();
+});
 listen('pad-help', () => { if (kind === 'menu' || kind === 'tuto') padFill?.(); });
 
 // ---------- manette ----------
@@ -1045,7 +1169,7 @@ listen('pad-help', () => { if (kind === 'menu' || kind === 'tuto') padFill?.(); 
 function padTargets() {
   const asked = root.querySelectorAll('.ask button');
   if (asked.length) return [...asked];
-  return [...root.querySelectorAll('.pane.on button, .pane.on input, .pane.on select, .pane.on a, .tabs button')].filter((x) => !x.disabled && x.offsetParent);
+  return [...root.querySelectorAll('.pane.on button, .pane.on input, .pane.on select, .pane.on a, .tabs button')].filter((x) => !x.disabled && x.offsetParent && !x.closest('[inert]'));
 }
 function padMove(dir) {
   const all = padTargets();
@@ -1085,17 +1209,17 @@ listen('pad', (e) => {
   else if (b === 'tabprev' || b === 'tabnext') padStep('.tabs button', b === 'tabnext' ? 1 : -1);
 });
 listen('settings-changed', (e) => {
-  if (kind === 'menu' || kind === 'tuto') { C = e.payload; sync(); }
+  if (kind === 'menu' || kind === 'tuto' || kind === 'fiche') { C = e.payload; sync(); }
   // l'histoire et la bulle suivent aussi un changement d'apparence
   else if (kind) { C = e.payload; tint(); }
 });
-// Fermee de l'exterieur (clic sur la languette, changement de zone) : plus aucun panneau n'est signale.
-listen('popup-closed', () => { focused = null; kind = null; broadcast('menu-open', false); });
-listen('voice-state', (e) => { voice = { ...voice, ...(e.payload || {}) }; paintStory(true); });
+// Fermee de l'exterieur (clic sur la roue, changement de zone) : plus aucun panneau n'est signale.
+listen('popup-closed', () => { hush(); focused = null; kind = null; broadcast('menu-etat', false); });
+listen('voice-state', (e) => { voice = { ...voice, ...(e.payload || {}) }; paintStory(true); extrait.etat(voice.id); dispatchEvent(new Event('voix')); });
 // Fontin n'est pas fournie : les themes Wraeclast et Exile ne la prennent que si elle est installee (comme la barre).
 document.fonts?.load?.('12px "Fontin SC"').then((found) => document.body.classList.toggle('fontin', found.length > 0)).catch(() => {});
 // Les reglages sont une fenetre a part : ils restent ouverts jusqu'a la croix (ou Echap).
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (kind === 'fiche') broadcast('fiche-echap', null); else close(); } });
 document.addEventListener('contextmenu', (e) => { if (inTauri && !e.target.closest('textarea,input')) e.preventDefault(); });
 
 // Dans le navigateur : ?kind=menu|story|bubble pour mettre au point. Aucune barre a cote : cette page joue elle-meme la voix.

@@ -24,6 +24,7 @@ Compagnon POE2 ("companion" in French) is an overlay for **Path of Exile 2**. It
 | **Don't miss** | 94 markers across acts 1 to 4: permanent bonuses, hidden bosses, useful items, good spots for experience or gold. |
 | **Build step** | The skill to take, as soon as your level allows it. One click on ✓ moves on to the next. |
 | **Passive points** | The next point to allocate, in your build's order. |
+| **Ascendancy** | The next ascendancy point to place, once a trial is completed. |
 | **Advice** | A word when you keep dying in the same place or move on too fast. |
 | **Story** | The story of acts 1 to 4, told as you go and **read aloud** in English or French. Nothing is spoiled in advance. |
 
@@ -31,7 +32,7 @@ Compagnon POE2 ("companion" in French) is an overlay for **Path of Exile 2**. It
 
 A discreet bar, one large panel, or several panels placed wherever you like. Six themes, twelve textures, six frames, and your own colours.
 
-You get one layout for **controller** and another for **mouse and keyboard**: the companion switches between them when you plug in or unplug the controller. On first launch, everything is sized for your screen.
+An **edit mode** lets you place and resize everything right on top of the game, with a grid and snapping. Town and maps each have their own layout, and so do **controller** and **mouse and keyboard**: the companion switches by itself. On first launch, everything is sized for your screen.
 
 <p align="center"><img src="images/en/themes.webp" alt="The same panel in four themes: Exile, Reliquary, Vaal and Frost" width="100%"></p>
 

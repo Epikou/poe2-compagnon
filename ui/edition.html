@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE -->
+<html lang="en"><head><meta charset="utf-8"><title>Compagnon POE2</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./art/polices/polices.css">
+<link rel="stylesheet" href="./css/jetons.css">
+<link rel="stylesheet" href="./css/popup.css">
+<link rel="stylesheet" href="./css/edition.css"></head>
+<body><div id="ecran">
+  <div id="voile"></div><div id="grille"></div><div class="guide v" id="gv"></div><div class="guide h" id="gh"></div>
+  <div id="zone"></div>
+  <div id="root">
+    <div class="menu" id="barre"><i class="bgl"></i><div class="tbar" id="poignee"><span class="tt" data-t="title"></span></div>
+      <div class="rang">
+        <div class="grp"><span data-t="places"></span><div class="seg" id="ou"><button data-v="town" data-t="town"></button><button data-v="map" data-t="map"></button></div></div>
+        <div class="grp"><span data-t="cmd"></span><div class="seg" id="av"><button data-v="0" data-t="same"></button><button data-v="pad"><svg viewBox="0 0 24 16" width="18" height="12" fill="currentColor"><path d="M7 1h10c4 0 6.500 5 6.500 9.500 0 3-1.500 4.500-3.200 4.500-2.300 0-3-3.500-5.300-3.500H9C6.700 11.500 6 15 3.700 15 2 15 .5 13.500.5 10.500.5 6 3 1 7 1z"/></svg><span data-t="pad"></span></button><button data-v="mouse"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.500" y="1" width="9" height="14" rx="4.500"/><path d="M8 1.500v5"/></svg><span data-t="mouse"></span></button></div></div>
+        <div class="fin"><button class="act" id="annule" data-t="cancel"></button><button class="act go" id="garde" data-t="save"></button></div>
+      </div>
+      <div class="rang">
+        <div class="grp"><span data-t="grid"></span><div class="seg" id="gr"><button data-v="0" data-t="g0"></button><button data-v="20" data-t="g20"></button><button data-v="40" data-t="g40"></button><button data-v="80" data-t="g80"></button></div></div>
+        <div class="grp"><span data-t="snap"></span><div class="seg" id="acc"><button data-v="1" data-t="yes"></button><button data-v="0" data-t="no"></button></div></div>
+        <div class="grp"><span data-t="hl"></span><div id="coul"></div></div>
+        <div class="fin"><button class="act" id="copie"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5.500" y="5.500" width="9" height="9" rx="1.500"/><path d="M3 10.500H1.500v-9h9V3"/></svg><span></span></button></div>
+      </div>
+      <div id="bas"><div id="puces"></div><div id="etat" role="status"></div></div></div>
+    <div id="toast" class="menu" role="status"><i class="bgl"></i><div><svg viewBox="0 0 40 40" fill="none" stroke="#6fcf6a" stroke-width="3.5"><circle cx="20" cy="20" r="17"/><path d="M12 21l6 6 11-13"/></svg><span><b id="t1"></b><small id="t2"></small></span></div></div>
+    <div id="fond"><div class="menu" role="alertdialog" aria-modal="true" aria-labelledby="q1" aria-describedby="q2"><i class="bgl"></i><div id="quest"><b id="q1" data-t="ask"></b><p id="q2"></p><div><button class="act go" id="qo" data-t="save"></button><button class="act" id="qn" data-t="drop"></button><button class="act" id="qr" data-t="continue"></button></div></div></div></div>
+  </div>
+</div>
+<script type="module" src="./js/edition.js"></script>
+</body></html>

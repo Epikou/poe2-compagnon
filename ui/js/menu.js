@@ -20,9 +20,6 @@ export const THEMES = ['reliquaire', 'givre', 'vaal', 'wraeclast', 'exile', 'sob
 export { BGS, FRAME_NAMES, onAccent };
 /** Densite d'un panneau, et prereglages d'affichage (voir presets.js). */
 export const DENS = ['compact', 'normal', 'full'];
-/** Ou montrer un contenu : le bouton du menu passe d'une position a la suivante. */
-export const WHEN = ['both', 'town', 'map'];
-export const nextWhen = (w) => WHEN[(Math.max(0, WHEN.indexOf(w)) + 1) % WHEN.length];
 /** Le joueur a-t-il colle un lien poe.ninja (plutot qu'un code) ? */
 export const isNinja = (text) => /poe\.ninja\//i.test(text);
 /**
@@ -43,7 +40,7 @@ export const EVENTS = ['zone', 'level', 'palier', 'death', 'under', 'perm', 'adv
 export const BAD_EVENTS = ['death', 'under'];
 export const EVO = [['none', 'evo.none'], ['hl', 'evo.hl'], ['flash', 'evo.flash']];
 export const EVS = ['none', 'bip', 'cloche', 'goutte', 'carillon'];
-export const SECS = Object.fromEntries(Object.entries({ zone: 'sec.zone', miss: 'sec.miss', build: 'sec.build', skills: 'skills.all', pts: 'sec.pts', adv: 'sec.adv', lore: 'sec.lore', time: 'sec.time' }).map(([k, label]) => [k, [label, `sec.${k}.sub`]]));
+export const SECS = Object.fromEntries(Object.entries({ zone: 'sec.zone', miss: 'sec.miss', build: 'sec.build', skills: 'skills.all', pts: 'sec.pts', asc: 'sec.asc', adv: 'sec.adv', lore: 'sec.lore', time: 'sec.time' }).map(([k, label]) => [k, [label, `sec.${k}.sub`]]));
 /** Couleurs propres a un element (l'accent ne teinte que les cadres, la poignee et les filets). */
 export const COLORS = ['cTitle', 'cLevel', 'cPlay', 'cTime', 'cMore'];
 /** Point d'attache : les valeurs que l'application accepte (src-tauri/src/settings.rs), avec leur libelle.
@@ -51,10 +48,11 @@ export const COLORS = ['cTitle', 'cLevel', 'cPlay', 'cTime', 'cMore'];
 export const ANCHORS = ['left', 'center', 'right'];
 export const VANCHORS = ['top', 'center', 'bottom'];
 export const ANCHOR_LABELS = { left: 'opt.left', center: 'opt.center', right: 'opt.right' };
-export const VANCHOR_LABELS = { top: 'opt.top', center: 'opt.middle', bottom: 'opt.bottom' };
 
 /** Marque un reglage comme reserve au menu avance. */
 const A = (it) => Object.assign(it, { adv: true });
+/** Celui-ci se montre aussi en mode simple tant que le journal du jeu manque : c'est la qu'on l'indique. */
+const J = (it) => Object.assign(A(it), { journal: true });
 /** Reglage sans effet dans certains cas : `off(vue)` dit quand, `why` est la cle du texte qui dit pourquoi. */
 const D = (it, off, why) => Object.assign(it, { off, why });
 /** Sous-reglage : affiche en retrait sous celui dont il depend. */
@@ -71,24 +69,29 @@ const sobre = (v) => v.theme === 'sobre';
 export const LAYOUT_DEFAULTS = { w: {}, pw: 420, ph: 0, lw: 0, x: null, y: null };
 const EXTRA_LAYOUT = { ...LAYOUT_DEFAULTS, pw: 300 };
 
+const DENS_OPTS = DENS.map((d) => [d, `d.dens.${d}`]);
 /** Aide manette : non, ou l'une des trois densites. */
-export const HELP_DENS = [['off', 'opt.no'], ...DENS.map((d) => [d, `d.dens.${d}`])];
+export const HELP_DENS = [['off', 'opt.no'], ...DENS_OPTS];
+const FORMATS = [['line', 'opt.line'], ['panel', 'opt.panel']];
+const SYMBOLES = ['seg', 'hsym', [['auto', 'opt.auto'], ['ps', 'PlayStation'], ['xbox', 'Xbox']], 'opt.hsym'];
+
+/** Ce que la voix lit toute seule : sujet, libelle, puis ses parties (partie, libelle, a-t-elle un sous-texte ?). */
+export const VOIX = [
+  ['vstory', 'opt.vstory', []],
+  ['vtown', 'opt.vtown', []],
+  ['vbonus', 'opt.vbonus', [['first', 'vq.part.first'], ['back', 'vq.part.back'], ['choice', 'vq.part.choice']]],
+  ['vadvice', 'opt.vadvice', [['survive', 'vq.part.survive'], ['behind2', 'vq.part.behind2', true], ['behind1', 'vq.part.behind1', true], ['ahead', 'vq.part.ahead', true]]],
+  ['vbuild', 'opt.vbuild', [['palier', 'vq.palier'], ['keystone', 'vq.keystone'], ['skills', 'vq.skills'], ['ascend', 'vq.ascend']]],
+];
+/** Regles de repetition d'un sujet. */
+export const REPETER = ['never', 'some', 'always'];
 
 // Types de ligne : h (titre), seg (choix : chemin, options, libelle, sous-texte), sw (interrupteur), range (curseur : chemin, libelle, min, max, pas, unite, sous-texte),
 // color (couleur + « Auto »), btn (bouton), hint (aide), et les blocs sur mesure declares dans PATHS / KEYS plus bas.
 export const MENU = [
   ['tab.panels', [
-    ['h', 'd.preset'], ['presets'],
-    // ce qui suit regle le panneau choisi par les puces...
-    ['h', 'h.panels'], ['panels'],
-    ['seg', 'mode', [['line', 'opt.line'], ['panel', 'opt.panel']], 'opt.mode'],
-    D(['range', 'rows', 'opt.rows', 1, 4, 1, ''], (v) => v.mode !== 'line', 'why.rows'),
-    ['dir'],
-    ['seg', 'dens', DENS.map((d) => [d, `d.dens.${d}`]), 'd.dens', 'd.dens.sub'],
-    ['h', 'h.content'], ['secs'],
-    A(['h', 'h.anchor']), A(['anchor']),
-    ['delpanel'],
-    // ... et ceci vaut pour tous les panneaux a la fois
+    // chaque panneau se regle dans l'ecran d'edition ; ici, les dispositions toutes faites et ce qui vaut pour tous
+    ['edition'], ['h', 'd.preset'], ['presets'],
     A(['h', 'h.allpanels']),
     A(['sw', 'autohide', 'opt.autohide']), A(['sw', 'icons', 'opt.icons']),
     A(D(['sw', 'details', 'opt.details'], (v, all = v) => ![all, ...(all.panels || [])].some((p) => p.mode === 'panel'), 'why.details')),
@@ -99,21 +102,22 @@ export const MENU = [
   ]],
   ['tab.build', [
     ['h', 'h.chars'], ['chars'],
-    ['h', 'h.curbuild'], ['bcard'], ['h', 'h.checks'], ['checks'],
     ['h', 'h.paste'], ['paste'],
     ['h', 'h.find'], ['links'], ['hint', 'find.hint'],
+    ['h', 'h.curbuild'], ['bcard'],
+    ['h', 'h.checks'], ['checks'],
   ]],
   ['tab.look', [
     ['h', 'h.theme'], ['themes'],
-    ['h', 'h.colors'], ['color', 'accent', 'opt.accent', 'opt.accent.sub'],
-    ...COLORS.map((c) => ['color', c, `opt.${c}`, `opt.${c}.sub`]),
-    ['color', 'plain', 'opt.window', 'opt.window.sub'],
     ['h', 'h.bg'], D(['bgs'], sobre, 'why.sobre'),
     D(['range', 'texo', 'opt.texo', 10, 100, 5, '%'], (v) => v.bg === 'none' || sobre(v), 'why.texo'),
     // « Transparence » : l'inverse de l'opacite enregistree (alpha 100 = 0 % de transparence).
     Object.assign(['range', 'alpha', 'opt.alpha', 0, 80, 5, '%'], { inv: 100 }),
     ['h', 'h.frame'], D(['frames'], sobre, 'why.sobre'), ['hint', 'frame.hint'],
-    ['h', 'h.text'], ['range', 'fs', 'opt.fs', 10, 34, 1, 'px'],
+    ['h', 'h.colors'], ['color', 'accent', 'opt.accent', 'opt.accent.sub'],
+    ...COLORS.map((c) => ['color', c, `opt.${c}`, `opt.${c}.sub`]),
+    ['color', 'plain', 'opt.window', 'opt.window.sub'],
+    A(['h', 'h.text']),
     A(['sw', 'gamecolors', 'opt.gamecolors', 'opt.gamecolors.sub']),
     ['h', 'h.anim'], ['sw', 'fx', 'opt.fx', 'opt.fx.sub'],
     A(S(D(['range', 'intensity', 'opt.intensity', 10, 100, 10, '%'], noFx, 'why.fx'))),
@@ -124,42 +128,54 @@ export const MENU = [
     A(S(D(['sw', 'toast', 'opt.toast', 'opt.toast.sub'], noFx, 'why.fx'))),
   ]],
   ['tab.sound', [
-    ['h', 'h.sounds'], ['range', 'svol', 'opt.svol', 0, 100, 5, '%', 'opt.svol.sub'], ['evtable'],
     ['h', 'h.voice'], ['voicenote'], F(['sw', 'voice', 'opt.voice']),
     D(['seg', 'vlang', VOICE_LANGS, 'opt.vlang', 'opt.vlang.sub'], noVoice, 'why.voice'), F(D(['vvol'], noVoice, 'why.voice')),
     F(D(['lbl', 'voice.what'], noVoice, 'why.voice')),
-    F(S(D(['sw', 'vstory', 'opt.vstory'], noVoice, 'why.voice'))), F(S(D(['sw', 'vtown', 'opt.vtown'], noVoice, 'why.voice'))),
-    F(S(D(['sw', 'vbonus', 'opt.vbonus'], noVoice, 'why.voice'))), F(S(D(['sw', 'vadvice', 'opt.vadvice'], noVoice, 'why.voice'))),
-    F(S(D(['sw', 'vbuild', 'opt.vbuild', 'opt.vbuild.sub'], noVoice, 'why.voice'))),
+    F(D(['voixquoi'], noVoice, 'why.voice')),
+    ['h', 'h.sounds'], ['range', 'svol', 'opt.svol', 0, 100, 5, '%', 'opt.svol.sub'], ['evtable'],
   ]],
   ['tab.pad', [
     ['h', 'h.pad'], ['padinfo'],
     ['sw', 'perInput', 'opt.perInput', 'opt.perInput.sub'],
-    ['seg', 'hsym', [['auto', 'opt.auto'], ['ps', 'PlayStation'], ['xbox', 'Xbox']], 'opt.hsym'],
-    ['h', 'h.padhelp'],
-    ['seg', 'hgame', HELP_DENS, 'opt.hgame', 'opt.hgame.sub'],
-    ['seg', 'hctl', HELP_DENS, 'opt.hctl', 'opt.hctl.sub'],
-    ['seg', 'hmode', [['line', 'opt.line'], ['panel', 'opt.panel']], 'opt.mode'],
-    ['range', 'hfs', 'opt.hfs', 10, 34, 1, 'px'],
-    ['helpplace'],
+    SYMBOLES,
     ['h', 'h.pick'], ['sw', 'pickstart', 'opt.pickstart', 'opt.pickstart.sub'],
   ]],
   ['tab.about', [
-    ['h', 'h.lang'], ['flags'],
     ['h', 'h.support'], ['kofi'],
-    ['autostart'],
-    ['h', 'h.update'], ['update'], A(['sw', 'autoCheckUpdates', 'opt.autocheck', 'opt.autocheck.sub']),
-    A(['h', 'h.files']), A(['files']),
+    ['h', 'h.update'], ['update'], A(['sw', 'autoCheckUpdates', 'opt.autocheck', 'opt.autocheck.sub']), ['autostart'],
+    ['h', 'h.lang'], ['flags'],
+    J(['h', 'h.files']), J(['files']),
     A(['h', 'h.more']), A(['tuto']), A(['credits']),
     A(['btn', 'btn.resetall', 'all']),
   ]],
 ];
 
-/** Le menu tel qu'il est montre : tout en mode avance, l'essentiel sinon (sans titre laisse seul). */
-export function visibleMenu(advanced) {
+/** La fiche d'un panneau, dans l'ecran d'edition. */
+export const FICHE = {
+  mode: ['seg', 'mode', FORMATS, 'opt.mode'],
+  rows: ['range', 'rows', 'opt.rows', 1, 4, 1, ''],
+  dens: ['seg', 'dens', DENS_OPTS, 'd.dens'],
+  dir: ['dir'],
+  contenus: ['contenus'],
+  fs: ['range', 'fs', 'opt.fs', 10, 34, 1, 'px'],
+  anchor: ['anchor'],
+  delpanel: ['delpanel'],
+};
+/** Celle de l'aide manette : ses deux moments (en jeu, aux commandes) ont chacun leur densite. */
+export const FICHE_AIDE = {
+  game: ['seg', 'hgame', HELP_DENS, 'f.dens'],
+  ctl: ['seg', 'hctl', HELP_DENS, 'f.dens'],
+  mode: ['seg', 'hmode', FORMATS, 'opt.mode'],
+  hsym: SYMBOLES,
+  hfs: ['range', 'hfs', 'opt.hfs', 10, 34, 1, 'px'],
+  place: ['helpplace'],
+};
+
+/** Le menu tel qu'il est montre : tout en mode avance, l'essentiel sinon (sans titre laisse seul). `sansJournal` : le journal du jeu manque. */
+export function visibleMenu(advanced, sansJournal = false) {
   if (advanced) return MENU.map(([name, items]) => [name, items]);
   return MENU.filter((tab) => !tab.adv).map(([name, items]) => {
-    const kept = items.filter((it) => !it.adv);
+    const kept = items.filter((it) => !it.adv || (sansJournal && it.journal));
     return [name, kept.filter((it, i) => it[0] !== 'h' || (kept[i + 1] && kept[i + 1][0] !== 'h'))];
   });
 }
@@ -176,7 +192,8 @@ export const CHECK_ROWS = [['passive', 'passives', 'pts.taken'], ['ascend', 'asc
 // Chemins de reglage et cles de traduction de chaque type de ligne. Tout nouveau type se declare ici.
 const PATHS = {
   seg: (it) => [it[1]], sw: (it) => [it[1]], range: (it) => [it[1]], color: (it) => [it[1]],
-  panels: () => ['panels'], presets: () => ['panels', 'dens', 'mode', 'secs'], delpanel: () => ['panels'], dir: () => ['pdir', 'pop', 'vanchor'], secs: () => ['secs', 'order', 'when'], anchor: () => ['anchor'],
+  presets: () => ['panels', 'dens', 'mode', 'secs'], delpanel: () => ['panels'], dir: () => ['pdir', 'pop', 'vanchor'], contenus: () => ['secs', 'order'], anchor: () => ['anchor'],
+  voixquoi: () => ['voff', 'vahead', ...VOIX.flatMap(([cat]) => [cat, `vrep.${cat}`])],
   themes: () => ['theme', 'bg', 'frame', 'accent', 'plain'], bgs: () => ['bg'], frames: () => ['frame'], flags: () => ['lang'], vvol: () => ['vvol'],
   evtable: () => EVENTS.flatMap((k) => [`ev.${k}`, `evs.${k}`]),
 };
@@ -187,18 +204,20 @@ const KEYS = {
   sw: (it) => [it[2], ...(it[3] ? [it[3]] : [])],
   range: (it) => [it[2], ...(it[7] ? [it[7]] : [])],
   color: (it) => [it[2], ...(it[3] ? [it[3]] : []), 'opt.auto', 'opt.auto.title', ...(it[1] === 'plain' ? ['win.note.weak'] : ['accent.note'])],
-  panels: () => ['panel.name', 'panel.add', 'panel.max', 'panel.nosec'],
+  edition: () => ['edit.go', 'edit.sub'],
   presets: () => [...PRESETS.flatMap((n) => [`d.preset.${n}`, `d.preset.${n}.sub`]), 'd.preset.undo', 'preset.active'],
-  delpanel: () => ['panel.remove', 'btn.confirm'],
+  delpanel: () => ['panel.name', 'panel.remove', 'btn.confirm'],
   dir: () => ['opt.pdir', 'opt.pdown', 'opt.pup'],
-  secs: () => [...Object.values(SECS).flat(), 'sec.up', 'sec.down', 'sec.last', 'panel.in', 'panel.only', ...WHEN.flatMap((w) => [`when.${w}`, `when.${w}.sub`])],
+  contenus: () => [...Object.values(SECS).flat(), 'h.content', 'sec.up', 'sec.down', 'sec.last', 'panel.in', 'panel.only', 'f.more', 'f.more.sub'],
+  voixquoi: () => ['vq.n', 'vq.rep', 'vq.min', ...REPETER.map((r) => `vq.${r}`), 'vq.oubli', 'vq.oubli.sub', 'vq.oubli.go', 'vq.oubli.ok',
+    ...VOIX.flatMap(([cat, label, parts]) => [label, ...REPETER.map((r) => `vq.${cat}.${r}`), ...parts.flatMap(([, name, sub]) => (sub ? [name, `${name}.sub`] : [name]))])],
   anchor: () => [...Object.values(ANCHOR_LABELS), 'anchor.hint'],
   themes: () => THEMES.flatMap(([v]) => [`theme.${v}`, `theme.${v}.sub`]),
   bgs: () => BGS.map((b) => `bg.${b}`),
   frames: () => FRAME_NAMES.map((f) => `frame.${f}`),
   evtable: () => [...EVENTS.map((k) => `ev.${k}`), ...EVO.map((o) => o[1]), ...EVS.map((s) => `snd.${s}`), 'col.event', 'col.screen', 'col.sound', 'snd.play', 'why.nosound'],
   vvol: () => ['opt.vvol', 'voice.sample'],
-  checks: () => CHECK_ROWS.flatMap(([, , label]) => [label, `${label}.sub`]), padinfo: () => ['pad.none', 'pad.ps', 'pad.xbox', ...PAD_KEYS.map(([, k]) => k)], helpplace: () => ['opt.hplace', 'opt.hplace.sub', 'opt.hplace.go'],
+  checks: () => CHECK_ROWS.flatMap(([, , label]) => [label, `${label}.sub`]), padinfo: () => ['pad.none', 'pad.ps', 'pad.xbox', ...PAD_KEYS.map(([, k]) => k)], helpplace: () => ['opt.hplace', 'opt.hplace.go', 'f.aide', 'f.aide.del', 'f.moment', 'opt.hgame', 'opt.hctl', 'btn.confirm'],
   links: () => LINKS.map(([n]) => `link.${n}`),
   tuto: () => ['tuto.again'],
   credits: () => ['credits'],
@@ -206,16 +225,17 @@ const KEYS = {
   voicenote: () => ['voice.hint', 'voice.ok'],
 };
 
-/** Tous les chemins de reglage que le menu pilote (pour verifier qu'ils existent bien). */
+const FICHES = [...Object.values(FICHE), ...Object.values(FICHE_AIDE)];
+/** Tous les chemins de reglage que le menu et les fiches pilotent (pour verifier qu'ils existent bien). */
 export function settingPaths() {
-  return [...new Set(MENU.flatMap(([, items]) => items).flatMap((it) => (PATHS[it[0]] ? PATHS[it[0]](it) : [])))];
+  return [...new Set([...MENU.flatMap(([, items]) => items), ...FICHES].flatMap((it) => (PATHS[it[0]] ? PATHS[it[0]](it) : [])))];
 }
 
-/** Toutes les cles de traduction que le menu utilise. */
+/** Toutes les cles de traduction que le menu et les fiches utilisent. */
 export function labelKeys() {
   const keys = ['menu.title', 'menu.simple', 'menu.advanced', 'menu.close'];
-  for (const [tab, items] of MENU) {
-    keys.push(tab);
+  for (const [tab, items] of [...MENU, [null, FICHES]]) {
+    if (tab) keys.push(tab);
     for (const it of items) {
       if (KEYS[it[0]]) keys.push(...KEYS[it[0]](it));
       if (it.why) keys.push(it.why);
@@ -257,11 +277,10 @@ export function toggleSection(settings, sel, name, on) {
 
 /**
  * Le panneau a mettre en surbrillance a l'ecran (evenement 'panel-focus' { id }), ou null : celui que regle l'onglet Panneaux du menu.
- * Avec un seul panneau il n'y a rien a distinguer : il ne s'allume que si l'on clique sa puce (`picked`).
+ * Avec un seul panneau il n'y a rien a distinguer.
  */
-export function focusTarget({ kind, tab, sel, count, picked = false }) {
-  if (kind !== 'menu' || tab !== 'tab.panels') return null;
-  return count > 1 || picked ? sel : null;
+export function focusTarget({ kind, tab, sel, count }) {
+  return kind === 'menu' && tab === 'tab.panels' && count > 1 ? sel : null;
 }
 
 /** « S'ouvre vers » : le sens propre a ce panneau — la bulle d'une barre, l'empilement des cases d'un panneau. */

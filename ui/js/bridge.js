@@ -1,16 +1,23 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
 // Pont vers l'application. Hors de l'application (navigateur), rend des donnees d'exemple pour mettre au point l'affichage.
-export const inTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+
+/** Page dessinee dans la fenetre du mode edition : c'est cette fenetre qui repond, jamais l'application (rien n'est enregistre avant la fin). */
+function findHost() {
+  try { return typeof window !== 'undefined' && window.parent && window.parent !== window ? window.parent.HOTE || null : null; } catch { return null; }
+}
+const host = findHost();
+/** Dans le mode edition : jamais de voix toute seule, jamais la memoire des voix. */
+export const inFrame = !!host;
+export const inTauri = inFrame || (typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window);
 
 export const DEFAULTS = {
-  mode: 'line', theme: 'exile', secs: { zone: true, miss: true, build: true, skills: true, pts: true, adv: true, lore: true, time: false },
-  order: ['zone', 'miss', 'build', 'skills', 'pts', 'adv', 'lore', 'time'], fs: 15, alpha: 100, bg: 'muraille', frame: 'tresse', texo: 100, icons: true, details: true, gamecolors: false,
+  mode: 'line', theme: 'exile', secs: { zone: true, miss: true, build: true, skills: true, pts: true, asc: true, adv: true, lore: true, time: false },
+  order: ['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore', 'time'], fs: 15, alpha: 100, bg: 'muraille', frame: 'tresse', texo: 100, icons: true, details: true, gamecolors: false,
   fx: true, particles: true, ambient: true, trans: true, pulse: true, intensity: 60,
-  ev: { zone: 'hl', level: 'flash', palier: 'hl', death: 'flash', under: 'hl', perm: 'hl', advice: 'hl', lore: 'hl' }, evs: { zone: 'none', level: 'none', palier: 'none', death: 'none', under: 'none', perm: 'none', advice: 'none', lore: 'none' }, hold: 12, toast: true, lang: 'us',
+  ev: { zone: 'hl', level: 'flash', palier: 'hl', death: 'flash', under: 'hl', perm: 'hl', advice: 'hl', lore: 'hl' }, evs: { zone: 'none', level: 'none', palier: 'none', death: 'none', under: 'none', perm: 'none', advice: 'none', lore: 'none' }, hold: 12, toast: true, lang: 'us', hl: '#22d3ee', haide: true, voff: [], vahead: 1, vrep: { vstory: 'never', vtown: 'never', vbonus: 'never', vadvice: 'some', vbuild: 'never' },
   anchor: 'left', vanchor: 'top', pop: 'up', lock: false, ontop: true, autohide: true, pdir: 'down', rows: 1, scroll: false, plain: '', gameonly: true, w: {}, pw: 420, ph: 0, lw: 0,
   logPath: null, journalPath: null, autoCheckUpdates: true, buildSource: 'default', x: null, y: null, rw: null, rh: null, hgame: 'compact', hctl: 'normal', hmode: 'line', hsym: 'auto', hfs: 15, hx: null, hy: null, hrw: null, hrh: null, gx: null, gy: null, grw: null, grh: null, pickstart: true, mx: null, my: null, tuto: false, advanced: false,
-  accent: '', cTitle: '', cLevel: '', cPlay: '', cTime: '', cMore: '', voice: true, vvol: 80, vlang: 'auto', vstory: true, vtown: true, vbonus: true, vadvice: true, vbuild: true, svol: 70, perInput: true, input: 'new', alt: null, panels: [], dens: 'normal', peek: 6,
-  when: { zone: 'both', miss: 'both', build: 'both', pts: 'both', adv: 'both', lore: 'both', time: 'both', skills: 'town' },
+  accent: '', cTitle: '', cLevel: '', cPlay: '', cTime: '', cMore: '', voice: true, vvol: 80, vlang: 'auto', vstory: true, vtown: true, vbonus: true, vadvice: true, vbuild: true, svol: 70, perInput: true, input: 'new', place: 'map', confs: {}, panels: [], dens: 'normal', peek: 6,
 };
 
 // ---- bouchon pour le navigateur : textes d'exemple uniquement ----
@@ -42,7 +49,7 @@ function snapshot() {
     character: { name: 'Testeur', class: 'Monk', level: sim.lvl },
     zone: { id: z.id, act: 1, level: z.lvl, names: z.name, known: true }, storyZone: STORY[sim.seen].id,
     status: d > 0 ? 'above' : d === 0 ? 'equal' : 'below', tips: z.tips.map((x, i) => (x.kind === 'perm' ? { ...x, key: `${z.id}:${i}`, pick: i === 0 ? [L('+5 to Strength', '+5 en force')] : [] } : x)).filter((x) => !(x.key && sim.quest)),
-    ascend: { number: (sim.asc || 0) + 1, total: 8, name: 'Waking Dream', kind: 'n', stat: 'Grants Skill: Into the Breach', offered: sim.lvl >= 4 && !sim.noAsc, undo: !!sim.asc },
+    ascend: { number: (sim.asc || 0) + 1, total: 8, name: 'Waking Dream', kind: 'n', stat: 'Grants Skill: Into the Breach', offered: sim.lvl >= 4 && !sim.noAsc, due: 2, undo: !!sim.asc },
     town: sim.zi === 1, skills: [['Ice Strike', 'Meat Shield II', 'Loyalty'], ['Tempest Bell'], ['Wind Dancer', 'Blind'], ['Herald of Thunder', 'Innervate'], ['Voltaic Mark']].map(([name, ...supports], i) => ({ level: i + 1, name, supports })), buildPage: 'ninja',
     checks: { passives: { done: sim.taken || 0, total: 97 }, ascend: { done: sim.asc || 0, total: 8 }, steps: { done: 0, total: 2 }, quests: { done: sim.quest ? 1 : 0, total: 24 }, lastQuest: null, lastHere: false },
     buildStep: step ? { ...step, skills: [{ level: step.level, name: step.skill.us, supports: ['Rapid Attacks II', 'Embitter'] }], reached: !!sim.reached, index: STEPS.indexOf(step) + 1, count: STEPS.length } : null, buildName: 'Example', advice,
@@ -77,6 +84,7 @@ async function stub(cmd, args = {}) {
 }
 
 export async function invoke(cmd, args) {
+  if (host) return host.invoke(window, cmd, args);
   if (!inTauri) return stub(cmd, args);
   const { invoke: real } = await import('@tauri-apps/api/core');
   return real(cmd, args);
@@ -84,6 +92,7 @@ export async function invoke(cmd, args) {
 
 /** Envoie un evenement a toutes les fenetres du compagnon. */
 export async function broadcast(event, payload) {
+  if (host) return host.emit(event, payload);
   if (!inTauri) { emit(event, payload); return; }
   const { emit: real } = await import('@tauri-apps/api/event');
   await real(event, payload);
@@ -91,6 +100,7 @@ export async function broadcast(event, payload) {
 
 /** S'abonne a un evenement de l'application. Rend une promesse de la fonction de desabonnement. */
 export async function listen(event, handler) {
+  if (host) return host.listen(window, event, handler);
   if (!inTauri) {
     (handlers[event] ||= []).push(handler);
     return () => { handlers[event] = handlers[event].filter((h) => h !== handler); };

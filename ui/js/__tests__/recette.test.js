@@ -3,16 +3,16 @@
 import { describe, it, expect } from 'vitest';
 import { rowLayout, rowsWidth, rowsWant, foldPlan, barLimit, MIN } from '../layout.js';
 import { addPanel, addPanelWhy, view, panelIds, MAX_PANELS } from '../panels.js';
-import { applyPreset, presetOf, tryPreset, undoPreset, PRESETS } from '../presets.js';
+import { applyPreset, presetOf, tryPreset, undoPreset, confKey, PRESETS } from '../presets.js';
 import { look, contrast, safeAccent, fitLightness, hueOf, TEXTURES, THEME } from '../look.js';
 import { DEFAULTS } from '../bridge.js';
 import { DICTS, setLang } from '../i18n.js';
 import { tipHtml, secHtml, viewModel } from '../sections.js';
-import { MENU, SECS, visibleMenu, labelKeys, settingPaths, disabledWhy, ANCHORS } from '../menu.js';
+import { MENU, SECS, visibleMenu, labelKeys, settingPaths, disabledWhy, ANCHORS, FICHE } from '../menu.js';
 import { TUTO_STEPS, tutoKeys } from '../tuto.js';
 
 const base = () => structuredClone(DEFAULTS);
-const ORDER = ['zone', 'miss', 'build', 'skills', 'pts', 'adv', 'lore', 'time'];
+const ORDER = ['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore', 'time'];
 const on = (secs) => ORDER.filter((s) => secs[s]);
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 
@@ -128,7 +128,7 @@ describe('I9 : un nouveau panneau ne double jamais une section', () => {
     const s = addPanel(full);
     expect(on(s.panels[0].secs)).toEqual(['time']);
     expect(s.secs.time).toBe(false);
-    expect(on(s.secs)).toEqual(['zone', 'miss', 'build', 'skills', 'pts', 'adv', 'lore']);
+    expect(on(s.secs)).toEqual(['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore']);
     // « time » appartient a un panneau supplementaire qui a autre chose : il la cede
     const t = { ...s, panels: [{ ...s.panels[0], secs: { ...s.panels[0].secs, lore: true } }], secs: { ...s.secs, lore: false } };
     const u = addPanel(t);
@@ -148,7 +148,8 @@ describe('I9 : un nouveau panneau ne double jamais une section', () => {
     expect(s.panels.length).toBe(1);
   });
   it('sept panneaux supplementaires au plus', () => {
-    let s = { ...base(), secs: Object.fromEntries(ORDER.map((n) => [n, n === 'zone'])) };
+    // neuf contenus, huit panneaux au plus : le principal en montre deux
+    let s = { ...base(), secs: Object.fromEntries(ORDER.map((n) => [n, n === 'zone' || n === 'time'])) };
     for (let i = 0; i < 10; i += 1) s = addPanel(s);
     expect(s.panels.length).toBe(MAX_PANELS);
     expect(addPanelWhy(s)).toBe('panel.max');
@@ -158,18 +159,31 @@ describe('I9 : un nouveau panneau ne double jamais une section', () => {
 
 describe('I10 : prereglages — annulation, prereglage actif, sens coherent', () => {
   it('« Annuler » ramene a la disposition d\'avant le PREMIER prereglage essaye', () => {
-    const start = { ...base(), mode: 'panel', dens: 'full', pw: 555, x: 40, y: 50, secs: { ...base().secs, time: true }, order: ['time', 'zone', 'miss', 'build', 'skills', 'pts', 'adv', 'lore'] };
+    const start = { ...base(), mode: 'panel', dens: 'full', pw: 555, x: 40, y: 50, rw: 600, rh: 200, secs: { ...base().secs, time: true }, order: ['time', 'zone', 'miss', 'build', 'skills', 'pts', 'adv', 'lore'] };
     let st = { undo: null, settings: start };
     for (const name of ['discret', 'deux', 'complet']) st = tryPreset(st, name);
     expect(st.settings).toMatchObject({ mode: 'panel', dens: 'full', pw: 420 });
-    expect(st.undo).not.toBeNull();
+    expect(Object.keys(st.undo)).toEqual([confKey(start)]);
     // un reglage sans rapport change entre-temps : l'annulation ne le defait pas
     st = { ...st, settings: { ...st.settings, theme: 'vaal' } };
+    // entre-temps, l'application a retenu une autre place et une autre taille : l'annulation rend celles d'avant
+    st = { ...st, settings: { ...st.settings, x: 900, y: 7, rw: 420, rh: 333 } };
     const back = undoPreset(st);
-    expect(back.undo).toBeNull();
+    expect(back.undo).toEqual({});
     expect(back.settings.theme).toBe('vaal');
-    for (const k of ['mode', 'dens', 'pw', 'x', 'y', 'secs', 'order', 'rows', 'anchor', 'vanchor', 'pdir', 'lw', 'ph', 'w']) expect(back.settings[k], k).toEqual(start[k]);
+    for (const k of ['mode', 'dens', 'pw', 'x', 'y', 'rw', 'rh', 'secs', 'order', 'rows', 'anchor', 'vanchor', 'pdir', 'lw', 'ph', 'w']) expect(back.settings[k], k).toEqual(start[k]);
     expect(back.settings.panels).toEqual(start.panels);
+  });
+  it('une copie par configuration : passer en map ne perd pas l\'annulation de la ville, et ne s\'y applique pas', () => {
+    const ville = { ...base(), input: 'mouse', place: 'town', mode: 'panel', pw: 555 };
+    const map = { ...base(), input: 'mouse', place: 'map', mode: 'panel', pw: 333 };
+    const un = tryPreset({ undo: {}, settings: ville }, 'discret');
+    expect(undoPreset({ undo: un.undo, settings: map })).toEqual({ undo: un.undo, settings: map });
+    const deux = tryPreset({ undo: un.undo, settings: map }, 'complet');
+    expect(Object.keys(deux.undo).sort()).toEqual(['mouse/map', 'mouse/town']);
+    const retour = undoPreset({ undo: deux.undo, settings: un.settings });
+    expect(retour.settings).toMatchObject({ place: 'town', mode: 'panel', pw: 555 });
+    expect(Object.keys(retour.undo)).toEqual(['mouse/map']);
   });
   it('rien a annuler : inchange', () => {
     const st = { undo: null, settings: base() };
@@ -303,11 +317,12 @@ describe('menu : rangement', () => {
   const at = (name, type, path) => items(name).findIndex((it) => it[0] === type && (path == null || it[1] === path));
   it('M1 : les reglages communs sont sous « Tous les panneaux »', () => {
     const all = at('tab.panels', 'h', 'h.allpanels');
-    expect(all).toBeGreaterThan(at('tab.panels', 'secs'));
+    expect(all).toBeGreaterThan(at('tab.panels', 'presets'));
     for (const p of ['autohide', 'icons', 'details', 'scroll', 'lock', 'ontop', 'gameonly']) expect(at('tab.panels', 'sw', p), p).toBeGreaterThan(all);
-    // le bouton de suppression appartient au panneau regle : il reste au-dessus
-    expect(at('tab.panels', 'delpanel')).toBeLessThan(all);
-    expect(at('tab.panels', 'delpanel')).toBeGreaterThan(at('tab.panels', 'secs'));
+    // ce qui n'appartient qu'a un panneau est dans sa fiche : le menu n'en garde rien
+    const propres = Object.values(FICHE).map((it) => it[0] + (it.length > 1 ? it[1] : ''));
+    expect(propres).toContain('delpanel');
+    for (const it of items('tab.panels')) expect(propres, it[1] || it[0]).not.toContain(it[0] + (it.length > 1 ? it[1] : ''));
   });
   it('M2 : depliage automatique et mise en avant du palier sont dans l\'onglet Panneaux', () => {
     const all = at('tab.panels', 'h', 'h.allpanels');
@@ -331,7 +346,7 @@ describe('menu : rangement', () => {
   });
   it('M4 : les memes noms de section dans le menu et dans le panneau', () => {
     for (const l of ['us', 'es', 'fr']) for (const n of ORDER) expect(DICTS[l][`d.t.${n}`], `${l} ${n}`).toBe(DICTS[l][SECS[n][0]]);
-    expect(ORDER.map((n) => DICTS.fr[SECS[n][0]])).toEqual(['Niveau et zone', 'À ne pas rater', 'Palier', 'Mes compétences', 'Points passifs', 'Conseil', 'Récit', 'Durée et morts']);
+    expect(ORDER.map((n) => DICTS.fr[SECS[n][0]])).toEqual(['Niveau et zone', 'À ne pas rater', 'Palier', 'Mes compétences', 'Points passifs', 'Ascendance', 'Conseil', 'Récit', 'Durée et morts']);
   });
   it('tout libelle du menu existe dans les trois langues', () => {
     for (const key of labelKeys()) for (const l of ['us', 'es', 'fr']) expect(DICTS[l][key], `${l} ${key}`).toBeTypeOf('string');

@@ -1,6 +1,6 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
 import { describe, it, expect } from 'vitest';
-import { MENU, EVENTS, THEMES, BGS, ANCHORS, VANCHORS, visibleMenu, settingPaths, labelKeys, disabledWhy, sectionOwner, toggleSection, panelNumber, opensTo, openPatch, resetLayout, menuAccent, onAccent } from '../menu.js';
+import { MENU, FICHE, FICHE_AIDE, VOIX, REPETER, EVENTS, THEMES, BGS, ANCHORS, VANCHORS, visibleMenu, settingPaths, labelKeys, disabledWhy, sectionOwner, toggleSection, panelNumber, opensTo, openPatch, resetLayout, menuAccent, onAccent } from '../menu.js';
 import { DEFAULTS } from '../bridge.js';
 import { DICTS } from '../i18n.js';
 import { addPanel, view, PANEL_KEYS } from '../panels.js';
@@ -40,16 +40,15 @@ describe('organisation : six onglets', () => {
     expect(items('tab.about').map((it) => it[0])).toContain('flags');
     expect(items('tab.panels').map((it) => it[0])).not.toContain('flags');
     expect([...items('tab.about').at(-1)]).toEqual(['btn', 'btn.resetall', 'all']);
-    expect(items('tab.panels').map((it) => it[0])).toContain('delpanel');
   });
   it('ce qui est reserve a l\'avance', () => {
     const adv = (name, type, path) => !!find(name, type, path).adv;
-    expect(adv('tab.panels', 'anchor')).toBe(true);
     expect(adv('tab.panels', 'sw', 'lock')).toBe(true);
     expect(adv('tab.panels', 'sw', 'icons')).toBe(true);
     expect(adv('tab.panels', 'btn', 'btn.resetlayout')).toBe(true);
-    expect(adv('tab.panels', 'secs')).toBe(false);
-    expect(adv('tab.panels', 'dir')).toBe(false);
+    expect(adv('tab.panels', 'edition')).toBe(false);
+    expect(adv('tab.panels', 'presets')).toBe(false);
+    expect(adv('tab.sound', 'voixquoi')).toBe(false);
     expect(adv('tab.look', 'sw', 'gamecolors')).toBe(true);
     expect(adv('tab.look', 'range', 'intensity')).toBe(true);
     expect(adv('tab.look', 'sw', 'fx')).toBe(false);
@@ -71,6 +70,29 @@ describe('organisation : six onglets', () => {
   });
 });
 
+describe('ordre du menu, en simple et en avance', () => {
+  const titres = (name, adv) => items(name, adv).filter((it) => it[0] === 'h').map((it) => it[1]);
+  const ORDRE = {
+    'tab.panels': [['d.preset'], ['d.preset', 'h.allpanels']],
+    'tab.build': [['h.chars', 'h.paste', 'h.find', 'h.curbuild', 'h.checks'], ['h.chars', 'h.paste', 'h.find', 'h.curbuild', 'h.checks']],
+    'tab.look': [['h.theme', 'h.bg', 'h.frame', 'h.colors', 'h.anim'], ['h.theme', 'h.bg', 'h.frame', 'h.colors', 'h.text', 'h.anim']],
+    'tab.sound': [['h.voice', 'h.sounds'], ['h.voice', 'h.sounds']],
+    'tab.pad': [['h.pad', 'h.pick'], ['h.pad', 'h.pick']],
+    'tab.about': [['h.support', 'h.update', 'h.lang'], ['h.support', 'h.update', 'h.lang', 'h.files', 'h.more']],
+  };
+  for (const name of Object.keys(ORDRE)) it(name, () => {
+    expect(titres(name, false), 'simple').toEqual(ORDRE[name][0]);
+    expect(titres(name, true), 'avance').toEqual(ORDRE[name][1]);
+  });
+  it('onglet Panneaux en simple : le mode edition d\'abord, puis les prereglages, rien d\'autre', () => {
+    expect(items('tab.panels', false).map((it) => it[0])).toEqual(['edition', 'h', 'presets']);
+    expect(items('tab.panels', true).slice(0, 3).map((it) => it[0])).toEqual(['edition', 'h', 'presets']);
+  });
+  it('le simple est l\'avance, des lignes en moins, dans le meme ordre', () => {
+    for (const [name, list] of visibleMenu(false)) expect(items(name, true).filter((it) => list.includes(it)), name).toEqual(list);
+  });
+});
+
 describe('chemins et libelles', () => {
   it('chaque chemin pilote existe dans les reglages par defaut', () => {
     for (const path of settingPaths()) {
@@ -80,18 +102,19 @@ describe('chemins et libelles', () => {
   });
   it('les nouveaux reglages sont tous pilotes, les anciens ont disparu', () => {
     const paths = settingPaths();
-    for (const p of ['accent', 'plain', 'svol', 'voice', 'vvol', 'vstory', 'vtown', 'vbonus', 'vadvice', 'panels', 'bg', 'theme', 'lang', 'pdir', 'pop', 'anchor', 'vanchor', 'secs', 'order', 'mode', 'rows', 'fs']) expect(paths, p).toContain(p);
+    for (const p of ['accent', 'plain', 'svol', 'voice', 'vvol', 'vstory', 'vtown', 'vbonus', 'vadvice', 'panels', 'bg', 'theme', 'lang', 'pdir', 'pop', 'anchor', 'vanchor', 'secs', 'order', 'mode', 'rows', 'fs', 'dens', 'vbuild', 'voff', 'vahead', 'hgame', 'hctl', 'hmode', 'hfs', 'hsym', ...VOIX.map(([k]) => `vrep.${k}`)]) expect(paths, p).toContain(p);
     for (const k of EVENTS) { expect(paths).toContain(`ev.${k}`); expect(paths).toContain(`evs.${k}`); }
     expect(paths).not.toContain('sound');
     expect(paths).not.toContain('beep');
+    expect(paths.filter((p) => /^(when|alt)\b/.test(p))).toEqual([]);
   });
   it('chaque libelle existe dans les trois langues', () => {
     const keys = labelKeys();
     for (const key of keys) for (const l of ['us', 'es', 'fr']) expect(DICTS[l][key], `${l} ${key}`).toBeTypeOf('string');
-    for (const k of ['snd.none', ...SOUNDS.map((s) => `snd.${s}`), 'col.screen', 'col.sound', 'snd.play', 'voice.sample', 'voice.hint', 'voice.what', 'panel.name', 'panel.add', 'panel.remove', 'panel.in', 'panel.only', 'sec.last', 'btn.confirm', 'opt.auto', 'why.rows', 'why.details', 'why.texo', 'why.fx', 'why.voice', 'why.sobre']) expect(keys, k).toContain(k);
+    for (const k of ['snd.none', ...SOUNDS.map((s) => `snd.${s}`), 'col.screen', 'col.sound', 'snd.play', 'voice.sample', 'voice.hint', 'voice.what', 'panel.name', 'panel.remove', 'edit.go', 'edit.sub', 'f.more', 'f.moment', 'vq.oubli', 'vq.vbuild.some', 'vq.part.ahead.sub', 'panel.in', 'panel.only', 'sec.last', 'btn.confirm', 'opt.auto', 'why.details', 'why.texo', 'why.fx', 'why.voice', 'why.sobre']) expect(keys, k).toContain(k);
   });
   it('les cles devenues inutiles ont quitte les trois fichiers', () => {
-    const gone = ['tab.display', 'tab.fx', 'tab.alerts', 'tab.window', 'opt.sound', 'opt.sound.sub', 'h.bgdrawn', 'h.bgphoto', 'h.pop', 'win.hint', 'opt.up', 'opt.down', 'beep.bip', 'beep.test', 'ev.sound', 'h.vanchor', 'h.behaviour', 'h.general', 'h.detail', 'h.options', 'h.react', 'h.format', 'h.sections', 'opt.details.sub', 'opt.plain', 'opt.plain.sub', 'opt.plain.reset'];
+    const gone = ['when.both', 'when.town', 'when.map', 'when.both.sub', 'opt.duo', 'h.edit', 'h.panels', 'h.padhelp', 'h.anchor', 'why.rows', 'tuto.voice.stop', 'd.lore.play', 'opt.top', 'opt.middle', 'opt.bottom', 'tab.display', 'tab.fx', 'tab.alerts', 'tab.window', 'opt.sound', 'opt.sound.sub', 'h.bgdrawn', 'h.bgphoto', 'h.pop', 'win.hint', 'opt.up', 'opt.down', 'beep.bip', 'beep.test', 'ev.sound', 'h.vanchor', 'h.behaviour', 'h.general', 'h.detail', 'h.options', 'h.react', 'h.format', 'h.sections', 'opt.details.sub', 'opt.plain', 'opt.plain.sub', 'opt.plain.reset'];
     for (const key of gone) for (const l of ['us', 'es', 'fr']) expect(DICTS[l][key], `${l} ${key}`).toBeUndefined();
   });
   it('aucun libelle du menu en double emploi : toast a son propre sous-texte', () => {
@@ -100,22 +123,18 @@ describe('chemins et libelles', () => {
 });
 
 describe('densite et prereglages', () => {
-  it('densite par panneau, dans l\'onglet Panneaux ; depliage automatique en avance', () => {
+  it('densite par panneau, dans sa fiche ; depliage automatique en avance', () => {
     expect(PANEL_KEYS).toContain('dens');
-    expect(find('tab.panels', 'seg', 'dens')[2].map((o) => o[0])).toEqual(['compact', 'normal', 'full']);
-    expect(find('tab.panels', 'seg', 'dens').adv).toBeFalsy();
+    expect(FICHE.dens[2].map((o) => o[0])).toEqual(['compact', 'normal', 'full']);
+    for (const k of ['game', 'ctl']) expect(FICHE_AIDE[k][2].map((o) => o[0])).toEqual(['off', 'compact', 'normal', 'full']);
     expect(find('tab.panels', 'range', 'peek').adv).toBe(true);
     expect(items('tab.panels', false).map((it) => it[0])).toContain('presets');
-    for (const k of ['d.preset.undo', 'd.preset.deux', 'd.preset.deux.sub', 'd.dens', 'd.dens.sub', 'd.peek.sub']) expect(labelKeys(), k).toContain(k);
+    for (const k of ['d.preset.undo', 'd.preset.deux', 'd.preset.deux.sub', 'd.dens', 'd.peek.sub']) expect(labelKeys(), k).toContain(k);
   });
 });
 
 describe('reglages sans effet : grises, avec la raison', () => {
   const why = (tab, type, path, v) => disabledWhy(find(tab, type, path), { ...base(), ...v });
-  it('nombre de lignes : barre seulement', () => {
-    expect(why('tab.panels', 'range', 'rows', { mode: 'panel' })).toBe('why.rows');
-    expect(why('tab.panels', 'range', 'rows', { mode: 'line' })).toBeNull();
-  });
   it('detail sous chaque astuce : panneau seulement', () => {
     expect(why('tab.panels', 'sw', 'details', { mode: 'line' })).toBe('why.details');
     expect(why('tab.panels', 'sw', 'details', { mode: 'panel' })).toBeNull();
@@ -135,11 +154,17 @@ describe('reglages sans effet : grises, avec la raison', () => {
   });
   it('ce qui est lu : grise sans la voix', () => {
     expect(disabledWhy(find('tab.sound', 'vvol'), { ...base(), lang: 'fr', voice: false })).toBe('why.voice');
-    for (const path of ['vstory', 'vtown', 'vbonus', 'vadvice']) {
-      expect(why('tab.sound', 'sw', path, { lang: 'fr', voice: false }), path).toBe('why.voice');
-      expect(why('tab.sound', 'sw', path, { lang: 'fr', voice: true }), path).toBeNull();
-      expect(find('tab.sound', 'sw', path).sub, path).toBe(true);
-    }
+    expect(why('tab.sound', 'voixquoi', null, { lang: 'fr', voice: false })).toBe('why.voice');
+    expect(why('tab.sound', 'voixquoi', null, { lang: 'fr', voice: true })).toBeNull();
+    expect(why('tab.sound', 'voixquoi', null, { lang: 'es', voice: true })).toBe('voice.hint');
+  });
+  it('ce qui est lu : cinq sujets, leurs parties et leur repetition, d\'accord avec les reglages d\'origine', () => {
+    expect(VOIX.map(([k]) => k)).toEqual(['vstory', 'vtown', 'vbonus', 'vadvice', 'vbuild']);
+    expect(VOIX.flatMap(([, , parts]) => parts.map(([p]) => p)).sort()).toEqual(['ahead', 'ascend', 'back', 'behind1', 'behind2', 'choice', 'first', 'keystone', 'palier', 'skills', 'survive']);
+    for (const [k] of VOIX) { expect(DEFAULTS[k], k).toBe(true); expect(REPETER, k).toContain(DEFAULTS.vrep[k]); }
+    expect(DEFAULTS.vrep).toEqual({ vstory: 'never', vtown: 'never', vbonus: 'never', vbuild: 'never', vadvice: 'some' });
+    expect(DEFAULTS.voff).toEqual([]);
+    expect(DEFAULTS.vahead).toBe(1);
   });
   it('un reglage ordinaire n\'est jamais grise', () => expect(disabledWhy(['sw', 'icons', 'opt.icons'], base())).toBeNull());
 });

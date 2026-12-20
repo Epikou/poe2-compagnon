@@ -24,6 +24,7 @@ Le Compagnon POE2 s'affiche par-dessus **Path of Exile 2** et te dit l'essentiel
 | **À ne pas rater** | 94 repères sur les actes 1 à 4 : bonus permanents, boss cachés, objets utiles, bonnes zones d'expérience ou d'or. |
 | **Palier de build** | La compétence à prendre, dès que ton niveau le permet. Un clic sur ✓ passe à la suivante. |
 | **Points passifs** | Le prochain point à placer, dans l'ordre de ton build. |
+| **Ascendance** | Le prochain point d'ascendance à placer, après une épreuve réussie. |
 | **Conseil** | Un mot quand tu meurs souvent au même endroit ou que tu avances trop vite. |
 | **Récit** | L'histoire des actes 1 à 4, racontée au fil de tes pas et **lue à voix haute**, en français ou en anglais. Rien n'est dévoilé à l'avance. |
 
@@ -31,7 +32,7 @@ Le Compagnon POE2 s'affiche par-dessus **Path of Exile 2** et te dit l'essentiel
 
 Une barre discrète, un grand panneau, ou plusieurs panneaux placés où tu veux. Six thèmes, douze textures, six cadres, et tes propres couleurs.
 
-Tu as une disposition **à la manette** et une autre **au clavier et à la souris** : le compagnon passe de l'une à l'autre quand tu branches ou débranches la manette. Au premier lancement, tout est calculé pour la taille de ton écran.
+Un **mode édition** permet de placer et d'agrandir chaque élément directement par-dessus le jeu, avec une grille et une accroche. La ville et les maps ont chacune leur disposition, tout comme **la manette** et **le clavier-souris** : le compagnon passe de l'une à l'autre tout seul. Au premier lancement, tout est calculé pour la taille de ton écran.
 
 <p align="center"><img src="images/themes.webp" alt="Le même panneau dans quatre thèmes : Exilé, Reliquaire, Vaal et Givre" width="100%"></p>
 

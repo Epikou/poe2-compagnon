@@ -4,19 +4,19 @@
 import { addPanel, PANEL_KEYS } from './panels.js';
 
 export const PRESETS = ['discret', 'equilibre', 'complet', 'deux'];
-const ORDER = ['zone', 'miss', 'build', 'skills', 'pts', 'adv', 'lore', 'time'];
+const ORDER = ['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore', 'time'];
 const secs = (on) => Object.fromEntries(ORDER.map((s) => [s, on.includes(s)]));
 
 /** Forme commune a tout panneau regle par un prereglage : ordre commun, place et largeurs remises a zero. */
-const shape = (over) => ({ rows: 1, order: [...ORDER], w: {}, x: null, y: null, ...over });
+const shape = (over) => ({ rows: 1, order: [...ORDER], w: {}, x: null, y: null, rw: null, rh: null, ...over });
 // Le sens d'ouverture suit le point d'attache : accroche en haut (ou au milieu), on s'ouvre vers le bas.
 const BAR = { mode: 'line', lw: 0, anchor: 'center', vanchor: 'top', pdir: 'down' };
 const SIDE = { mode: 'panel', ph: 0, anchor: 'right', vanchor: 'center', pdir: 'down' };
-const MAIN6 = ['zone', 'miss', 'build', 'skills', 'pts', 'adv'];
+const MAIN7 = ['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv'];
 
 const MAIN = {
-  discret: () => shape({ ...BAR, dens: 'compact', secs: secs(MAIN6) }),
-  equilibre: () => shape({ ...BAR, dens: 'normal', secs: secs(MAIN6) }),
+  discret: () => shape({ ...BAR, dens: 'compact', secs: secs(MAIN7) }),
+  equilibre: () => shape({ ...BAR, dens: 'normal', secs: secs(MAIN7) }),
   complet: () => shape({ ...SIDE, dens: 'full', pw: 420, secs: secs(ORDER) }),
   deux: () => shape({ ...BAR, dens: 'compact', secs: secs(['zone', 'miss', 'adv']) }),
 };
@@ -29,7 +29,7 @@ export function applyPreset(settings, name) {
   if (name !== 'deux') return out;
   // Le panneau supplementaire : on reprend le premier s'il existe (meme numero, donc meme fenetre), sinon on le cree.
   const first = (base.panels || [])[0] || addPanel({ ...out, secs: secs(['zone']), panels: [] }).panels[0];
-  out.panels = [{ ...first, ...shape({ ...SIDE, dens: 'normal', pw: 300, lw: 0, secs: secs(['build', 'skills', 'pts', 'time']) }) }];
+  out.panels = [{ ...first, ...shape({ ...SIDE, dens: 'normal', pw: 300, lw: 0, secs: secs(['build', 'skills', 'pts', 'asc', 'time']) }) }];
   return out;
 }
 
@@ -47,18 +47,21 @@ export function presetOf(settings) {
   return null;
 }
 
+/** La configuration que montrent ces reglages : sa commande et son endroit. */
+export const confKey = (settings) => `${settings.input}/${settings.place}`;
 /**
- * Essai d'un prereglage depuis le menu. `state` = { undo, settings } ; `undo` garde la disposition d'avant le PREMIER essai
- * (les suivants ne l'ecrasent pas), jusqu'a l'annulation ou la fermeture du menu.
+ * Essai d'un prereglage depuis le menu. `state` = { undo, settings } ; `undo` garde, pour chaque configuration, la disposition d'avant
+ * le PREMIER essai (les suivants ne l'ecrasent pas), jusqu'a l'annulation ou la fermeture du menu.
  */
 export function tryPreset(state, name) {
-  return { undo: state.undo ?? structuredClone(state.settings), settings: applyPreset(state.settings, name) };
+  return { undo: { [confKey(state.settings)]: structuredClone(state.settings), ...state.undo }, settings: applyPreset(state.settings, name) };
 }
 
-/** « Annuler » : la disposition gardee revient (forme du panneau principal et panneaux supplementaires) ; rien d'autre ne change. */
+/** « Annuler » : la disposition gardee pour cette configuration revient (forme du panneau principal et panneaux supplementaires) ; rien d'autre ne change. */
 export function undoPreset(state) {
-  if (!state.undo) return { undo: null, settings: state.settings };
-  const out = { ...state.settings, panels: structuredClone(state.undo.panels || []) };
-  for (const k of PANEL_KEYS) out[k] = structuredClone(state.undo[k]);
-  return { undo: null, settings: out };
+  const { [confKey(state.settings)]: avant, ...undo } = state.undo || {};
+  if (!avant) return { undo, settings: state.settings };
+  const out = { ...state.settings, panels: structuredClone(avant.panels || []) };
+  for (const k of PANEL_KEYS) out[k] = structuredClone(avant[k]);
+  return { undo, settings: out };
 }

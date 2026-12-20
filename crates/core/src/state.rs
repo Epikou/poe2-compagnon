@@ -76,6 +76,8 @@ pub struct AscendView {
     pub stat: String,
     /// Le joueur sort d'une epreuve : c'est le moment de le proposer.
     pub offered: bool,
+    /// Points d'ascendance a placer.
+    pub due: u32,
     /// Des points sont deja coches : il peut revenir en arriere.
     pub undo: bool,
 }
@@ -374,7 +376,7 @@ impl GameState {
         let points = &self.active_build()?.ascendancy;
         let (taken, due) = self.progress.character(&self.character).map_or((0, 0), |c| (c.ascend_taken, c.ascend_due));
         let p = points.get(taken as usize)?;
-        Some(AscendView { number: taken + 1, total: points.len() as u32, name: p.name.clone(), kind: p.kind, stat: p.stat.clone(), offered: due > 0, undo: taken > 0 })
+        Some(AscendView { number: taken + 1, total: points.len() as u32, name: p.name.clone(), kind: p.kind, stat: p.stat.clone(), offered: due > 0, due, undo: taken > 0 })
     }
 
     /// Les competences du build deja accessibles ; celles de l'ascendance, des qu'un point y est pris.

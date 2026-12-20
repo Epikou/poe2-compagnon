@@ -14,6 +14,7 @@ use compagnon_core::progress::Progress;
 use compagnon_core::state::{Alert, GameState, Snapshot};
 use compagnon_core::tail::{LogTail, TailItem};
 use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, State, WebviewWindow};
@@ -51,6 +52,12 @@ pub struct App {
     pub build_kind: BuildKind,
     /// En jeu, ou pas encore : c'est a l'arrivee qu'on demande quel personnage est joue.
     pub presence: Presence,
+    /// Le journal suivi a disparu depuis.
+    lost: bool,
+    /// Le journal vient d'etre trouve alors que le joueur est deja en jeu : cela vaut une arrivee.
+    arriving: bool,
+    /// Le personnage a change pendant l'edition : son build et ses reglages attendent la fin.
+    late: bool,
 }
 
 pub type Shared = Mutex<App>;
@@ -64,7 +71,7 @@ pub struct Tick {
     pub arrived: bool,
     /// Il n'est pas en jeu (ecran titre ou ecran des personnages) : la question n'a pas lieu d'etre.
     pub out: bool,
-    /// Les reglages actifs ont change (personnage aux reglages propres).
+    /// Les reglages actifs ou leur profil ont change (personnage aux reglages propres).
     pub settings_changed: bool,
 }
 
@@ -107,22 +114,62 @@ fn journal_for(paths: &Paths, settings: &Settings) -> SessionJournal {
 
 impl App {
     pub fn new(paths: Paths) -> App {
+        Self::with(paths, logpath::detect)
+    }
+
+    /// `detect` : la recherche du journal sur cette machine.
+    fn with(paths: Paths, detect: impl FnOnce() -> Option<PathBuf>) -> App {
         let settings = settings::load(&paths.settings);
         let data = GameData::load(&paths.data).unwrap_or_default();
         let progress = Progress::load(&paths.progress);
         let game = GameState::new(data, None, progress.clone());
         let journal = journal_for(&paths, &settings);
         let chars = characters::load_prefs(&Store { dir: paths.dir() }.prefs());
-        let mut app = App { paths, settings, game, tail: None, journal, saved_progress: progress, chars, profile: None, build_kind: BuildKind::None, presence: Presence::Out };
+        let mut app = App { paths, settings, game, tail: None, journal, saved_progress: progress, chars, profile: None, build_kind: BuildKind::None, presence: Presence::Out, lost: false, arriving: false, late: false };
         app.adopt_character();
-        let log = app.settings.log_path.as_ref().map(PathBuf::from).or_else(logpath::detect);
-        app.follow(log);
+        match logpath::choose(app.settings.log_path.as_deref(), detect) {
+            Some(log) => app.take_log(log),
+            None => app.follow(None),
+        }
+        // Le lancement regarde lui-meme si le joueur est en jeu.
+        app.arriving = false;
+        app.follow_place();
         app
     }
 
     /// Un personnage est-il en jeu ? Sans journal on ne peut pas le savoir : on fait comme si, pour pouvoir le dire au joueur.
     pub fn in_game(&self) -> bool {
-        self.tail.is_none() || self.presence == Presence::In
+        self.log_missing() || self.presence == Presence::In
+    }
+
+    /// Aucun journal n'est suivi, ou celui qui l'etait a disparu.
+    pub fn log_missing(&self) -> bool {
+        self.tail.is_none() || self.lost
+    }
+
+    /// Le journal suivi en ce moment.
+    pub fn log(&self) -> Option<&std::path::Path> {
+        self.tail.as_ref().map(LogTail::path)
+    }
+
+    /// Ce journal est le bon : on le suit, avec le personnage qu'il raconte.
+    /// Un chemin enregistre qui n'est plus le bon est corrige ; sans chemin enregistre, la detection continue de faire foi.
+    pub fn take_log(&mut self, path: PathBuf) {
+        let missing = self.log_missing();
+        let text = path.to_string_lossy().into_owned();
+        let moved = self.settings.log_path.as_ref().is_some_and(|old| *old != text);
+        if moved {
+            self.settings.log_path = Some(text);
+        }
+        let before = self.game.current_character();
+        self.follow(Some(path));
+        self.arriving = missing && self.presence == Presence::In;
+        if self.game.current_character() != before {
+            self.adopt_character();
+        }
+        if moved {
+            let _ = self.save_settings();
+        }
     }
 
     pub fn store(&self) -> Store {
@@ -161,7 +208,7 @@ impl App {
     }
 
     /// Le personnage suivi a change (ou vient d'etre connu) : son build et ses reglages prennent la place.
-    /// Rend vrai si les reglages ont change.
+    /// Rend vrai si les reglages ou le profil ont change.
     pub fn adopt_character(&mut self) -> bool {
         self.reload_build();
         let (name, _) = self.game.current_character();
@@ -172,14 +219,56 @@ impl App {
         let _ = self.save_settings();
         let (next, profile) = characters::settings_for(&self.store(), &self.paths.settings, &name, &self.prefs_of(&name), &self.settings);
         let changed = next != self.settings;
+        // Un autre profil compte meme avec des reglages identiques : les pages oublient ce qu'elles gardaient du precedent.
+        let changed = changed || profile != self.profile;
         self.settings = next;
         self.profile = profile;
         changed
     }
 
-    /// La disposition suit la manette : branchee, la sienne ; sinon, celle du clavier et de la souris.
+    /// Relit les reglages du personnage suivi (les siens ou les communs), sans rien enregistrer de ceux du moment.
+    fn reload_settings(&mut self) {
+        let (who, _) = self.game.current_character();
+        (self.settings, self.profile) = characters::settings_for(&self.store(), &self.paths.settings, &who, &self.prefs_of(&who), &self.settings);
+    }
+
+    /// Retire ce personnage, avec son build et ses reglages propres.
+    fn forget(&mut self, name: &str) {
+        let active = self.profile.as_deref() == Some(name);
+        let _ = std::fs::remove_file(self.store().build_of(name));
+        let _ = std::fs::remove_file(self.store().settings_of(name));
+        self.chars.remove(name);
+        let _ = characters::save_prefs(&self.store().prefs(), &self.chars);
+        self.game.forget_character(name);
+        if active {
+            // Avant tout enregistrement : ses reglages ne doivent pas devenir les communs.
+            self.reload_settings();
+        }
+        self.adopt_character();
+        self.saved_progress = self.game.progress().clone();
+        let _ = self.saved_progress.save(&self.paths.progress);
+    }
+
+    /// En ville ou en map ? `None` : la zone n'est pas connue.
+    pub fn town(&self) -> Option<bool> {
+        let snap = self.snapshot();
+        snap.zone.is_some().then_some(snap.town)
+    }
+
+    /// La configuration suit l'endroit seulement : la commande reste celle qui est affichee (manette pas encore reconnue).
+    pub fn follow_place(&mut self) -> bool {
+        matches!(self.settings.input.as_str(), "pad" | "mouse") && self.follow_input(self.settings.input == "pad")
+    }
+
+    /// Fin de l'edition : le personnage reconnu entre-temps prend sa place, avec son build et ses reglages.
+    pub fn catch_up(&mut self) -> bool {
+        std::mem::take(&mut self.late) && self.adopt_character()
+    }
+
+    /// La configuration suit l'endroit et la manette : branchee, la sienne ; sinon, celle du clavier et de la souris.
     pub fn follow_input(&mut self, pad: bool) -> bool {
-        let changed = disposition::follow(&mut self.settings, pad);
+        let town = self.town();
+        let changed = disposition::follow(&mut self.settings, pad, town);
         if changed {
             let _ = self.save_settings();
         }
@@ -188,8 +277,10 @@ impl App {
 
     /// Commence a suivre un journal : relit la fin de l'existant, puis ne lit que ce qui s'ajoute.
     fn follow(&mut self, log: Option<PathBuf>) {
+        self.lost = false;
         match log {
             Some(path) => {
+                self.game.apply(TailItem::Found, timefmt::now_secs());
                 let past = LogTail::history(&path, HISTORY_BYTES);
                 self.presence = Presence::Out;
                 // Jeu ferme : ce que raconte la fin du journal est de l'histoire ancienne.
@@ -209,11 +300,11 @@ impl App {
         }
     }
 
-    /// Un tour de boucle : lit le journal, met l'etat a jour.
-    pub fn tick(&mut self) -> Tick {
+    /// Un tour de boucle : lit le journal, met l'etat a jour. `hold` : le mode edition est ouvert, les reglages ne bougent pas.
+    pub fn tick(&mut self, hold: bool) -> Tick {
         let Some(tail) = self.tail.as_mut() else { return Tick::default() };
         let before = self.game.current_character();
-        let mut arrived = false;
+        let mut arrived = std::mem::take(&mut self.arriving);
         let items = tail.poll();
         let changed = !items.is_empty();
         let now = timefmt::now_secs();
@@ -226,6 +317,7 @@ impl App {
                 let snap = self.game.snapshot(now);
                 self.journal.record(&timefmt::iso(now), &event, snap.zone.as_ref().map(|z| z.id.as_str()), snap.character.and_then(|c| c.level));
             } else {
+                self.lost = item == TailItem::Missing;
                 alerts.extend(self.game.apply(item, now));
             }
         }
@@ -234,9 +326,10 @@ impl App {
             let _ = self.saved_progress.save(&self.paths.progress);
         }
         // Le jeu vient de nommer un autre personnage (ou sa classe) : son build et ses reglages suivent.
-        let settings_changed = self.game.current_character() != before && self.adopt_character();
+        self.late |= self.game.current_character() != before;
+        let settings_changed = !hold && self.catch_up();
         arrived |= self.presence.overdue(now);
-        Tick { alerts, changed, arrived, out: self.presence == Presence::Out, settings_changed }
+        Tick { alerts, changed, arrived, out: !self.lost && self.presence == Presence::Out, settings_changed }
     }
 
     pub fn snapshot(&self) -> Snapshot {
@@ -258,38 +351,49 @@ pub fn get_settings(state: State<'_, Shared>) -> Settings {
     lock(&state).settings.clone()
 }
 
-/// Enregistre les reglages (nettoyes) et previent les deux fenetres.
-#[tauri::command]
-pub fn save_settings(app: AppHandle, win: WebviewWindow, state: State<'_, Shared>, settings: serde_json::Value) -> Settings {
-    let mut a = lock(&state);
-    let mut clean = settings::merge_with_defaults(settings);
-    // Ces champs ne changent que par leurs propres commandes.
-    clean.log_path = a.settings.log_path.clone();
-    (clean.input, clean.alt) = (a.settings.input.clone(), a.settings.alt.clone());
-    clean.build_source = a.settings.build_source.clone();
-    clean.x = a.settings.x;
-    clean.y = a.settings.y;
-    (clean.rw, clean.rh) = (a.settings.rw, a.settings.rh);
-    (clean.hx, clean.hy, clean.hrw, clean.hrh) = (a.settings.hx, a.settings.hy, a.settings.hrw, a.settings.hrh);
-    (clean.gx, clean.gy, clean.grw, clean.grh) = (a.settings.gx, a.settings.gy, a.settings.grw, a.settings.grh);
-    clean.mx = a.settings.mx;
-    clean.my = a.settings.my;
+/// Ce qu'une page peut changer dans les reglages en cours. Le reste ne change que par ses propres commandes.
+/// `from_bar` : envoye par un panneau, pas par le menu. `places` : les places recues comptent aussi (« Annuler » un prereglage).
+fn accept(now: &Settings, mut given: serde_json::Value, from_bar: bool, places: bool) -> Settings {
+    let same = |name: &str, current: &str| given.get(name).and_then(serde_json::Value::as_str).is_none_or(|v| v == current);
+    // La page parle encore de la configuration d'avant (passage de la ville a une map au meme instant) : celle d'a present ne bouge pas.
+    let late = !same("place", &now.place) || !same("input", &now.input);
+    if let Some(o) = given.as_object_mut() {
+        // Une page ne decide pas des configurations en attente, et ce qu'elle envoie n'est jamais un ancien fichier a convertir.
+        o.insert("confs".into(), serde_json::json!({}));
+    }
+    let mut clean = settings::merge_with_defaults(given);
+    clean.log_path = now.log_path.clone();
+    (clean.input, clean.place, clean.confs) = (now.input.clone(), now.place.clone(), now.confs.clone());
+    clean.build_source = now.build_source.clone();
+    (clean.mx, clean.my) = (now.mx, now.my);
+    if late {
+        disposition::set_conf(&mut clean, disposition::conf_of(now));
+        return clean;
+    }
+    (clean.hx, clean.hy, clean.hrw, clean.hrh) = (now.hx, now.hy, now.hrw, now.hrh);
+    (clean.gx, clean.gy, clean.grw, clean.grh) = (now.gx, now.gy, now.grw, now.grh);
     // La position d'un panneau ne change que quand on le deplace.
-    for p in clean.panels.iter_mut() {
-        if let Some(old) = a.settings.panels.iter().find(|o| o.id == p.id) {
-            p.x = old.x;
-            p.y = old.y;
-            (p.rw, p.rh) = (old.rw, old.rh);
+    if !places {
+        (clean.x, clean.y, clean.rw, clean.rh) = (now.x, now.y, now.rw, now.rh);
+        for p in clean.panels.iter_mut() {
+            if let Some(old) = now.panels.iter().find(|o| o.id == p.id) {
+                (p.x, p.y, p.rw, p.rh) = (old.x, old.y, old.rw, old.rh);
+            }
         }
     }
     // Seul le menu ajoute ou retire des panneaux : une barre qui enregistre sa forme avec une liste perimee ne defait rien.
-    if panel_id(win.label()).is_some() {
-        let mut kept = Vec::new();
-        for old in &a.settings.panels {
-            kept.push(clean.panels.iter().find(|p| p.id == old.id).cloned().unwrap_or_else(|| old.clone()));
-        }
-        clean.panels = kept;
+    if from_bar {
+        clean.panels = now.panels.iter().map(|old| clean.panels.iter().find(|p| p.id == old.id).unwrap_or(old).clone()).collect();
     }
+    clean
+}
+
+/// Enregistre les reglages (nettoyes) et previent toutes les fenetres. `places` : voir `accept`.
+#[tauri::command]
+pub fn save_settings(app: AppHandle, win: WebviewWindow, state: State<'_, Shared>, settings: serde_json::Value, places: Option<bool>) -> Settings {
+    let places = places.unwrap_or(false);
+    let mut a = lock(&state);
+    let clean = accept(&a.settings, settings, panel_id(win.label()).is_some(), places);
     let panels_changed = clean.panels.iter().map(|p| p.id).collect::<Vec<_>>() != a.settings.panels.iter().map(|p| p.id).collect::<Vec<_>>();
     // Le point d'attache change : la place a retenir est celle d'a present.
     let moved: Vec<u32> = std::iter::once(0).chain(clean.panels.iter().map(|p| p.id)).filter(|id| anchors(&clean, *id) != anchors(&a.settings, *id)).collect();
@@ -301,15 +405,25 @@ pub fn save_settings(app: AppHandle, win: WebviewWindow, state: State<'_, Shared
     let _ = a.save_settings();
     let _ = app.emit("settings-changed", &clean);
     drop(a);
-    for w in bars(&app) {
-        if panel_id(w.label()).is_some_and(|id| moved.contains(&id)) {
-            let _ = remember_position(&app, &w);
+    if !places {
+        for w in bars(&app) {
+            if panel_id(w.label()).is_some_and(|id| moved.contains(&id)) {
+                let _ = remember_position(&app, &w);
+            }
         }
     }
     crate::manette::refresh(&app);
-    if panels_changed {
+    if panels_changed || places {
         let handle = app.clone();
-        std::thread::spawn(move || sync_panels(&handle));
+        std::thread::spawn(move || {
+            if panels_changed {
+                sync_panels(&handle);
+            }
+            // Les fenetres reviennent ou ces reglages le disent.
+            if places {
+                place_all(&handle);
+            }
+        });
     }
     clean
 }
@@ -319,20 +433,15 @@ pub fn detect_log_path() -> Option<String> {
     logpath::detect().map(|p| p.to_string_lossy().into_owned())
 }
 
-/// Designe le journal a suivre. Rend `false` si le fichier n'existe pas (rien ne change alors).
+/// Designe le journal a suivre : le fichier, son dossier ou celui du jeu. Rend `false` s'il n'y est pas (rien ne change alors).
 #[tauri::command]
 pub fn set_log_path(app: AppHandle, state: State<'_, Shared>, path: String) -> bool {
-    let p = PathBuf::from(&path);
-    if !p.is_file() {
-        return false;
-    }
+    let Some(p) = logpath::complete(&path) else { return false };
     let mut a = lock(&state);
-    a.settings.log_path = Some(path);
+    a.settings.log_path = Some(p.to_string_lossy().into_owned());
     let _ = a.save_settings();
-    a.game.apply(TailItem::Found, timefmt::now_secs());
-    a.follow(Some(p));
-    let _ = app.emit("settings-changed", &a.settings);
-    let _ = app.emit("snapshot", a.snapshot());
+    a.take_log(p);
+    announce_character(&app, a);
     true
 }
 
@@ -345,6 +454,24 @@ pub async fn import_build(app: AppHandle, text: String) -> Result<BuildSummary, 
     };
     let state = app.state::<Shared>();
     import_code(&app, &state, &code, page)
+}
+
+/// Le palier de build se montre avec chaque commande. Deja montre en ville ou en map seulement : c'est le choix du joueur, on n'y touche pas.
+fn show_build(s: &mut Settings) {
+    fn has(secs: &BTreeMap<String, bool>, panels: &[settings::Panel]) -> bool {
+        std::iter::once(secs).chain(panels.iter().map(|p| &p.secs)).any(|m| m.get("build") == Some(&true))
+    }
+    let input = |key: &str| key.split('/').next().unwrap_or_default().to_string();
+    let mut shown: BTreeSet<String> = s.confs.iter().filter(|(_, c)| has(&c.main.secs, &c.panels)).map(|(k, _)| input(k)).collect();
+    if has(&s.secs, &s.panels) {
+        shown.insert(s.input.clone());
+    }
+    if !shown.contains(&s.input) {
+        s.secs.insert("build".into(), true);
+    }
+    for (_, c) in s.confs.iter_mut().filter(|(k, _)| !shown.contains(&input(k))) {
+        c.main.secs.insert("build".into(), true);
+    }
 }
 
 fn import_code(app: &AppHandle, state: &State<'_, Shared>, text: &str, page: String) -> Result<BuildSummary, String> {
@@ -369,10 +496,7 @@ fn import_code(app: &AppHandle, state: &State<'_, Shared>, text: &str, page: Str
         a.chars.entry(who).or_default().build = "auto".into();
         let _ = characters::save_prefs(&a.store().prefs(), &a.chars);
     }
-    // Le palier de build doit etre visible quelque part ; s'il l'est deja dans un panneau, on n'y touche pas.
-    if !a.settings.panels.iter().any(|p| p.secs.get("build") == Some(&true)) {
-        a.settings.secs.insert("build".into(), true);
-    }
+    show_build(&mut a.settings);
     let _ = a.save_settings();
     let summary = summary(&build);
     a.reload_build();
@@ -416,9 +540,32 @@ pub fn panel_id(label: &str) -> Option<u32> {
     label.strip_prefix("panel-")?.parse().ok().filter(|n| *n > 0)
 }
 
-/// Toutes les fenetres du compagnon qui affichent des sections (la principale et les panneaux).
+/// Les fenetres du compagnon qui affichent des sections : la principale et les panneaux de la configuration affichee.
+/// Celles qui n'existent que dans l'autre configuration (ville ou map) sont pretes, mais cachees.
+/// Jamais en tenant le verrou des reglages.
 pub fn bars(app: &AppHandle) -> Vec<WebviewWindow> {
-    app.webview_windows().into_iter().filter(|(label, _)| panel_id(label).is_some()).map(|(_, w)| w).collect()
+    let shown = {
+        let state = app.state::<Shared>();
+        let a = lock(&state);
+        shown_panels(&a.settings)
+    };
+    app.webview_windows().into_iter().filter(|(label, _)| panel_id(label).is_some_and(|id| shown.contains(&id))).map(|(_, w)| w).collect()
+}
+
+/// Les panneaux de la configuration affichee (0 : le principal).
+fn shown_panels(s: &Settings) -> BTreeSet<u32> {
+    std::iter::once(0).chain(s.panels.iter().map(|p| p.id)).collect()
+}
+
+/// Les panneaux dont la fenetre doit exister : ceux de la ville et de la map, pour la commande affichee.
+fn kept_panels(s: &Settings) -> BTreeSet<u32> {
+    let mut ids = shown_panels(s);
+    for place in ["town", "map"] {
+        if let Some(c) = s.confs.get(&disposition::key(&s.input, place)) {
+            ids.extend(c.panels.iter().map(|p| p.id));
+        }
+    }
+    ids
 }
 
 /// Ancrages (horizontal, vertical) du panneau donne.
@@ -445,6 +592,8 @@ fn saved_place(s: &Settings, label: &str, playing: bool) -> (Option<(i32, i32)>,
     let (h, v) = anchors(s, id);
     match s.panels.iter().find(|p| p.id == id && id > 0) {
         Some(p) => (p.x.zip(p.y), p.rw.zip(p.rh), h, v),
+        // Fenetre prete pour l'autre configuration : elle n'a pas de place dans celle-ci.
+        None if id > 0 => (None, None, h, v),
         None => (s.x.zip(s.y), s.rw.zip(s.rh), h, v),
     }
 }
@@ -475,6 +624,14 @@ fn place_for(app: &AppHandle, win: &WebviewWindow, w: u32, h: u32) -> Option<(i3
 pub fn screen_of_bar(app: &AppHandle) -> Rect {
     let found = overlay(app).ok().and_then(|o| monitor_of(rect_of(&o).ok()?, &monitors_of(&o).0));
     found.unwrap_or(Rect { x: 0, y: 0, w: 1920, h: 1080 })
+}
+
+/// L'ecran du panneau principal, et le zoom que Windows y applique.
+pub fn bar_screen(app: &AppHandle) -> (Rect, f64) {
+    let screen = screen_of_bar(app);
+    let monitors = app.available_monitors().unwrap_or_default();
+    let scale = monitors.iter().find(|m| (m.position().x, m.position().y) == (screen.x, screen.y)).map_or(1.0, |m| m.scale_factor());
+    (screen, scale)
 }
 
 /// L'aide manette change de place avec ce que la manette commande.
@@ -521,32 +678,34 @@ fn remember_position(app: &AppHandle, win: &WebviewWindow) -> Result<(), String>
     a.save_settings().map_err(|e| e.to_string())
 }
 
-/// Cree les fenetres des panneaux supplementaires et ferme celles qui n'existent plus dans les reglages.
+/// Met les fenetres des panneaux en accord avec la configuration affichee : celles de l'autre endroit (ville ou map) se cachent,
+/// pretes a revenir sans clignoter ; celles qu'aucune des deux ne connait sont fermees.
 /// A appeler hors d'une commande synchrone (creer une fenetre depuis une commande bloque sous Windows).
 pub fn sync_panels(app: &AppHandle) {
     // Un seul passage a la fois : deux passages simultanes creaient des fenetres en double.
     static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
     let _guard = ONE_AT_A_TIME.lock().unwrap_or_else(|p| p.into_inner());
-    let (panels, ontop) = {
+    let (shown, kept, ontop) = {
         let state = app.state::<Shared>();
         let a = lock(&state);
-        (a.settings.panels.clone(), a.settings.ontop)
+        (shown_panels(&a.settings), kept_panels(&a.settings), a.settings.ontop)
     };
     for (label, win) in app.webview_windows() {
-        if let Some(id) = panel_id(&label).filter(|id| *id > 0) {
-            if !panels.iter().any(|p| p.id == id) {
-                let _ = win.destroy();
-            }
+        let Some(id) = panel_id(&label) else { continue };
+        if !kept.contains(&id) {
+            let _ = win.destroy();
+        } else if !shown.contains(&id) {
+            let _ = win.hide();
         }
     }
-    for (n, p) in panels.iter().enumerate() {
-        let label = format!("panel-{}", p.id);
+    for id in kept.iter().filter(|id| **id > 0) {
+        let label = format!("panel-{id}");
         if app.get_webview_window(&label).is_some() {
             continue;
         }
         let built = tauri::WebviewWindowBuilder::new(app, &label, tauri::WebviewUrl::App("overlay.html".into()))
             .title("Compagnon POE2")
-            .initialization_script(format!("window.__PANEL__ = {};", p.id))
+            .initialization_script(format!("window.__PANEL__ = {id};"))
             .inner_size(420.0, 60.0)
             .decorations(false)
             .transparent(true)
@@ -556,24 +715,38 @@ pub fn sync_panels(app: &AppHandle) {
             .shadow(false)
             .focused(false)
             .focusable(false)
-            .visible(!crate::manette::AWAY.load(std::sync::atomic::Ordering::Relaxed))
+            .visible(false)
             .drag_and_drop(false)
             .additional_browser_args(BROWSER_ARGS)
             .build();
         if let Ok(win) = built {
             hide_from_switcher(&win);
-            let now = rect_of(&win).map_or((420, 60), |r| (r.w, r.h));
-            let saved = place_for(app, &win, now.0, now.1);
-            let known = saved.is_some();
-            let (x, y) = match saved {
-                Some(at) => at,
-                // Nouveau panneau : sous la fenetre principale, en decale.
-                None => overlay(app).ok().and_then(|o| rect_of(&o).ok()).map_or((120, 160), |r| (r.x + 30 * (n as i32 + 1), r.y + r.h as i32 + 30 * (n as i32 + 1))),
-            };
-            let _ = win.set_position(PhysicalPosition::new(x, y));
-            // Sa place est retenue tout de suite : il ne bougera plus tout seul au prochain lancement.
-            if !known {
-                let _ = remember_position(app, &win);
+        }
+    }
+    // Les panneaux vont avec le principal : montres s'il l'est, apres avoir pris leur place.
+    let visible = || overlay(app).is_ok_and(|o| o.is_visible().unwrap_or(false));
+    for (n, id) in shown.iter().filter(|id| **id > 0).enumerate() {
+        let Some(win) = app.get_webview_window(&format!("panel-{id}")) else { continue };
+        if win.is_visible().unwrap_or(false) {
+            continue;
+        }
+        let now = rect_of(&win).map_or((420, 60), |r| (r.w, r.h));
+        let saved = place_for(app, &win, now.0, now.1);
+        // Nouveau panneau : sous la fenetre principale, en decale.
+        let (x, y) = saved.unwrap_or_else(|| {
+            let step = 30 * (n as i32 + 1);
+            overlay(app).ok().and_then(|o| rect_of(&o).ok()).map_or((120, 160), |r| (r.x + step, r.y + r.h as i32 + step))
+        });
+        let _ = win.set_position(PhysicalPosition::new(x, y));
+        // Sa place est retenue tout de suite : il ne bougera plus tout seul au prochain lancement.
+        if saved.is_none() {
+            let _ = remember_position(app, &win);
+        }
+        if visible() {
+            let _ = win.show();
+            // Le compagnon s'est efface au meme instant : ce panneau aussi.
+            if !visible() {
+                let _ = win.hide();
             }
         }
     }
@@ -648,13 +821,22 @@ pub fn fit_window(app: AppHandle, win: WebviewWindow, state: State<'_, Shared>, 
 /// Une fenetre est en train d'etre deplacee a la souris.
 static MOVING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+/// L'aide manette n'a plus de place choisie, dans aucune configuration.
+fn forget_help_places(s: &mut Settings) {
+    (s.hx, s.hy, s.hrw, s.hrh) = (None, None, None, None);
+    (s.gx, s.gy, s.grw, s.grh) = (None, None, None, None);
+    for h in s.confs.values_mut().map(|c| &mut c.help) {
+        (h.hx, h.hy, h.hrw, h.hrh) = (None, None, None, None);
+        (h.gx, h.gy, h.grw, h.grh) = (None, None, None, None);
+    }
+}
+
 /// L'aide manette revient a ses places d'origine : en haut, a droite en jeu et au milieu sinon.
 #[tauri::command]
 pub fn reset_help(app: AppHandle, state: State<'_, Shared>) {
     {
         let mut a = lock(&state);
-        (a.settings.hx, a.settings.hy, a.settings.hrw, a.settings.hrh) = (None, None, None, None);
-        (a.settings.gx, a.settings.gy, a.settings.grw, a.settings.grh) = (None, None, None, None);
+        forget_help_places(&mut a.settings);
         let _ = a.save_settings();
         let _ = app.emit("settings-changed", &a.settings);
     }
@@ -700,24 +882,14 @@ pub fn reset_to_start(app: AppHandle, state: State<'_, Shared>) {
 #[tauri::command]
 pub fn reset_positions(app: AppHandle, state: State<'_, Shared>) -> Result<(), String> {
     let (screen, dpi) = main_screen(&app);
-    let unknown = {
+    {
         let mut a = lock(&state);
         let pad = if a.settings.per_input { a.settings.input == "pad" } else { crate::manette::plugged() };
-        let unknown = disposition::replace_panels(&mut a.settings, pad, screen, dpi);
+        disposition::replace_panels(&mut a.settings, pad, screen, dpi);
         a.save_settings().map_err(|e| e.to_string())?;
         let _ = app.emit("settings-changed", &a.settings);
-        unknown
-    };
-    place_all(&app);
-    // Les panneaux ajoutes par le joueur n'ont pas de place de depart : en escalier, en haut a gauche.
-    let mut wins = bars(&app);
-    wins.retain(|w| panel_id(w.label()).is_some_and(|id| unknown.contains(&id)));
-    wins.sort_by_key(|w| panel_id(w.label()).unwrap_or(0));
-    for (n, win) in wins.iter().enumerate() {
-        let step = 40 * n as i32;
-        win.set_position(PhysicalPosition::new(screen.x + 60 + step, screen.y + 60 + 2 * step)).map_err(|e| e.to_string())?;
-        remember_position(&app, win)?;
     }
+    place_all(&app);
     Ok(())
 }
 
@@ -821,7 +993,9 @@ fn may_replace(open: &str, asked: &str, same_panel: bool) -> bool {
 
 /// Remontre les reglages (ou le tutoriel) laisses ouverts, sans prendre le clavier au jeu.
 pub fn popup_back(app: &AppHandle) {
-    if !popup_stays(app) {
+    // Pas encore places : ils se montreront eux-memes une fois dessines.
+    let placed = app.state::<PopupRequest>().0.lock().unwrap_or_else(|p| p.into_inner()).as_ref().is_some_and(|p| p.placed);
+    if !placed || !popup_stays(app) {
         return;
     }
     if let Some(p) = app.get_webview_window("popup") {
@@ -1011,17 +1185,22 @@ pub fn list_characters(state: State<'_, Shared>) -> Vec<CharacterRow> {
 }
 
 /// Tout ce qui suit un changement de personnage : fenetres, reglages, etat.
-fn announce_character(app: &AppHandle, a: std::sync::MutexGuard<'_, App>) {
+pub fn announce_character(app: &AppHandle, mut a: std::sync::MutexGuard<'_, App>) {
+    // La configuration de l'endroit ou est ce personnage, avec la commande presente.
+    a.follow_input(crate::manette::plugged());
     let settings = a.settings.clone();
     let snapshot = a.snapshot();
     drop(a);
+    // D'abord : les pages oublient ce qu'elles gardaient du profil precedent.
+    let _ = app.emit("characters-changed", ());
     let _ = app.emit("settings-changed", &settings);
     let _ = app.emit("snapshot", &snapshot);
-    let _ = app.emit("characters-changed", ());
     let handle = app.clone();
     std::thread::spawn(move || {
         sync_panels(&handle);
         place_all(&handle);
+        // L'aide manette fait partie de la configuration : montree ou cachee selon elle.
+        crate::manette::refresh(&handle);
         for (_, w) in handle.webview_windows() {
             let _ = w.set_always_on_top(settings.ontop);
         }
@@ -1068,10 +1247,7 @@ pub fn set_character_own(app: AppHandle, state: State<'_, Shared>, name: String,
         // Si c'etait le personnage en cours, on revient tout de suite aux communs.
         a.profile = a.profile.take().filter(|p| a.chars.get(p).is_some_and(|c| c.own_settings));
         if a.profile.is_none() {
-            let (who, _) = a.game.current_character();
-            let (next, profile) = characters::settings_for(&a.store(), &a.paths.settings, &who, &a.prefs_of(&who), &a.settings);
-            a.settings = next;
-            a.profile = profile;
+            a.reload_settings();
         }
     } else {
         a.adopt_character();
@@ -1104,17 +1280,7 @@ pub fn forget_character(app: AppHandle, state: State<'_, Shared>, name: String) 
     if name.is_empty() {
         return;
     }
-    if a.profile.as_deref() == Some(name.as_str()) {
-        a.profile = None;
-    }
-    let _ = std::fs::remove_file(a.store().build_of(&name));
-    let _ = std::fs::remove_file(a.store().settings_of(&name));
-    a.chars.remove(&name);
-    let _ = characters::save_prefs(&a.store().prefs(), &a.chars);
-    a.game.forget_character(&name);
-    a.adopt_character();
-    a.saved_progress = a.game.progress().clone();
-    let _ = a.saved_progress.save(&a.paths.progress);
+    a.forget(&name);
     announce_character(&app, a);
 }
 
@@ -1140,6 +1306,107 @@ pub fn credits(state: State<'_, Shared>) -> String {
 #[cfg(test)]
 mod window_tests {
     use super::*;
+    use crate::settings::Panel;
+
+    fn panel(id: u32) -> Panel {
+        Panel { id, secs: BTreeMap::new(), ..disposition::conf_of(&Settings::default()).main }
+    }
+
+    /// Panneau 2 partout, 3 en ville seulement, 4 en map seulement, 5 au clavier seulement.
+    fn four() -> Settings {
+        let mut s = Settings { input: "pad".into(), place: "town".into(), ..Settings::default() };
+        let base = disposition::conf_of(&s);
+        s.panels = vec![panel(2), panel(3)];
+        for (k, ids) in [("pad/map", [2, 4]), ("mouse/town", [2, 5]), ("mouse/map", [2, 5])] {
+            s.confs.insert(k.into(), settings::Conf { panels: ids.map(panel).to_vec(), ..base.clone() });
+        }
+        s
+    }
+
+    #[test]
+    fn town_and_map_windows_both_exist_but_only_one_set_is_shown() {
+        let mut s = four();
+        assert_eq!(shown_panels(&s), BTreeSet::from([0, 2, 3]));
+        assert_eq!(kept_panels(&s), BTreeSet::from([0, 2, 3, 4]), "la map de la meme commande est prete, pas le clavier");
+        assert!(disposition::follow(&mut s, true, Some(false)));
+        assert_eq!(shown_panels(&s), BTreeSet::from([0, 2, 4]));
+        assert_eq!(kept_panels(&s), BTreeSet::from([0, 2, 3, 4]), "aucune fenetre a recreer");
+    }
+
+    #[test]
+    fn a_window_waiting_for_the_other_place_never_takes_the_main_one() {
+        let s = Settings { x: Some(10), y: Some(20), rw: Some(30), rh: Some(40), ..four() };
+        assert_eq!(saved_place(&s, "overlay", true).0, Some((10, 20)));
+        let (at, size, ..) = saved_place(&s, "panel-4", true);
+        assert_eq!((at, size), (None, None));
+    }
+
+    #[test]
+    fn an_imported_build_shows_for_each_input_unless_one_place_already_has_it() {
+        let mut s = four();
+        s.confs.get_mut("pad/map").unwrap().panels[0].secs.insert("build".into(), true);
+        s.secs.insert("build".into(), false);
+        for c in s.confs.values_mut() {
+            c.main.secs.insert("build".into(), false);
+        }
+        show_build(&mut s);
+        assert!(!s.confs["pad/map"].main.secs["build"], "deja montre dans un autre panneau");
+        assert!(!s.secs["build"], "le joueur ne le veut qu'en map : la ville reste comme il l'a laissee");
+        assert!(s.confs["mouse/town"].main.secs["build"] && s.confs["mouse/map"].main.secs["build"], "montre nulle part au clavier : il arrive aux deux endroits");
+        // Et dans l'autre sens : montre par la configuration active seulement.
+        s.confs.get_mut("pad/map").unwrap().panels[0].secs.insert("build".into(), false);
+        s.secs.insert("build".into(), true);
+        show_build(&mut s);
+        assert!(!s.confs["pad/map"].main.secs["build"]);
+    }
+
+    #[test]
+    fn the_help_reset_reaches_every_configuration() {
+        let mut s = four();
+        s.confs.get_mut("pad/map").unwrap().help.gx = Some(5);
+        forget_help_places(&mut s);
+        assert_eq!(s.confs["pad/map"].help.gx, None);
+    }
+
+    #[test]
+    fn undoing_a_preset_brings_the_places_back_and_nothing_else_moves_them() {
+        let mut now = four();
+        (now.x, now.gx) = (Some(500), Some(7));
+        now.panels[0].x = Some(600);
+        let mut sent = now.clone();
+        (sent.x, sent.y, sent.rw, sent.rh, sent.gx) = (Some(1), Some(2), Some(3), Some(4), Some(9));
+        sent.panels[0].x = Some(5);
+        sent.theme = "vaal".into();
+        sent.confs.clear();
+        let usual = accept(&now, serde_json::json!(sent), false, false);
+        assert_eq!((usual.x, usual.panels[0].x, usual.theme.as_str()), (Some(500), Some(600), "vaal"));
+        let undo = accept(&now, serde_json::json!(sent), false, true);
+        assert_eq!((undo.x, undo.y, undo.rw, undo.rh, undo.panels[0].x), (Some(1), Some(2), Some(3), Some(4), Some(5)));
+        assert_eq!((undo.gx, &undo.confs), (Some(7), &now.confs));
+    }
+
+    #[test]
+    fn a_page_one_place_late_never_writes_the_town_layout_over_the_map_one() {
+        let town = four();
+        let mut now = town.clone();
+        assert!(disposition::follow(&mut now, true, Some(false)));
+        let mut sent = town;
+        (sent.fs, sent.vvol) = (30, 12);
+        for places in [false, true] {
+            let got = accept(&now, serde_json::json!(sent), false, places);
+            assert_eq!(disposition::conf_of(&got), disposition::conf_of(&now));
+            assert_eq!((got.place.as_str(), got.vvol, &got.confs), ("map", 12, &now.confs));
+        }
+    }
+
+    #[test]
+    fn a_bar_with_an_old_list_neither_adds_nor_removes_a_panel() {
+        let now = four();
+        let mut sent = now.clone();
+        sent.panels = vec![Panel { fs: 22, ..panel(3) }, panel(9)];
+        let got = accept(&now, serde_json::json!(sent), true, false);
+        assert_eq!(got.panels.iter().map(|p| (p.id, p.fs)).collect::<Vec<_>>(), [(2, now.panels[0].fs), (3, 22)]);
+    }
 
     #[test]
     fn only_the_player_closes_the_settings() {
@@ -1157,5 +1424,141 @@ mod window_tests {
         assert!(game == Some((3, 4)) && matches!(h, HAnchor::Right));
         let (other, _, h, _) = saved_place(&s, HELP, false);
         assert!(other == Some((1, 2)) && matches!(h, HAnchor::Center));
+    }
+}
+
+#[cfg(test)]
+mod log_tests {
+    use super::*;
+    use std::io::Write;
+
+    const TOWN: &str = "2026/12/20 10:00:00 1 2caa1679 [DEBUG Client 1] Generating level 1 area \"G1_town\" with seed 1\n";
+    const MAP: &str = "2026/12/20 10:05:00 1 2caa1679 [DEBUG Client 1] Generating level 2 area \"G1_2\" with seed 1\n";
+
+    struct Place(PathBuf);
+    impl Drop for Place {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn place(name: &str) -> Place {
+        let dir = std::env::temp_dir().join(format!("compagnon-app-{}-{name}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("logs")).unwrap();
+        Place(dir)
+    }
+
+    impl Place {
+        fn settings(&self) -> PathBuf {
+            self.0.join("settings.json")
+        }
+        fn log(&self) -> PathBuf {
+            self.0.join("logs").join("Client.txt")
+        }
+        fn write(&self, text: &str) {
+            std::fs::OpenOptions::new().create(true).append(true).open(self.log()).unwrap().write_all(text.as_bytes()).unwrap();
+        }
+        /// L'application, avec ce dossier pour seules donnees ; `found` : ce que la recherche du journal rend.
+        fn app(&self, found: bool) -> App {
+            let d = &self.0;
+            let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../data");
+            let paths = Paths { data, settings: self.settings(), progress: d.join("progress.json"), build: d.join("build.json"), journal: d.join("sessions.jsonl") };
+            App::with(paths, || found.then(|| self.log()))
+        }
+    }
+
+    #[test]
+    fn without_a_log_the_companion_still_shows_then_follows_the_one_it_finds() {
+        let p = place("trouve");
+        let saved = Settings { log_path: Some("X:/disparu/Client.txt".into()), input: "mouse".into(), ..Settings::default() };
+        settings::save(&p.settings(), &saved).unwrap();
+        let mut a = p.app(false);
+        assert!(a.log_missing() && a.in_game(), "un chemin disparu ne cache pas le compagnon");
+        assert!(!a.tick(false).out);
+        p.write(TOWN);
+        a.take_log(p.log());
+        assert!(!a.log_missing());
+        assert_eq!(a.log(), Some(p.log().as_path()));
+        assert_eq!(settings::load(&p.settings()).log_path.as_deref(), p.log().to_str(), "le chemin enregistre est corrige");
+    }
+
+    #[test]
+    fn a_detected_log_is_not_written_in_the_settings() {
+        let p = place("detecte");
+        p.write(TOWN);
+        let a = p.app(true);
+        assert!(!a.log_missing() && a.settings.log_path.is_none());
+    }
+
+    #[test]
+    fn a_log_that_vanishes_then_comes_back_is_seen() {
+        let p = place("revient");
+        p.write(TOWN);
+        let mut a = p.app(true);
+        a.tick(false);
+        assert!(!a.log_missing());
+        std::fs::remove_file(p.log()).unwrap();
+        a.tick(false);
+        assert!(a.log_missing() && a.in_game());
+        p.write(TOWN);
+        a.tick(false);
+        assert!(!a.log_missing());
+    }
+
+    #[test]
+    fn the_configuration_follows_town_and_map_even_before_the_pad_is_known() {
+        let p = place("ville");
+        p.write(TOWN);
+        let saved = Settings { input: "pad".into(), place: "map".into(), ..Settings::default() };
+        settings::save(&p.settings(), &saved).unwrap();
+        let mut a = p.app(true);
+        assert_eq!((a.settings.input.as_str(), a.settings.place.as_str()), ("pad", "town"), "des le lancement");
+        p.write(MAP);
+        a.tick(false);
+        assert!(a.follow_place());
+        assert_eq!((a.settings.input.as_str(), a.settings.place.as_str()), ("pad", "map"));
+        assert!(!a.follow_place(), "rien n'a bouge");
+    }
+
+    #[test]
+    fn a_character_met_while_editing_waits_for_the_end() {
+        let p = place("edition");
+        p.write(TOWN);
+        let mut a = p.app(true);
+        // Ce personnage a ses propres reglages.
+        a.chars.insert("Exilee".into(), CharPrefs { own_settings: true, ..CharPrefs::default() });
+        let common = a.settings.theme.clone();
+        let own = Settings { theme: "vaal".into(), ..a.settings.clone() };
+        assert_ne!(common, own.theme);
+        let file = a.store().settings_of("Exilee");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        settings::save(&file, &own).unwrap();
+        p.write("2026/12/20 10:06:00 1 3ef2336d [INFO Client 1] : Exilee (Witch) is now level 3\n");
+        assert!(!a.tick(true).settings_changed);
+        assert_eq!((a.profile.as_deref(), &a.settings.theme), (None, &common));
+        assert!(a.tick(false).settings_changed, "rattrape");
+        assert_eq!((a.profile.as_deref(), a.settings.theme.as_str()), (Some("Exilee"), "vaal"));
+        // Oublie alors qu'on le joue : les reglages communs reviennent, et le restent sur le disque.
+        a.forget("Exilee");
+        assert_eq!((a.profile.as_deref(), &a.settings.theme), (None, &common));
+        p.write(MAP);
+        a.tick(false);
+        a.follow_place();
+        a.save_settings().unwrap();
+        assert_eq!(settings::load(&p.settings()).theme, common);
+    }
+
+    #[test]
+    fn a_new_profile_is_announced_even_with_the_same_settings() {
+        let p = place("pareils");
+        p.write(TOWN);
+        let mut a = p.app(true);
+        a.chars.insert("Exilee".into(), CharPrefs { own_settings: true, ..CharPrefs::default() });
+        a.save_settings().unwrap();
+        settings::save(&a.store().settings_of("Exilee"), &a.settings).unwrap();
+        p.write("2026/12/20 10:06:00 1 3ef2336d [INFO Client 1] : Exilee (Witch) is now level 3\n");
+        assert!(a.tick(false).settings_changed, "les pages doivent oublier ce qu'elles gardaient de l'autre profil");
+        assert_eq!(a.profile.as_deref(), Some("Exilee"));
     }
 }

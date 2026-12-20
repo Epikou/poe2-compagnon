@@ -1,14 +1,18 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
 // « Quel personnage joues-tu ? » : une fenetre a part, au lancement et a la connexion. Fleches ou stick, Entree ou le bouton de validation, ou un clic.
 import { invoke, listen, inTauri } from './bridge.js';
-import { setLang, t } from './i18n.js';
+import { DICTS, setLang, t } from './i18n.js';
+import journal from '../i18n/journal.json';
 import { esc } from './sections.js';
 import { applyLook, artUrl } from './look.js';
 
+for (const l of Object.keys(DICTS)) Object.assign(DICTS[l], journal[l]);
 const root = document.getElementById('root');
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 let open = false;
 let mouseOnly = false; // message du plein ecran : en jeu, un bouton de manette ne doit pas y repondre
+let logView = null; // « journal introuvable » : ses elements tant qu'il est affiche
+let turn = 0; // chaque ouverture a son numero : une attente d'une fenetre precedente ne touche plus a rien
 let buttons = [];
 let at = 0;
 
@@ -17,6 +21,7 @@ function light(i) {
   at = (i + buttons.length) % buttons.length;
   buttons.forEach((b, k) => b.classList.toggle('padcur', k === at));
   buttons[at].scrollIntoView({ block: 'nearest' });
+  if (logView) buttons[at].focus({ preventScroll: true });
 }
 async function choose(name) {
   if (!open) return;
@@ -26,10 +31,13 @@ async function choose(name) {
 }
 
 async function show() {
+  const mine = ++turn;
+  logView = null;
   mouseOnly = false;
   const C = await invoke('get_settings');
   setLang(C.lang);
   const rows = (await invoke('list_characters')) || [];
+  if (mine !== turn) return;
   const lk = applyLook(root, C, { menu: true });
   document.body.classList.toggle('lightwin', lk.light);
   document.body.classList.toggle('halo', lk.halo);
@@ -60,8 +68,11 @@ async function show() {
 
 /** Jeu en plein ecran : il se reduit des qu'une fenetre s'ouvre. Le message reste jusqu'a ce que le joueur ait change de mode. */
 async function warn() {
+  const mine = ++turn;
+  logView = null;
   mouseOnly = true;
   const C = await invoke('get_settings');
+  if (mine !== turn) return;
   setLang(C.lang);
   applyLook(root, C, { menu: true });
   root.innerHTML = '<div class="menu choix"><div class="fullw" role="alert"><button class="x">✕</button><b></b><p></p><p class="go"></p><button class="act fdone"></button></div></div>';
@@ -81,8 +92,100 @@ async function warn() {
   });
 }
 
+// Emplacement habituel, pour montrer a quoi ressemble le chemin.
+const USUAL = 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt';
+
+function measure() {
+  requestAnimationFrame(() => {
+    if (!open) return;
+    const r = root.getBoundingClientRect();
+    invoke('pick_ready', { width: Math.ceil(r.width), height: Math.ceil(r.height), top: mouseOnly });
+  });
+}
+
+/** Journal introuvable : detecter, ou indiquer le chemin. Memes commandes que Fichiers, en avance. */
+async function askLog() {
+  // Demande repetee : ce que le joueur est en train d'ecrire reste.
+  if (open && logView && !logView.found) { measure(); return; }
+  const mine = ++turn;
+  open = false;
+  logView = null;
+  const C = await invoke('get_settings');
+  if (mine !== turn) return;
+  mouseOnly = false;
+  setLang(C.lang);
+  const lk = applyLook(root, C, { menu: true });
+  document.body.classList.toggle('lightwin', lk.light);
+  document.body.classList.toggle('halo', lk.halo);
+  root.style.setProperty('--orn-titre', artUrl('ornements/feuille-aldine.svg'));
+
+  const view = { found: false, busy: false, msg: el('div', 'bmsg'), input: el('input', 'lpath') };
+  const { msg, input } = view;
+  input.type = 'text';
+  input.spellcheck = false;
+  input.placeholder = t('files.ph');
+  input.value = USUAL;
+  msg.setAttribute('role', 'status');
+  const detect = el('button', 'act go ldetect', t('files.detect'));
+  const use = el('button', 'act luse', t('files.set'));
+  const later = el('button', 'act llater', t('log.later'));
+  const close = el('button', 'x', '✕');
+  view.use = use;
+  const label = el('label', 'lfield', t('log.field'));
+  label.append(input);
+  const bar = el('div', 'tbar');
+  bar.append(el('span', 'tt', t('log.title')), close);
+  const row = el('div', 'brow');
+  row.append(use, later);
+  const pane = el('div', 'pane on');
+  pane.append(el('p', 'ltext', t('log.text')), detect, label, row, msg);
+  const box = el('div', 'menu choix journal');
+  box.append(el('i', 'bgl'), bar, pane);
+
+  // Un seul essai a la fois ; `find` rend le chemin a suivre, ou rien.
+  const attempt = async (find, fail) => {
+    if (view.busy || view.found) return;
+    view.busy = true;
+    msg.className = 'bmsg';
+    msg.textContent = t('log.search');
+    let ok = false;
+    try {
+      const path = await find();
+      ok = !!path && !!(await invoke('set_log_path', { path }));
+      if (ok) input.value = path;
+    } catch { /* commande refusee : meme message que rien trouve */ }
+    view.busy = false;
+    if (logView !== view || view.found) return;
+    if (ok) { logFound(); return; }
+    msg.className = 'bmsg ko';
+    msg.textContent = t(fail);
+  };
+  detect.onclick = () => attempt(() => invoke('detect_log_path'), 'log.none');
+  use.onclick = () => attempt(async () => input.value.trim().replace(/^"|"$/g, '').trim(), 'log.bad');
+  later.onclick = close.onclick = () => choose(null);
+  input.onfocus = () => buttons.forEach((b) => b.classList.toggle('padcur', false));
+  buttons = [detect, use, later];
+  // Tab : le bouton qui a le focus est aussi celui que la manette commande.
+  buttons.forEach((b, i) => { b.onfocus = () => { at = i; buttons.forEach((x) => x.classList.toggle('padcur', x === b)); }; });
+  root.replaceChildren(box);
+  logView = view;
+  open = true;
+  light(0);
+  measure();
+}
+
+/** Journal trouve (par un bouton, ou par l'application qui cherche seule) : on le dit, puis on ferme. */
+function logFound() {
+  if (!open || !logView || logView.found) return;
+  const mine = turn;
+  logView.found = true;
+  logView.msg.className = 'bmsg ok';
+  logView.msg.textContent = t('log.ok');
+  setTimeout(() => { if (mine === turn) choose(null); }, 1600);
+}
+
 const STEP = { up: -1, left: -1, down: 1, right: 1 };
-Promise.all([listen('pick-open', show), listen('full-open', warn)]).then(() => { if (inTauri) invoke('page_ready'); });
+Promise.all([listen('pick-open', show), listen('full-open', warn), listen('log-open', askLog), listen('log-found', logFound)]).then(() => { if (inTauri) invoke('page_ready'); });
 listen('pick-pad', (e) => {
   if (!open || mouseOnly) return;
   if (STEP[e.payload]) light(at + STEP[e.payload]);
@@ -90,9 +193,16 @@ listen('pick-pad', (e) => {
   else if (e.payload === 'back') choose(null);
 });
 document.addEventListener('keydown', (e) => {
+  if (logView) {
+    const typing = e.target === logView.input;
+    if (typing && e.key === 'Enter') { e.preventDefault(); logView.use.click(); return; }
+    if (typing && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+    if (typing && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); light(e.key === 'ArrowUp' ? 0 : 1); return; }
+    if (e.key === 'Enter' && e.target?.tagName === 'BUTTON') return;
+  }
   const key = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
   if (key) { e.preventDefault(); light(at + key); } else if (e.key === 'Enter') { e.preventDefault(); buttons[at]?.click(); } else if (e.key === 'Escape') choose(null);
 });
-document.addEventListener('contextmenu', (e) => { if (inTauri) e.preventDefault(); });
+document.addEventListener('contextmenu', (e) => { if (inTauri && !(logView && e.target === logView.input)) e.preventDefault(); });
 document.fonts?.load?.('12px "Fontin SC"').then((found) => document.body.classList.toggle('fontin', found.length > 0)).catch(() => {});
-if (!inTauri) { document.body.style.background = '#1c2226'; if (location.search.includes('full')) warn(); else show(); }
+if (!inTauri) { document.body.style.background = '#1c2226'; if (location.search.includes('full')) warn(); else if (location.search.includes('log')) askLog(); else show(); }

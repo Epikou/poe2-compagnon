@@ -55,6 +55,10 @@ describe('menu simple et avance', () => {
     expect(about).not.toContain('files');
     for (const [, items] of visibleMenu(false)) items.forEach((it, i) => { if (it[0] === 'h') expect(items[i + 1] && items[i + 1][0] !== 'h', it[1]).toBe(true); });
   });
+  it('simple : les fichiers se montrent tant que le journal manque', () => {
+    const about = (missing) => visibleMenu(false, missing).find(([n]) => n === 'tab.about')[1].map((it) => it.slice(0, 2).join());
+    expect(about(true).filter((x) => !about(false).includes(x))).toEqual(['h,h.files', 'files']);
+  });
   it('avance : rien ne manque', () => {
     for (const [name, items] of MENU) expect(visibleMenu(true).find(([n]) => n === name)[1].length).toBe(items.length);
   });

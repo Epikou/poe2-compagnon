@@ -52,22 +52,30 @@ describe('aide manette', () => {
 
 describe('infos du build dans les sections existantes', () => {
   const base = { character: { level: 20 }, tips: [], chapters: [] };
-  const asc = (offered) => ({ number: 3, total: 8, name: 'Waking Dream', kind: 'n', stat: 'Grants Skill', offered, undo: true });
-  const ALWAYS = { ...DEFAULTS, when: { ...DEFAULTS.when, skills: 'both' } };
-  const html = (snap, name, dens, o = {}) => secHtml(name, viewModel({ ...base, ...snap }, ALWAYS), dens, o);
+  const asc = (offered, due = 1) => ({ due, number: 3, total: 8, name: 'Waking Dream', kind: 'n', stat: 'Grants Skill', offered, undo: true });
+  const html = (snap, name, dens, o = {}) => secHtml(name, viewModel({ ...base, ...snap }, DEFAULTS), dens, o);
   it('ascendance : proposee apres une epreuve seulement', () => {
-    const on = html({ ascend: asc(true) }, 'pts', 'normal').html;
+    const on = html({ ascend: asc(true) }, 'asc', 'normal').html;
     expect(on).toContain('Waking Dream');
     expect(on).toContain('data-act="asc-done"');
     expect(on).toContain('data-act="asc-no"');
-    expect(html({ ascend: asc(false) }, 'pts', 'normal').state).toBe('hide');
+    for (const d of ['compact', 'normal', 'full']) expect(html({ ascend: asc(false) }, 'asc', d).state, d).toBe('hide');
+    expect(html({}, 'asc', 'normal').state).toBe('hide');
   });
-  it('ascendance : visible en depliant les points passifs', () => {
+  it('ascendance : un contenu a part, jamais melange aux points passifs', () => {
     const passive = { number: 1, due: 1, total: 9, name: 'A', kind: 's', stat: '', next: [] };
-    expect(html({ passive, ascend: asc(false) }, 'pts', 'normal').html).not.toContain('Waking Dream');
-    const full = html({ passive, ascend: asc(false) }, 'pts', 'full').html;
-    expect(full).toContain('Waking Dream');
-    expect(full).not.toContain('asc-no');
+    for (const offered of [true, false]) for (const d of ['compact', 'normal', 'full']) for (const o of [{}, { open: true }, { bubble: true }, { line: true }]) {
+      expect(html({ passive, ascend: asc(offered) }, 'pts', d, o).html, d).not.toContain('Waking Dream');
+    }
+    expect(html({ passive, ascend: asc(true) }, 'asc', 'full').html).not.toContain('pt-done');
+    expect(html({ ascend: asc(true) }, 'pts', 'normal').state).toBe('hide');
+  });
+  it('ascendance : le nombre de points a placer ; en compact, l\'essentiel seulement', () => {
+    expect(html({ ascend: asc(true, 2) }, 'asc', 'normal').html).toContain(t('pts.due', { n: 2 }));
+    expect(html({ ascend: asc(true) }, 'asc', 'full').html).toContain(t('d.t.asc'));
+    const compact = html({ ascend: asc(true, 2) }, 'asc', 'compact').html;
+    expect(compact).toContain('Waking Dream');
+    expect(compact).not.toContain('data-act');
   });
   it('point cle : signale, avec son effet', () => {
     const passive = { number: 1, due: 1, total: 9, name: 'Chaos Inoculation', kind: 'k', stat: 'Maximum Life is 1', next: [] };
@@ -84,35 +92,18 @@ describe('infos du build dans les sections existantes', () => {
   });
   const sk = (n) => Array.from({ length: n }, (_, i) => ({ level: 1, name: `Skill ${i + 1}`, supports: ['Loyalty'] }));
   const DENSITIES = ['compact', 'normal', 'full'];
-  it('competences : en ville, toutes depliees dans chaque densite, en panneau comme en barre, sans fleche', () => {
-    const town = { skills: sk(5), town: true };
-    for (const dens of DENSITIES) {
-      expect(html(town, 'skills', dens).html.match(/Loyalty/g), dens).toHaveLength(5);
-      expect(html(town, 'skills', dens, { line: true }).state, dens).toBe('hide'); // en barre, tout est dans l'encart
-      expect(html(town, 'skills', dens).html).not.toContain('data-act="skills"');
+  it('competences : en ville comme en map, toutes depliees dans chaque densite, en panneau comme en barre', () => {
+    for (const town of [true, false]) {
+      const there = { skills: sk(5), town };
+      const vm = viewModel({ ...base, ...there }, DEFAULTS);
+      for (const dens of DENSITIES) {
+        expect(html(there, 'skills', dens).html.match(/Loyalty/g), `${town} ${dens}`).toHaveLength(5);
+        expect(html(there, 'skills', dens, { line: true }).state, dens).toBe('hide'); // en barre, tout est dans l'encart
+        expect(townSkills(vm, { mode: 'line', dens, secs: {} }).match(/Loyalty/g), `${town} ${dens}`).toHaveLength(5);
+      }
+      expect(townSkills(vm, { mode: 'panel', secs: {} })).toBe('');
+      expect(townSkills(vm, { mode: 'line', secs: { skills: false } })).toBe('');
     }
-    const vm = viewModel({ ...base, ...town }, DEFAULTS);
-    expect(townSkills(vm, { mode: 'line', secs: {} }).match(/Loyalty/g)).toHaveLength(5);
-    expect(townSkills(vm, { mode: 'panel', secs: {} })).toBe('');
-    expect(townSkills(vm, { mode: 'line', secs: { skills: false } })).toBe('');
     expect(html({}, 'skills', 'full').state).toBe('hide');
-  });
-  it('competences : hors de la ville, une ligne compacte et « +N » ; la liste entiere en depliant', () => {
-    const away = { skills: sk(5), town: false };
-    for (const dens of DENSITIES) for (const line of [true, false]) {
-      const out = line ? townSkills(viewModel({ ...base, ...away }, ALWAYS), { mode: 'line', dens, secs: {} }) : html(away, 'skills', dens).html;
-      expect(out, `${dens} ${line}`).toContain('Skill 3');
-      expect(out).not.toContain('Skill 4');
-      expect(out).toContain('+2<');
-    }
-    expect(html({ skills: sk(3) }, 'skills', 'normal').html).not.toContain('+');
-    expect(html(away, 'skills', 'full', { open: true }).html.match(/Loyalty/g)).toHaveLength(5);
-    expect(html(away, 'skills', 'full', { bubble: true }).html.match(/Loyalty/g)).toHaveLength(5);
-  });
-  it('competences : hors de la ville, la ligne compacte est dans son encart, avec ou sans palier', () => {
-    const buildStep = { level: 4, skill: { fr: 'Onde' }, detail: {}, index: 1, count: 2, skills: [] };
-    const at = (x) => townSkills(viewModel({ ...base, skills: sk(5), ...x }, ALWAYS), { mode: 'line', secs: {} });
-    expect(at({ buildStep })).toContain('+2<');
-    expect(at({})).toContain('+2<');
   });
 });

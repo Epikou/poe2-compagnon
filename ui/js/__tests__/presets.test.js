@@ -5,7 +5,7 @@ import { DEFAULTS } from '../bridge.js';
 import { addPanel, PANEL_KEYS } from '../panels.js';
 
 const freeze = (o) => { if (o && typeof o === 'object') { Object.values(o).forEach(freeze); Object.freeze(o); } return o; };
-const ORDER = ['zone', 'miss', 'build', 'skills', 'pts', 'adv', 'lore', 'time'];
+const ORDER = ['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore', 'time'];
 const on = (secs) => ORDER.filter((s) => secs[s]);
 // Un etat bien derange : tout ce qu'un prereglage doit remettre d'aplomb, et ce qu'il ne doit pas toucher.
 const messy = () => freeze({
@@ -27,17 +27,17 @@ describe('applyPreset', () => {
     }
   });
 
-  it('discret : barre compacte, 6 sections, centre-haut', () => {
+  it('discret : barre compacte, 7 contenus, centre-haut', () => {
     const s = applyPreset(messy(), 'discret');
     expect(s).toMatchObject({ mode: 'line', rows: 1, dens: 'compact', lw: 0, anchor: 'center', vanchor: 'top', x: null, y: null, w: {}, order: ORDER, panels: [] });
-    expect(on(s.secs)).toEqual(['zone', 'miss', 'build', 'skills', 'pts', 'adv']);
+    expect(on(s.secs)).toEqual(['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv']);
   });
   it('equilibre : la meme barre au cran normal', () => {
     const s = applyPreset(messy(), 'equilibre');
     expect(s).toMatchObject({ mode: 'line', rows: 1, dens: 'normal', lw: 0, anchor: 'center', vanchor: 'top', x: null, y: null, w: {}, order: ORDER, panels: [] });
-    expect(on(s.secs)).toEqual(['zone', 'miss', 'build', 'skills', 'pts', 'adv']);
+    expect(on(s.secs)).toEqual(['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv']);
   });
-  it('complet : panneau etendu, les 8 sections, droite-milieu', () => {
+  it('complet : panneau etendu, les 9 contenus, droite-milieu', () => {
     const s = applyPreset(messy(), 'complet');
     expect(s).toMatchObject({ mode: 'panel', rows: 1, dens: 'full', pw: 420, ph: 0, anchor: 'right', vanchor: 'center', x: null, y: null, w: {}, order: ORDER, panels: [] });
     expect(on(s.secs)).toEqual(ORDER);
@@ -51,7 +51,7 @@ describe('applyPreset', () => {
       const p = s.panels[0];
       expect(p).toMatchObject({ mode: 'panel', rows: 1, dens: 'normal', pw: 300, ph: 0, anchor: 'right', vanchor: 'center', x: null, y: null, w: {}, order: ORDER });
       expect(p.id).toBeGreaterThan(0);
-      expect(on(p.secs)).toEqual(['build', 'skills', 'pts', 'time']);
+      expect(on(p.secs)).toEqual(['build', 'skills', 'pts', 'asc', 'time']);
       for (const k of PANEL_KEYS) expect(p[k], k).not.toBeUndefined();
       expect(on(s.secs).filter((x) => p.secs[x])).toEqual([]);
     }

@@ -1,0 +1,32 @@
+{
+ "us": {
+  "log.title": "Game log not found",
+  "log.text": "The companion follows your game by reading its log, the Client.txt file. It is in the \"logs\" folder of Path of Exile 2.",
+  "log.field": "Path to the file, or to the game folder",
+  "log.later": "Later",
+  "log.search": "Searching…",
+  "log.none": "Nothing found. Start the game once, or enter its folder above.",
+  "log.bad": "No game log at this place. Check the path.",
+  "log.ok": "Found! The companion now follows your game."
+ },
+ "es": {
+  "log.title": "Registro del juego no encontrado",
+  "log.text": "El compañero sigue tu partida leyendo el registro del juego, el archivo Client.txt. Está en la carpeta «logs» de Path of Exile 2.",
+  "log.field": "Ruta del archivo, o de la carpeta del juego",
+  "log.later": "Más tarde",
+  "log.search": "Buscando…",
+  "log.none": "No se encontró nada. Abre el juego una vez o escribe su carpeta arriba.",
+  "log.bad": "No hay registro del juego en ese lugar. Revisa la ruta.",
+  "log.ok": "¡Encontrado! El compañero ya sigue tu partida."
+ },
+ "fr": {
+  "log.title": "Journal du jeu introuvable",
+  "log.text": "Le compagnon suit ta partie en lisant le journal du jeu, le fichier Client.txt. Il est dans le dossier « logs » de Path of Exile 2.",
+  "log.field": "Chemin du fichier, ou du dossier du jeu",
+  "log.later": "Plus tard",
+  "log.search": "Recherche…",
+  "log.none": "Rien trouvé. Lance le jeu une fois, ou indique son dossier ci-dessus.",
+  "log.bad": "Pas de journal du jeu à cet endroit. Vérifie le chemin.",
+  "log.ok": "Trouvé ! Le compagnon suit maintenant ta partie."
+ }
+}

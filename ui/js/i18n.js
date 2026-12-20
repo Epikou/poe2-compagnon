@@ -3,10 +3,11 @@
 import us from '../i18n/us.json';
 import es from '../i18n/es.json';
 import fr from '../i18n/fr.json';
-// Textes des modes d'affichage : fusionnes par-dessus les tables principales.
+// Textes des modes d'affichage et du mode edition : fusionnes par-dessus les tables principales.
 import dens from '../i18n/dens.json';
+import edition from '../i18n/edition.json';
 
-export const DICTS = { us: { ...us, ...dens.us }, es: { ...es, ...dens.es }, fr: { ...fr, ...dens.fr } };
+export const DICTS = { us: { ...us, ...dens.us, ...edition.us }, es: { ...es, ...dens.es, ...edition.es }, fr: { ...fr, ...dens.fr, ...edition.fr } };
 let lang = 'us';
 
 export function setLang(code) {

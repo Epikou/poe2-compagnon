@@ -1,20 +1,23 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
 // La barre (ou le panneau) : affichage, alertes, manipulation.
-import { invoke, listen, inTauri, devBar } from './bridge.js';
+import { invoke, listen, inTauri, inFrame, devBar, broadcast } from './bridge.js';
 import { setLang, t } from './i18n.js';
-import { viewModel, render, secHtml, townSkills, peekTarget, fitTips, tipHtml, tipActs, timeMerged, ptActsHtml, PEEK_DEFAULT, SECTIONS } from './sections.js';
+import { viewModel, render, secHtml, peekTarget, fitTips, tipHtml, tipActs, timeMerged, ptActsHtml, PEEK_DEFAULT, SECTIONS } from './sections.js';
 import { trigger } from './alerts.js';
 import { startFx } from './fx.js';
 import { applyLook } from './look.js';
 import { clampSize, rowsWidth, rowsWant, rowLayout, foldPlan, barLimit, stackClasses, isDrag, lineHeight, densOf, panelCols, expandStep, popUp, DENS } from './layout.js';
 import { startMarquee } from './marquee.js';
-import { view, store } from './panels.js';
-import { tellNews, speak, speaks, voiceLang, loadVoice, stopVoice, hasStory, hostVoice } from './voice.js';
-import { broadcast } from './bridge.js';
+import { view, store, panelIds } from './panels.js';
+import { tellNews, speak, speaks, voiceLang, loadVoice, stopVoice, hasStory, hostVoice, sectionVoices, voices, volume, garderMemoire, oublier } from './voice.js';
 import { padFlat, padStart, padNext, padKeep, padIndex } from './pad.js';
 
 // Numero du panneau que cette fenetre affiche : 0 = le principal.
 const PANEL = Number(window.__PANEL__ ?? new URLSearchParams(location.search).get('panel') ?? 0) || 0;
+// Dans un cadre (l'ecran d'edition), la page ne fait que montrer : ni voix automatique, ni son, ni memoire des voix.
+const CADRE = inFrame;
+// Une seule page joue la voix, sinon les lectures se superposent.
+const PARLE = PANEL === 0 && !CADRE;
 let ALL = null; // tous les reglages ; C n'en est que la vue de ce panneau
 
 const B = document.body;
@@ -23,12 +26,16 @@ const secs = document.getElementById('secs');
 const handle = document.getElementById('handle');
 const pbar = document.getElementById('pbar');
 const ptitle = pbar.querySelector('.pt');
+const numero = document.getElementById('numero');
+/** Fenetre gardee prete pour l'autre endroit (ville ou map) : cachee, elle attend son tour sans rien annoncer. */
+const enAttente = () => !!ALL && !panelIds(ALL).includes(PANEL);
 const sec = (n) => secs.querySelector(`[data-sec=${n}]`);
-const RESIZABLE = ['zone', 'miss', 'build', 'pts', 'adv', 'lore'];
+const RESIZABLE = ['zone', 'miss', 'build', 'pts', 'asc', 'adv', 'lore'];
 
 let C = null; // reglages
 let snap = null; // dernier etat recu
 let vm = null;
+let demo = null; // etat d'exemple, le temps de montrer un panneau vide
 let hiddenTips = 0;
 let nowUntil = 0; // fin de la mise en avant du palier atteint
 let popup = null; // 'menu' | 'story' | 'bubble' | 'tuto' | null
@@ -66,6 +73,7 @@ function apply() {
   st.setProperty('--fs', `${C.fs}px`);
   st.setProperty('--lh', `${lineHeight(C.fs, dens())}px`);
   st.setProperty('--alpha', C.alpha / 100);
+  st.setProperty('--hl', C.hl);
   st.setProperty('--pw', `${C.pw}px`);
   st.setProperty('--ph', C.ph ? `${C.ph}px` : 'none');
   B.classList.toggle('no-icons', !C.icons);
@@ -84,20 +92,32 @@ function apply() {
   fx.init();
 }
 
+let SAY = {}; // ce qui peut s'ecouter dans ce panneau
+let VOIX = { playing: false, id: null };
+/** Seul le bouton de ce qui parle passe en pause. */
+function paintVoice() {
+  for (const b of win.querySelectorAll('.vplay')) {
+    const on = VOIX.playing && !!SAY[b.dataset.v]?.all.includes(VOIX.id);
+    b.classList.toggle('on', on); b.title = t(on ? 'voix.pause' : 'voix.play');
+  }
+}
 function draw() {
   if (!C || !snap) return;
-  vm = viewModel(snap, C, { fresh });
-  if (ex.sec && (vm.message || (sec(ex.sec).classList.contains('empty') && !(ex.sec === 'skills' && townSkills(vm, C))) || C.secs[ex.sec] === false)) ex = { sec: null, pinned: false, auto: false };
+  vm = viewModel(demo || snap, C, { fresh });
+  if (ex.sec && (vm.message || sec(ex.sec).classList.contains('empty') || C.secs[ex.sec] === false)) ex = { sec: null, pinned: false, auto: false };
+  vm.say = SAY = sectionVoices(demo || snap, C, voices()); // avant planFold : les boutons lecture prennent de la place
   planFold();
   userWidths(true);
   hiddenTips = render(win, vm, C, { now: Date.now() < nowUntil, open: ex.sec, pinned: ex.pinned, fold });
   // Sous un cadre a grands coins, le bandeau du panneau porte un titre : l'acte en cours, sinon le nom du compagnon.
-  // Un panneau dont toutes les sections sont vides s'efface (il revient des qu'il a quelque chose a dire).
-  // Le panneau principal ne s'efface que si ses contenus sont regles pour un autre endroit (ville ou map).
-  const blank = (PANEL !== 0 || vm.someAway) && !vm.message && !win.classList.contains('town') && !SECTIONS.some((n) => C.secs[n] !== false && !sec(n).classList.contains('empty'));
+  // Rien a montrer : le panneau principal ne garde que sa roue ; un autre panneau s'efface, sauf quand on le regle.
+  const rien = !vm.message && !win.classList.contains('town') && !SECTIONS.some((n) => C.secs[n] !== false && !sec(n).classList.contains('empty'));
+  B.classList.toggle('rien', rien);
+  const blank = rien && PANEL !== 0 && !CADRE && !B.classList.contains('pfocus');
   if (B.classList.contains('blank') !== blank) { B.classList.toggle('blank', blank); fit(); }
   ptitle.textContent = vm.zone?.act != null ? t('pbar.act', { act: vm.zone.act }) : t('pbar.title');
   layoutRows();
+  paintVoice();
   markLeads();
   resetMarquee();
   padReport();
@@ -120,7 +140,7 @@ function markLeads() {
 // ---------- barre : largeur, repli, partage de la place ----------
 const RIGID = ['zone', 'time'];
 /** Ordre de cession quand la place manque : le recit d'abord, le niveau et la zone en dernier. */
-const CEDE = ['lore', 'adv', 'miss', 'build', 'pts', 'time', 'zone'];
+const CEDE = ['lore', 'adv', 'miss', 'build', 'pts', 'asc', 'time', 'zone'];
 let fold = {}; // repli de chaque section (1 = rendu compact, 2 = icone), calcule par foldPlan
 let foldSig = ''; // ce dont le repli depend : tant que rien n'a change, on ne remesure pas
 let foldMin = 0; // largeur de la barre quand tout est replie (0 : elle tient dans la largeur voulue)
@@ -129,7 +149,7 @@ let tight = false; // barre a largeur automatique, bridee par la largeur de l'ec
 /** La barre ne depasse jamais la largeur disponible de l'ecran, moins une marge. */
 const screenMax = () => barLimit(window.screen?.availWidth);
 const shownSecs = () => [...secs.querySelectorAll('.sec')].filter((e) => e.offsetParent !== null);
-/** Ce que la fenetre ajoute autour des sections : languette et remplissage. */
+/** Ce que la fenetre ajoute autour des sections : le remplissage. */
 function chromeWidth() {
   const cs = getComputedStyle(secs);
   return Math.ceil(parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0) + win.getBoundingClientRect().width - secs.getBoundingClientRect().width);
@@ -175,7 +195,7 @@ function planFold() {
   if (!line || vm.message) { fold = {}; foldSig = ''; foldMin = 0; tight = false; return; }
   const limit = screenMax();
   const now = Date.now() < nowUntil;
-  const sig = JSON.stringify([limit, C.lw, C.rows, C.fs, dens(), C.icons, C.w, C.secs, C.order, C.lang, C.theme, B.classList.contains('fontin'), now,
+  const sig = JSON.stringify([limit, C.lw, C.rows, C.fs, dens(), C.icons, C.w, C.secs, C.order, C.lang, C.theme, B.classList.contains('fontin'), now, Object.keys(vm.say),
     SECTIONS.map((n) => secHtml(n, vm, dens(), { line: true }).html), vm.pts ? ptActsHtml(vm.pts) : '']);
   if (sig === foldSig) return;
   foldSig = sig;
@@ -219,7 +239,7 @@ function layoutRows() {
   if (!spread) { for (const e of all) if (!(line && C.w[e.dataset.sec] && !fold[e.dataset.sec])) e.style.flex = ''; return; }
   // Cran normal : les astuces sont mesurees entieres, c'est la largeur trouvee qui decidera combien en montrer.
   const miss = sec('miss');
-  const tips = !vm.away.miss && miss.dataset.d === 'normal' && !miss.classList.contains('ico') && vm.miss.items.length > 0;
+  const tips = miss.dataset.d === 'normal' && !miss.classList.contains('ico') && vm.miss.items.length > 0;
   if (tips) { const b = miss.querySelector('.body'); b._h = null; b.innerHTML = vm.miss.items.map((x) => `<span class="tip">${tipHtml(x)}${tipActs(x, vm.miss.undo && x === vm.miss.items[0])}</span>`).join(' &nbsp;·&nbsp; '); }
   const shown = all.filter((e) => e.offsetParent !== null);
   // largeurs naturelles (plafonnees par section), planchers, et largeurs du texte entier
@@ -313,14 +333,28 @@ function closePopup() {
   if (!inTauri) devBubble(null, null, null);
   invoke('hide_popup');
 }
-// Reglages, onglet Panneaux : le panneau choisi se signale (liseré qui pulse, puis reste marque tant qu'on le regle).
-listen('panel-focus', (e) => {
-  const mine = e.payload?.id === PANEL;
-  B.classList.remove('pfocus');
-  if (!mine) return;
-  void win.offsetWidth; // relance le battement, meme si ce panneau etait deja signale
-  B.classList.add('pfocus');
-});
+// Reglages, onglet Panneaux : chaque panneau montre son numero ; celui qu'on choisit s'allume un moment, avec un exemple s'il est vide.
+const MONTRE_MS = 2200;
+let montreT = 0;
+function eteindre() {
+  clearTimeout(montreT);
+  B.classList.remove('montre');
+  demo = null;
+}
+function signaler(id) {
+  eteindre();
+  B.classList.toggle('pfocus', id != null);
+  numero.textContent = ALL ? panelIds(ALL).indexOf(PANEL) + 1 : '';
+  draw();
+  if (id !== PANEL) return;
+  B.classList.add('montre');
+  montreT = setTimeout(() => { eteindre(); draw(); }, MONTRE_MS);
+  const tour = montreT;
+  if (B.classList.contains('rien')) {
+    import('./exemple.js').then(({ exemple }) => { if (tour === montreT && B.classList.contains('montre')) { demo = exemple(C.lang, !!snap?.town); draw(); } }).catch(() => {});
+  }
+}
+listen('panel-focus', (e) => signaler(e.payload?.id ?? null));
 
 // ---------- manette ----------
 // Start + Select allume un bouton ; le stick passe de l'un a l'autre, dans tous les panneaux ; le bouton de validation clique.
@@ -338,7 +372,7 @@ const padButtons = () => {
 };
 function padReport() {
   if (!padOn) return;
-  broadcast('pad-list', { id: PANEL, x: window.screenX, y: window.screenY, keys: padButtons().map((b) => b.key) });
+  broadcast('pad-list', { id: PANEL, x: window.screenX, y: window.screenY, keys: enAttente() ? [] : padButtons().map((b) => b.key) });
   padLight();
 }
 function padLight() {
@@ -353,7 +387,7 @@ listen('pad-mode', (e) => {
   padReport();
 });
 listen('pad-cursor', (e) => { padKey = e.payload?.id === PANEL ? e.payload.key : null; padLight(); });
-listen('menu-open', (e) => { menuUp = !!e.payload; padLight(); });
+listen('menu-etat', (e) => { menuUp = !!e.payload; padLight(); });
 listen('pad', (e) => {
   if (e.payload !== 'ok' || !padOn || menuUp || !padKey) return;
   padButtons().find((b) => b.key === padKey)?.el.click();
@@ -382,7 +416,7 @@ if (PANEL === 0) {
 listen('popup-closed', () => {
   const was = popup;
   popup = null;
-  B.classList.remove('pfocus');
+  signaler(null);
   handle.classList.remove('open', 'show');
   // La bulle fermee de l'exterieur : la section n'est plus depliee.
   if (was === 'bubble' && ex.sec && C?.mode === 'line') { ex = { sec: null, pinned: false, auto: false }; stopPeek(); draw(); }
@@ -432,21 +466,20 @@ function setEx(next) {
   if (!ex.sec) { if (popup === 'bubble') closePopup(); return; }
   if (!changed && popup === 'bubble') return;
   const html = bubbleHtml(ex.sec);
-  if (html) openPopup('bubble', ex.sec === 'skills' ? skrow : sec(ex.sec), { html });
+  if (html) openPopup('bubble', sec(ex.sec), { html });
 }
 /** Peut-on deplier maintenant ? Pas au cran etendu (tout est deja la), ni pendant un glisser, ni sous un menu. */
 const canExpand = (n) => {
   if (!C || !vm || vm.message || dragCb || (popup && popup !== 'bubble')) return false;
-  // Les competences : hors de la ville, le « +N » se deplie dans toutes les densites ; en ville elles sont deja toutes la.
-  if (n === 'skills') return !vm.town && vm.skills.length > 0;
-  return dens() !== 'full';
+  return n !== 'skills' && dens() !== 'full'; // les competences sont deja toutes la
 };
 const skrow = win.querySelector('.sktown');
-for (const [n, e] of [...SECTIONS.map((x) => [x, sec(x)]), ['skills', skrow]]) {
+for (const n of SECTIONS) {
+  const e = sec(n);
   e.addEventListener('mouseenter', () => {
     clearTimeout(leaveT);
     clearTimeout(hoverT);
-    if (!canExpand(n) || (e === skrow && vm.town)) return;
+    if (!canExpand(n)) return;
     hoverT = setTimeout(() => { if (canExpand(n)) setEx(expandStep(ex, { type: 'hover', sec: n })); }, HOVER_MS);
   });
   e.addEventListener('mouseleave', () => {
@@ -461,8 +494,7 @@ for (const [n, e] of [...SECTIONS.map((x) => [x, sec(x)]), ['skills', skrow]]) {
     if (n === 'lore' && (ev.target.closest('[data-act=story]') || C.mode === 'line' || dens() === 'full')) { story(); return; }
     if (popup && popup !== 'bubble') closeLight();
     // Reglages ouverts : un panneau se deplie quand meme, puisque tout se passe dans sa propre fenetre.
-    if (e === skrow && vm.town) return;
-    if (!canExpand(n) && !(stays() && C?.mode !== 'line' && vm && !vm.message && dens() !== 'full')) return;
+    if (!canExpand(n) && !(n !== 'skills' && stays() && C?.mode !== 'line' && vm && !vm.message && dens() !== 'full')) return;
     setEx(expandStep(ex, { type: 'click', sec: n }));
   });
 }
@@ -511,11 +543,11 @@ function startMove(e, el) {
 }
 
 // ---------- deplacer : on clique et on glisse, sans attendre ----------
-// La languette partout, et toutes les sections dans les deux formats. Un simple clic garde son role (reglages, epingle, recit).
+// La roue partout, et toutes les sections dans les deux formats. Un simple clic garde son role (reglages, epingle, recit).
 let moved = false;
-function movable(el, when) {
+function movable(el) {
   el.addEventListener('pointerdown', (e) => {
-    if (!C || C.lock || e.button !== 0 || !when() || e.target.closest('.grip,.ptacts,.ptok,.all')) return;
+    if (!C || C.lock || e.button !== 0 || e.target.closest('.grip,.ptacts,.ptok,.all')) return;
     const x0 = e.screenX;
     const y0 = e.screenY;
     const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); };
@@ -532,11 +564,11 @@ function movable(el, when) {
 // Le clic qui termine un glisser n'ouvre rien.
 win.addEventListener('pointerdown', () => { moved = false; }, true);
 win.addEventListener('click', (e) => { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
-movable(handle, () => true);
-movable(secs, () => true);
-movable(skrow, () => true);
+movable(handle);
+movable(secs);
+movable(skrow);
 
-// ---------- languette / roue : clic = reglages ----------
+// ---------- roue : clic = reglages ----------
 handle.addEventListener('click', (e) => {
   e.stopPropagation();
   if (popup === 'menu') { closePopup(); return; }
@@ -582,16 +614,24 @@ function resizeTo(r, dx, dy, doW, doH) {
 grip(win.querySelector('.grip.e'), W, (r, dx) => resizeTo(r, dx, 0, true, false), () => { C.lw = 0; C.pw = 420; });
 grip(win.querySelector('.grip.s'), W, (r, dx, dy) => resizeTo(r, 0, dy, false, true), () => { C.fs = 15; C.ph = 0; });
 grip(win.querySelector('.grip.se'), W, (r, dx, dy) => resizeTo(r, dx, dy, true, true), () => { C.lw = 0; C.pw = 420; C.fs = 15; C.ph = 0; });
+// L'ecran d'edition, qui montre cette page dans un cadre, change la taille comme les poignees.
+if (CADRE) window.TAILLE = { change: (r, dx, dy) => { resizeTo(r, dx, dy, true, C.mode !== 'line' || Math.abs(dy) > 3); apply(); }, fin: save, debut: W, ligne: () => C.mode === 'line' };
 
 // ---------- relire le recit ----------
 // La fenetre principale joue la voix ; les autres panneaux lui passent la demande et recoivent l'etat.
 // Protocole (voice.js, hostVoice) : 'voice-toggle', 'voice-play' { ids }, 'voice-ask' -> 'voice-state' { playing, has, id }.
-listen('voice-state', (e) => { B.classList.toggle('vplaying', !!e.payload?.playing); B.classList.toggle('hasvoice', !!e.payload?.has); });
-const sayVoice = PANEL === 0 ? hostVoice({ listen, broadcast, snap: () => snap, settings: () => C }) : () => {};
+listen('voice-state', (e) => { VOIX = e.payload || {}; paintVoice(); });
+loadVoice().then(() => draw());
+if (PARLE) { garderMemoire(); listen('voix-oubli', oublier); }
+const sayVoice = PARLE ? hostVoice({ listen, broadcast, snap: () => snap, settings: () => C }) : () => {};
 win.addEventListener('click', (e) => {
-  if (!e.target.closest('[data-act=voice]')) return;
+  const b = e.target.closest('[data-act=voice]');
+  if (!b) return;
   e.stopPropagation();
-  broadcast('voice-toggle', null);
+  const v = SAY[b.dataset.v];
+  if (!v) return;
+  if (VOIX.id && v.all.includes(VOIX.id)) broadcast('voice-toggle', null);
+  else broadcast('voice-play', { ids: [v.play[Math.floor(Math.random() * v.play.length)]] });
 }, true);
 
 // ---------- demarrage ----------
@@ -601,10 +641,23 @@ listen('snapshot', (e) => {
   snap = e.payload;
   const k = snap?.advice ? `${snap.advice.code}:${snap.advice.n}` : '';
   if (k !== advKey) { advKey = k; advAt = Date.now(); }
-  if (PANEL === 0 && C) tellNews(snap, C);
+  if (PARLE && C) tellNews(snap, C);
   draw();
 });
-listen('settings-changed', (e) => { const before = voiceLang(C); ALL = e.payload; C = view(ALL, PANEL); if (PANEL === 0) { if (!C.voice || !speaks(C) || before !== voiceLang(C)) stopVoice(); hasStory(snap, C).then((has) => sayVoice({ has })); } apply(); });
+listen('settings-changed', (e) => {
+  const before = voiceLang(C);
+  ALL = e.payload;
+  // Son dernier contenu reste en place : il revient sans clignoter.
+  if (enAttente()) { padReport(); return; }
+  C = view(ALL, PANEL);
+  numero.textContent = panelIds(ALL).indexOf(PANEL) + 1;
+  volume(C);
+  if (PARLE) {
+    if (!C.voice || !speaks(C) || before !== voiceLang(C)) stopVoice();
+    hasStory(snap, C).then((has) => sayVoice({ has }));
+  }
+  apply();
+});
 listen('update-available', () => handle.classList.add('dot'));
 listen('alerts', (e) => {
   if (!C) return; // alerte arrivee avant les reglages (panneau tout juste cree)
@@ -628,8 +681,8 @@ listen('alerts', (e) => {
   // La duree logee dans la ligne zone : c'est la zone qui signale la mort.
   const A = timeMerged(C) ? { ...C, secs: { ...C.secs, time: false } } : C;
   // Sons et voix : une seule fenetre les joue, sinon ils se superposent.
-  trigger(alerts, PANEL === 0 ? A : { ...A, svol: 0 }, win, snap?.character?.level);
-  if (PANEL === 0) speak(alerts, snap, C);
+  trigger(alerts, PARLE ? A : { ...A, svol: 0 }, win, snap?.character?.level);
+  if (PARLE) speak(alerts, snap, C);
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { clearTimeout(hoverT); setEx(expandStep(ex, { type: 'escape' })); closePopup(); } });
 document.addEventListener('contextmenu', (e) => { if (inTauri) e.preventDefault(); });
@@ -644,11 +697,13 @@ document.fonts?.load?.('12px "Fontin SC"').then((found) => B.classList.toggle('f
   ALL = await invoke('get_settings');
   C = view(ALL, PANEL);
   snap = await invoke('get_snapshot');
-  if (PANEL === 0) { await loadVoice(); sayVoice({ has: await hasStory(snap, C) }); } else broadcast('voice-ask', null);
+  if (PARLE) { await loadVoice(); sayVoice({ has: await hasStory(snap, C) }); } else broadcast('voice-ask', null);
   apply();
   fit();
   // Premiere arrivee en jeu : l'application demande le tutoriel.
   await listen('tuto-open', () => { if (PANEL === 0) openPopup('tuto', win, null); });
+  // Fin de l'edition : les reglages se rouvrent sur le panneau qu'on reglait.
+  await listen('menu-open', (e) => { if (PANEL === 0) openPopup('menu', C.mode === 'line' ? win : handle, { panel: e.payload?.id ?? 0 }); });
   if (inTauri) invoke('page_ready');
 })();
 

@@ -5,6 +5,7 @@
 mod characters;
 mod commands;
 mod disposition;
+mod edition;
 mod geometry;
 mod logpath;
 mod manette;
@@ -35,6 +36,11 @@ fn data_dir(app: &AppHandle) -> PathBuf {
 }
 
 pub(crate) fn toggle_overlay(app: &AppHandle) {
+    if edition::editing() {
+        // Les panneaux attendent la fin de l'edition ; si sa fenetre s'etait effacee, elle revient.
+        edition::come_back(app);
+        return;
+    }
     let bars = commands::bars(app);
     let visible = bars.iter().any(|w| w.is_visible().unwrap_or(true));
     manette::HIDDEN.store(visible, Relaxed);
@@ -80,7 +86,12 @@ fn watch(app: AppHandle) {
     std::thread::spawn(move || {
         let mut last_emit = Instant::now();
         // Application ouverte alors que le joueur est deja en jeu : comme s'il venait d'arriver.
-        let already_in = app.state::<Shared>().lock().unwrap_or_else(|p| p.into_inner()).in_game();
+        let (already_in, missing) = {
+            let state = app.state::<Shared>();
+            let a = state.lock().unwrap_or_else(|p| p.into_inner());
+            (a.in_game(), a.log_missing())
+        };
+        let mut hunt = logpath::Hunt::new(missing, Instant::now());
         let mut ask_at = already_in.then(|| Instant::now() + ARRIVAL);
         let mut screen = Screen::default();
         let mut opened: Option<Instant> = None;
@@ -88,22 +99,35 @@ fn watch(app: AppHandle) {
         loop {
             std::thread::sleep(Duration::from_millis(500));
             let state = app.state::<Shared>();
+            let editing = edition::editing();
             let (tick, snapshot, settings) = {
                 let mut a = state.lock().unwrap_or_else(|p| p.into_inner());
-                let tick = a.tick();
-                // Manette branchee ou debranchee : sa disposition vient ou s'en va (jamais pendant un glisser).
-                let swapped = pad.see(manette::plugged(), Instant::now()).filter(|_| !commands::moving()).is_some_and(|p| a.follow_input(p));
+                let tick = a.tick(editing);
+                // Ville ou map, manette branchee ou debranchee : la configuration voulue prend la place (jamais pendant un glisser ni l'edition).
+                // Tant que la manette n'est pas sure, seul l'endroit compte.
+                let plugged = pad.see(manette::plugged(), Instant::now());
+                let held = editing || commands::moving();
+                let swapped = match plugged {
+                    _ if held => false,
+                    Some(p) => a.follow_input(p),
+                    None => a.follow_place(),
+                };
                 let settings = (tick.settings_changed || swapped).then(|| a.settings.clone());
                 (tick, a.snapshot(), settings)
             };
             let (alerts, changed) = (tick.alerts, tick.changed);
             if let Some(settings) = settings {
-                // Le personnage reconnu a ses propres reglages : toutes les fenetres les prennent.
+                // Autre profil : dit avant les reglages, les pages oublient ce qu'elles gardaient du precedent (pas au simple passage ville / map).
+                if tick.settings_changed {
+                    let _ = app.emit("characters-changed", ());
+                }
                 let _ = app.emit("settings-changed", &settings);
-                let _ = app.emit("characters-changed", ());
                 commands::sync_panels(&app);
                 commands::place_all(&app);
+                // L'aide manette fait partie de la configuration : montree ou cachee selon elle.
+                manette::refresh(&app);
             }
+            hunt_log(&app, &mut hunt, editing);
             if tick.arrived {
                 ask_at = Some(Instant::now() + ARRIVAL);
             }
@@ -111,7 +135,7 @@ fn watch(app: AppHandle) {
                 // Retour a l'ecran des personnages : la question attendra la prochaine arrivee en jeu.
                 (ask_at, opened) = (None, None);
                 screen.reset();
-                manette::dismiss(&app);
+                manette::withdraw(&app);
             }
             // On n'interrompt pas ce que le joueur fait ailleurs : tutoriel et question s'affichent quand le jeu est devant.
             let place = native::foreground();
@@ -119,7 +143,8 @@ fn watch(app: AppHandle) {
                 front: place.as_ref().is_some_and(|f| native::is_game(&f.0)),
                 exclusive: native::exclusive_fullscreen(),
                 reduced: shrunk(opened.map(|t| t.elapsed()), native::game_minimized()),
-                due: ask_at.is_some_and(|t| Instant::now() >= t) && manette::pages_ready(),
+                // L'edition et la question du journal passent avant ; tutoriel et personnage attendent leur tour.
+                due: ask_at.is_some_and(|t| Instant::now() >= t) && manette::pages_ready() && !editing && !manette::asking_log(),
                 retry: manette::RETRY.swap(false, Relaxed),
             };
             match screen.next(seen) {
@@ -136,7 +161,7 @@ fn watch(app: AppHandle) {
                     manette::warn_fullscreen(&app);
                     (ask_at, opened) = (Some(Instant::now()), None);
                 }
-                Act::Clear => manette::dismiss(&app),
+                Act::Clear => manette::withdraw(&app),
                 Act::Nothing => {}
             }
             if changed || last_emit.elapsed() >= Duration::from_secs(60) {
@@ -148,6 +173,31 @@ fn watch(app: AppHandle) {
             }
         }
     });
+}
+
+/// Le journal du jeu manque : on le dit une fois au joueur, et on continue de le chercher.
+fn hunt_log(app: &AppHandle, hunt: &mut logpath::Hunt, editing: bool) {
+    let state = app.state::<Shared>();
+    let (missing, saved, current) = {
+        let a = state.lock().unwrap_or_else(|p| p.into_inner());
+        (a.log_missing(), a.settings.log_path.clone(), a.log().map(PathBuf::from))
+    };
+    let todo = hunt.next(missing, manette::choice_ready() && !editing, Instant::now());
+    if todo.found {
+        let _ = app.emit("log-found", ());
+    }
+    if todo.open {
+        manette::ask_log(app);
+    }
+    // Pendant l'edition, rien ne doit changer sous les yeux du joueur : la recherche attend.
+    if todo.search && !editing {
+        // Le disque d'abord, le verrou ensuite. Le meme fichier revenu est repris tout seul par sa lecture.
+        if let Some(log) = logpath::choose(saved.as_deref(), logpath::detect).filter(|p| current.as_ref() != Some(p)) {
+            let mut a = state.lock().unwrap_or_else(|p| p.into_inner());
+            a.take_log(log);
+            commands::announce_character(app, a);
+        }
+    }
 }
 
 /// Cache le compagnon quand le jeu n'est pas au premier plan (si le reglage le demande), le remontre ensuite.
@@ -169,6 +219,12 @@ fn watch_foreground(app: AppHandle) {
             away = if show { 0 } else { away + 1 };
             if manette::AWAY.swap(away >= 2, Relaxed) != (away >= 2) {
                 manette::refresh(&app);
+            }
+            if edition::editing() {
+                // Les panneaux restent caches ; la fenetre d'edition s'efface et revient avec le jeu.
+                hidden_by_us = true;
+                edition::follow_foreground(&app, front.as_ref().is_some_and(|f| f.1 || native::is_game(&f.0)));
+                continue;
             }
             let bars = commands::bars(&app);
             let popup = app.get_webview_window("popup");
@@ -228,7 +284,7 @@ fn main() {
             for config in app.config().app.windows.clone() {
                 tauri::WebviewWindowBuilder::from_config(&handle, &config)?.build()?;
             }
-            for label in ["overlay", "popup", "aide", "choix"] {
+            for label in ["overlay", "popup", "aide", "choix", "edition"] {
                 if let Some(w) = handle.get_webview_window(label) {
                     commands::hide_from_switcher(&w);
                 }
@@ -244,6 +300,19 @@ fn main() {
             manette::watch(handle.clone());
             watch(handle);
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            // Alt+F4 : celles que le joueur a ouvertes se cachent, les autres restent ; aucune ne meurt (rien ne la recreerait).
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                let app = window.app_handle();
+                match window.label() {
+                    "edition" => edition::abandon(app),
+                    "choix" => manette::dismiss(app),
+                    "popup" => commands::hide_popup(app.clone(), app.state(), app.state()),
+                    _ => {}
+                }
+                api.prevent_close();
+            }
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_snapshot,
@@ -283,6 +352,10 @@ fn main() {
             commands::use_default_build,
             commands::credits,
             commands::drag_start,
+            edition::edit_start,
+            edition::edit_ready,
+            edition::edit_save,
+            edition::edit_cancel,
             update::check_update,
             update::install_update,
         ])

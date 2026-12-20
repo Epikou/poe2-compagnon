@@ -14,6 +14,8 @@ static KIND: AtomicU8 = AtomicU8::new(0);
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 /// La fenetre du choix du personnage est ouverte.
 static PICKING: AtomicBool = AtomicBool::new(false);
+/// Cette fenetre demande ou est le journal du jeu : tutoriel et personnage attendent.
+static LOG: AtomicBool = AtomicBool::new(false);
 /// Le joueur a masque le compagnon (L3 + R3 ou menu de la barre des taches).
 pub static HIDDEN: AtomicBool = AtomicBool::new(false);
 /// Le compagnon s'efface parce que le jeu n'est pas au premier plan.
@@ -30,11 +32,17 @@ pub fn context(active: bool, picking: bool) -> &'static str {
     }
 }
 
-/// L'aide a l'ecran est-elle montree ? Chaque contexte a son reglage ; sans manette, jamais.
+/// La fenetre du milieu ecoute-t-elle la manette ? `front` : le programme devant (son nom, et si c'est nous).
+/// Celle du journal s'ouvre meme sans le jeu : un autre programme devant garde sa manette.
+fn pick_hears(asking_log: bool, front: impl FnOnce() -> Option<(String, bool)>) -> bool {
+    !asking_log || front().is_some_and(|(exe, ours)| ours || crate::native::is_game(&exe))
+}
+
+/// L'aide a l'ecran est-elle montree ? Chaque contexte a son reglage, et la configuration peut s'en passer ; sans manette, jamais.
 pub fn help_shown(s: &Settings, kind: u8, ctx: &str, hidden: bool, away: bool) -> bool {
     let wanted = match ctx {
-        "game" => s.hgame != "off",
-        "ctl" => s.hctl != "off",
+        "game" => s.haide && s.hgame != "off",
+        "ctl" => s.haide && s.hctl != "off",
         _ => true,
     };
     kind != 0 && wanted && !hidden && (!away || ctx == "pick")
@@ -46,8 +54,13 @@ pub struct Help {
     ctx: &'static str,
 }
 
+/// La manette branchee : "none", "ps" ou "xbox".
+pub fn kind_name() -> &'static str {
+    ["none", "ps", "xbox"][usize::from(KIND.load(Relaxed)).min(2)]
+}
+
 fn help() -> Help {
-    Help { kind: ["none", "ps", "xbox"][usize::from(KIND.load(Relaxed)).min(2)], ctx: context(ACTIVE.load(Relaxed), PICKING.load(Relaxed)) }
+    Help { kind: kind_name(), ctx: context(ACTIVE.load(Relaxed), PICKING.load(Relaxed)) }
 }
 
 /// Le joueur est en jeu (ni aux commandes, ni au choix du personnage) ?
@@ -76,7 +89,7 @@ pub fn pad_state() -> Help {
 /// Met l'aide a l'ecran en accord avec la manette, le contexte et les reglages.
 pub fn refresh(app: &AppHandle) {
     let h = help();
-    let show = {
+    let show = !crate::edition::editing() && {
         let state = app.state::<Shared>();
         let a = state.lock().unwrap_or_else(|p| p.into_inner());
         help_shown(&a.settings, KIND.load(Relaxed), h.ctx, HIDDEN.load(Relaxed), AWAY.load(Relaxed))
@@ -86,6 +99,16 @@ pub fn refresh(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("aide") {
         if w.is_visible().unwrap_or(false) != show {
             let _ = if show { w.show() } else { w.hide() };
+        }
+    }
+}
+
+/// Fin des commandes a la manette sans rendre la main au jeu : une de nos fenetres va la prendre.
+pub fn release(app: &AppHandle) {
+    if ACTIVE.swap(false, Relaxed) {
+        let _ = app.emit("pad-mode", false);
+        if let Some(w) = app.get_webview_window("overlay") {
+            let _ = w.set_focusable(false);
         }
     }
 }
@@ -137,12 +160,16 @@ pub fn watch(app: AppHandle) {
             };
             let pressed = now & !before;
             let (active, picking) = (ACTIVE.load(Relaxed), PICKING.load(Relaxed));
-            if AWAY.load(Relaxed) && !active && !picking {
+            if crate::edition::editing() {
+                // Mode edition : la souris et le clavier seulement.
+            } else if AWAY.load(Relaxed) && !active && !picking {
                 // Un autre jeu ou programme est devant : la manette ne nous concerne pas.
             } else if picking {
-                for (bit, name) in MOVES.iter().chain(&KEYS) {
-                    if pressed & bit != 0 {
-                        let _ = app.emit("pick-pad", name);
+                if pressed != 0 && pick_hears(asking_log(), crate::native::foreground) {
+                    for (bit, name) in MOVES.iter().chain(&KEYS) {
+                        if pressed & bit != 0 {
+                            let _ = app.emit("pick-pad", name);
+                        }
                     }
                 }
             } else if now & combo == combo && before & combo != combo {
@@ -209,6 +236,11 @@ pub fn page_ready(win: WebviewWindow) {
     }
 }
 
+/// La page de la fenetre du choix est-elle chargee ?
+pub fn choice_ready() -> bool {
+    READY.load(Relaxed) & 0b100 != 0
+}
+
 /// Les pages du tutoriel et de la question sont-elles chargees ?
 pub fn pages_ready() -> bool {
     READY.load(Relaxed) == 0b111
@@ -231,6 +263,17 @@ pub fn ask(app: &AppHandle, after: bool) {
         }
         _ => {}
     }
+}
+
+/// Journal introuvable : la fenetre du milieu, tout de suite, meme jeu ferme.
+pub fn ask_log(app: &AppHandle) {
+    LOG.store(true, Relaxed);
+    let _ = app.emit_to("choix", "log-open", ());
+}
+
+/// La question du journal est a l'ecran : tout le reste attend.
+pub fn asking_log() -> bool {
+    LOG.load(Relaxed)
 }
 
 /// Le joueur dit avoir quitte le plein ecran : on peut rouvrir ce qui attendait.
@@ -282,6 +325,13 @@ pub fn pick_close(app: AppHandle) {
     dismiss(&app);
 }
 
+/// Le personnage ou le mode d'ecran a change : la question en cours n'a plus lieu d'etre. Celle du journal, elle, reste.
+pub fn withdraw(app: &AppHandle) {
+    if !asking_log() {
+        dismiss(app);
+    }
+}
+
 /// Retire la fenetre du choix si elle est ouverte.
 pub fn dismiss(app: &AppHandle) {
     if conceal(app) {
@@ -291,6 +341,7 @@ pub fn dismiss(app: &AppHandle) {
 
 /// La cache sans rendre la main au jeu. Rend vrai si elle etait ouverte.
 pub fn conceal(app: &AppHandle) -> bool {
+    LOG.store(false, Relaxed);
     if !PICKING.swap(false, Relaxed) {
         return false;
     }
@@ -310,6 +361,15 @@ mod tests {
         let screen = crate::geometry::Rect { x: 100, y: 50, w: 2000, h: 1000 };
         assert_eq!(spot(screen, 400, 200, false), (900, 450));
         assert_eq!(spot(screen, 400, 200, true), (900, 90), "en haut, centre");
+    }
+
+    #[test]
+    fn another_program_in_front_keeps_its_pad() {
+        let front = |exe: &str, ours: bool| { let f = Some((exe.to_string(), ours)); move || f };
+        assert!(!pick_hears(true, front("autre-jeu.exe", false)));
+        assert!(!pick_hears(true, || None));
+        assert!(pick_hears(true, front("", true)) && pick_hears(true, front("PathOfExileSteam.exe", false)));
+        assert!(pick_hears(false, front("autre-jeu.exe", false)), "la question du personnage ne change pas");
     }
 
     #[test]
@@ -335,6 +395,17 @@ mod tests {
     }
 
     #[test]
+    fn every_window_may_talk_to_the_app() {
+        let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        let rights: serde_json::Value = serde_json::from_str(include_str!("../capabilities/default.json")).unwrap();
+        let labels: Vec<_> = conf["app"]["windows"].as_array().unwrap().iter().map(|w| w["label"].clone()).collect();
+        assert!(labels.iter().any(|l| l == "edition"));
+        for l in labels {
+            assert!(rights["windows"].as_array().unwrap().contains(&l), "{l}");
+        }
+    }
+
+    #[test]
     fn the_help_follows_the_pad_the_context_and_its_two_switches() {
         let mut s = Settings::default();
         assert_eq!((s.hgame.as_str(), s.hctl.as_str()), ("compact", "normal"));
@@ -345,6 +416,10 @@ mod tests {
         s.hgame = "off".into();
         assert!(!help_shown(&s, 2, "game", false, false));
         assert!(help_shown(&s, 2, "ctl", false, false), "les deux reglages sont separes");
+        s.hgame = "compact".into();
+        s.haide = false;
+        assert!(!help_shown(&s, 2, "game", false, false) && !help_shown(&s, 2, "ctl", false, false), "retiree de cette configuration");
+        assert!(help_shown(&s, 2, "pick", false, true), "le choix du personnage garde son mode d'emploi");
         assert_eq!((context(false, false), context(true, false), context(true, true)), ("game", "ctl", "pick"));
     }
 }

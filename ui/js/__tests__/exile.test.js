@@ -216,8 +216,7 @@ describe('surbrillance du panneau regle', () => {
     expect(focusTarget({ kind: 'tuto', tab: 'tab.panels', sel: 0, count: 3 })).toBeNull();
     expect(focusTarget({ kind: null, tab: 'tab.panels', sel: 0, count: 3 })).toBeNull();
   });
-  it('un seul panneau : rien a distinguer a l\'ouverture, mais un clic sur sa puce le montre', () => {
+  it('un seul panneau : rien a distinguer', () => {
     expect(focusTarget({ kind: 'menu', tab: 'tab.panels', sel: 0, count: 1 })).toBeNull();
-    expect(focusTarget({ kind: 'menu', tab: 'tab.panels', sel: 0, count: 1, picked: true })).toBe(0);
   });
 });

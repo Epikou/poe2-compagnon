@@ -22,7 +22,7 @@ body.lightwin .bgl::after{background:linear-gradient(var(--voile),var(--voile));
 /* teinte de ton moyen sur laquelle aucun texte n'atteint 7:1 (look.js : halo) */
 body.halo .pop,body.halo .story,body.halo .menu{text-shadow:0 1px 1px #000,0 0 3px #000,0 0 7px rgba(0,0,0,.85)}
 body.halo.lightwin .pop,body.halo.lightwin .story,body.halo.lightwin .menu{text-shadow:0 0 2px #fff,0 0 5px #fff,0 0 9px rgba(255,255,255,.85)}
-body.halo :is(.seg button.on,.chip.on,.act.go,.presets em){text-shadow:none}
+body.halo :is(.seg button.on,.act.go,.presets em){text-shadow:none}
 
 /* ---- bulle de survol : le fond du panneau, sans cadre ---- */
 .pop{z-index:20;max-width:min(460px,calc(100vw - 24px));padding:10px 14px;border-radius:var(--radius);
@@ -82,6 +82,9 @@ body.halo :is(.seg button.on,.chip.on,.act.go,.presets em){text-shadow:none}
 .vplay::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-35%,-50%);border-style:solid;border-width:.3em 0 .3em .48em;border-color:transparent transparent transparent var(--vp)}
 .vplay.on::before,.aplay.on .vplay::before{transform:translate(-50%,-50%);width:.42em;height:.56em;border-width:0 .14em;border-color:transparent var(--vp)}
 button.vplay:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+button.vplay.vol{width:24px;height:24px;font-size:16px;--accent:var(--k-play,var(--t-accent))}
+.act.go.govoix{display:flex;align-items:center;justify-content:center;gap:9px}
+.govoix .vplay{--vp:currentColor;width:19px;height:19px;border-color:currentColor;font-size:14px}
 button.vplay:focus-visible,.aplay:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 
 /* ================= MENU ================= */
@@ -159,6 +162,9 @@ body.lightwin .menu{color-scheme:light}
 .seg button.on{background:var(--accent);color:var(--on-accent)}
 .seg button:focus-visible{outline-offset:-2px}
 .ctl .seg{width:100%}.ctl .seg button,.row.col .seg button{flex:1;min-width:0;padding:0 4px}
+/* chaque choix prend la place de son mot ; a quatre, la colonne s'elargit pour les ecrire en entier */
+.ctl .seg button{flex:1 1 auto}
+.ctl:has(.seg button:nth-child(4)){width:244px}
 .seg.lvl{height:24px;margin-right:2px}.seg.lvl button{padding:0 10px;font-size:11.5px}
 
 /* curseur 130 px + valeur 44 px */
@@ -172,7 +178,7 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.15)}
 .mini{flex:none;display:grid;place-items:center;min-width:28px;height:28px;padding:0 8px;border-radius:4px;border:1px solid var(--bord);background:var(--deep);color:var(--dim);font:600 12px/1 var(--ui);cursor:pointer;transition:border-color .12s,color .12s,background .12s}
 .mini:hover:not(:disabled){color:var(--text);border-color:var(--accent)}
 .mini:active:not(:disabled){background:var(--soft)}
-.mini:disabled{opacity:.4;cursor:default}
+.mini:disabled{opacity:.35;cursor:default}
 .mini.play{width:28px;padding:0;color:var(--accent)}
 .mini.auto.on{border-color:var(--accent);color:var(--accent);background:var(--soft)}
 .menu select{appearance:none;height:28px;width:100%;min-width:0;padding:0 22px 0 9px;border-radius:4px;border:1px solid var(--bord);color:var(--text);font:600 12px/1 var(--ui);cursor:pointer;background-color:var(--deep);
@@ -184,7 +190,7 @@ input.color:hover{border-color:var(--accent)}
 input.color::-webkit-color-swatch-wrapper{padding:3px}input.color::-webkit-color-swatch{border:0;border-radius:2px}
 
 /* ---- panneaux : prereglages, puces, sections, point d'attache ---- */
-.card,.presets button,.secl,.bcard,.links button,.flags button{border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.card,.presets button,.bcard,.links button,.flags button{border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--surface) 70%,transparent)}
 /* une carte par préréglage : son schéma (un écran, la barre et le panneau à leur place), son nom, et « en cours » sur celui qui est appliqué */
 .presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .presets button{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 9px;color:var(--text);font:600 12.5px/1.3 var(--ui);text-align:left;cursor:pointer;transition:border-color .12s,color .12s,background .12s}
@@ -200,32 +206,18 @@ input.color::-webkit-color-swatch-wrapper{padding:3px}input.color::-webkit-color
 .presets button:active{background:var(--soft)}
 .presets button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--soft)}
 .presets button.on b{color:var(--accent)}.presets button.on em{display:block}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .chip{height:28px;padding:0 13px;border-radius:99px;border:1px solid var(--bord);background:var(--deep);color:var(--dim);font:600 12px/1 var(--ui);cursor:pointer;transition:border-color .12s,color .12s,background .12s}
 .chip:hover:not(:disabled){color:var(--text);border-color:var(--accent)}
-.chip.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
 .chip.add{width:28px;padding:0;border-style:dashed;background:none;font-size:15px;font-weight:500}
 .chip:disabled{opacity:.4;cursor:default}
-/* panneau supplémentaire : la puce et sa croix de suppression ne font qu'un */
-.chipw{display:inline-flex;border-radius:99px}
-.chipw .chip{border-radius:99px 0 0 99px;border-right:0;padding-right:9px}
+/* la croix qui oublie un personnage : deux clics, le premier l'arme */
 .chipx{height:28px;min-width:26px;padding:0 9px 0 7px;border-radius:0 99px 99px 0;border:1px solid var(--bord);background:var(--deep);color:var(--dim);font:600 10.5px/1 var(--ui);cursor:pointer;transition:border-color .12s,color .12s,background .12s}
 .chipx:hover{color:var(--bad);border-color:var(--bad)}
-.chipw.on .chipx{border-color:var(--accent)}
 .chipx.arm,.chipx.arm:hover{background:color-mix(in oklab,var(--bad) 50%,black);border-color:var(--bad);color:#fff;font-size:11.5px;padding:0 10px}
-.chips .why{flex-basis:100%;margin-top:0}
-.secl{padding:2px 10px}
-.secl .row{gap:6px;min-height:36px}
-.secl .row+.row{border-top:1px solid var(--line)}
-.secl .row.hid>span:first-child{color:var(--dim)}
-.secl em{margin-left:8px;padding:2px 7px;border-radius:99px;background:var(--soft);color:var(--accent);font-style:normal;font-size:11px;font-weight:600;white-space:nowrap}
-.secl .mini{min-width:28px;width:28px;height:28px;padding:0;font-size:9px;background:none}
-.secl .mini.wh{width:auto;min-width:64px;padding:0 8px;font-size:11px}.secl .mini.wh.on{border-color:var(--accent);color:var(--accent);background:var(--soft)}
-.secl .hold{flex:none;display:flex;margin-left:8px}
 .agrid{flex:none;display:grid;grid-template-columns:repeat(3,32px);gap:3px;padding:4px;border:1px solid var(--bord);border-radius:4px;background:var(--deep)}
 .agrid button{position:relative;height:28px;border:0;border-radius:2px;background:var(--surface);cursor:pointer;transition:background .12s}
 .agrid button::after{content:"";position:absolute;width:6px;height:6px;border-radius:1px;background:var(--dim);left:calc(50% - 3px);top:calc(50% - 3px)}
-.agrid .a-left::after{left:4px}.agrid .a-right::after{left:auto;right:4px}.agrid .a-top::after{top:4px}.agrid .a-bottom::after{top:auto;bottom:4px}
+.agrid .a-left::after{left:4px}.agrid .a-right::after{left:auto;right:4px}
 .agrid button:hover{background:color-mix(in oklab,var(--win) 76%,white)}
 .agrid button.on{background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}.agrid button.on::after{background:var(--accent)}
 
@@ -272,7 +264,7 @@ input.color::-webkit-color-swatch-wrapper{padding:3px}input.color::-webkit-color
 .act.danger{margin-top:18px;border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:none;color:var(--bad)}
 .act.danger:hover:not(:disabled){border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
 .act.danger.arm,.act.danger.arm:hover{background:color-mix(in oklab,var(--bad) 50%,black);border-color:var(--bad);color:var(--text)}
-.act[hidden]{display:none}
+.act[hidden]{display:none}.ctl .act{margin-top:0}
 .brow{display:flex;gap:7px;margin-top:7px}.brow .act{margin-top:0}
 .pane>div:not(.row)+.row,.pane>.act+.row{margin-top:6px}
 
@@ -334,10 +326,10 @@ body.moving,body.moving *{cursor:grabbing!important}
 .tuto .tp{font-size:13.5px;line-height:1.55;color:var(--text);margin-bottom:14px}
 .tfoot{flex:none;display:flex;gap:8px;padding:0 14px 12px}.tfoot .act{margin-top:0}.tfoot .act:first-child{flex:0 0 110px}
 .dots{display:flex;gap:5px;margin-right:8px}.dots i{width:7px;height:7px;border-radius:50%;background:color-mix(in oklab,var(--win) 70%,white)}.dots i.on{background:var(--accent)}
-/* la barre en petit : mêmes filets, même languette */
+/* la barre en petit : mêmes filets, même roue */
 .demo{display:flex;align-items:center;gap:12px;height:28px;margin:3px;border-radius:var(--radius);background:linear-gradient(180deg,var(--surface),var(--bg2));box-shadow:var(--rings);color:var(--text);font-weight:600;font-size:13px;overflow:hidden;padding-right:12px}
-.demo .dh{align-self:stretch;width:13px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;background:var(--accent);animation:dh 1s ease-in-out infinite alternate}
-.demo .dh b{width:3px;height:3px;border-radius:50%;background:var(--on-accent)}.demo span:nth-child(2){color:var(--accent)}.demo .dd{color:var(--dim)}
+.demo .dh{flex:none;display:grid;place-items:center;width:19px;height:19px;margin-left:5px;border-radius:50%;background:var(--accent);color:var(--on-accent);animation:dh 1s ease-in-out infinite alternate}
+.demo .dh svg{width:12px;height:12px;fill:currentColor}.demo span:nth-child(2){color:var(--accent)}.demo .dd{color:var(--dim)}
 @keyframes dh{to{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -360,12 +352,61 @@ body.moving,body.moving *{cursor:grabbing!important}
 .pickrow.other{justify-content:center;color:var(--dim)}
 .pickrow.padcur{border-color:var(--accent);background:var(--soft);color:var(--text);box-shadow:0 0 0 2px var(--accent)}
 .pop .sklist{margin-top:8px}.pop .sklist .ttl{color:var(--accent);font-weight:700}.pop .take{color:var(--accent)}
-.mini:disabled{opacity:.35;cursor:default}
-/* quatre choix cote a cote : la place d'ecrire chaque mot en entier */
-.ctl:has(.seg button:nth-child(4)){width:244px}
-.ctl .seg button{flex:1 1 auto}
 /* jeu en plein ecran : toujours rouge sur fond sombre, quel que soit le theme */
 .fullw{position:relative;padding:18px 18px 16px;background:#1c0606;border:2px solid #ff5f52;color:#ff8a7f;text-shadow:none;font-size:14px;line-height:1.5}
 .fullw b{display:block;margin-right:34px;font-size:17px;line-height:1.3;color:#ff7468}.fullw p{margin:8px 0 0}.fullw p.go{font-weight:700;color:#ff7468}
 .fullw .x{position:absolute;right:8px;top:8px;width:28px;height:28px;background:none;border:0;color:#ff8a7f;cursor:pointer}
 .fullw .fdone{margin-top:14px;width:100%;background:#ff7468;border-color:#ff7468;color:#1c0606;font-weight:700}
+
+/* ---- ce que la voix lit toute seule : un sujet par case, qui se deplie ---- */
+.vqs{margin:5px 0;border:1px solid var(--bord);border-radius:5px;background:color-mix(in srgb,var(--deep) 45%,transparent);overflow:hidden}
+.vqh{display:flex;align-items:center;gap:10px;padding-right:10px}
+.vqb{display:flex;align-items:center;gap:10px;flex:1;min-width:0;height:36px;padding:0 0 0 12px;border:0;background:none;color:var(--text);text-align:left;cursor:pointer}
+.vqb:hover{background:var(--soft)}
+.vqb b{flex:none;font:600 14px/1 var(--ui)}
+.vqb small{flex:1;min-width:0;text-align:right;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vqb i{flex:none;width:7px;height:7px;border:solid var(--accent);border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.vqs.on .vqb i{transform:rotate(45deg) translate(-1px,-1px)}
+.vqs.on .vqh{border-bottom:1px solid var(--line)}
+.vqs.non :is(.vqb b,.vqb small,.vqc){opacity:.45}
+.vqc{padding:3px 12px 7px 29px}
+.vqc[hidden],.vqc .row[hidden]{display:none}
+.vq .act{width:auto;padding:0 14px}
+
+/* ---- entree du mode edition : dans la couleur de surbrillance, comme les numeros des panneaux ---- */
+.act.go.edgo{display:flex;align-items:center;justify-content:center;gap:9px;height:42px;margin-top:0;background:var(--hl);border-color:var(--hl);color:#06151a;font-size:15px;font-weight:700}
+.act.go.edgo:hover:not(:disabled){color:#06151a}
+
+/* ---- fiche d'un panneau (mode edition) ---- */
+.menu.fiche{width:348px}
+.fiche .tbar{padding:0 8px 0 12px}
+.fiche .tbar .tt::before{display:none}
+.fnum{flex:none;display:grid;place-items:center;min-width:24px;height:22px;border-radius:4px;background:var(--hl);color:#06151a;font:700 14px/1 var(--ui);letter-spacing:0}
+.fiche .pane.on{padding:8px 10px 12px 12px;scrollbar-gutter:auto}
+.fiche .row[hidden]{display:none}
+.fiche .row>span:first-child{font-size:13px}
+.fiche .ctl{width:196px}
+.fiche .ctl:has(>.sw:only-child){width:auto}
+/* quatre choix : sous leur libelle, sur toute la largeur */
+.fiche .row.large{flex-wrap:wrap}
+.fiche .row.large .ctl{width:100%}
+.fiche .act.danger{margin-top:9px;height:28px;font-size:12px}
+/* un pli : son titre, ce qu'il contient en resume, et ses lignes */
+.pli{margin-top:8px;border:1px solid var(--bord);border-radius:5px;background:color-mix(in srgb,var(--deep) 55%,transparent);overflow:hidden}
+.plib{display:flex;align-items:center;gap:9px;width:100%;height:34px;padding:0 10px;border:0;background:none;color:var(--text);cursor:pointer;text-align:left}
+.plib:hover{background:var(--soft)}
+.plib b{flex:none;font:600 13px/1 var(--ui)}
+.plib small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--dim);text-align:right}
+.plib i{flex:none;width:7px;height:7px;border:solid var(--hl);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+.pli.on .plib{border-bottom:1px solid var(--line)}
+.pli.on .plib small{visibility:hidden}
+.pli.on .plib i{transform:rotate(225deg) translate(-1px,-1px)}
+.plic{padding:2px 10px 6px}
+.plic[hidden]{display:none}
+/* les contenus : ceux du panneau d'abord, puis ceux qu'on peut y mettre (avec le numero du panneau qui les montre) */
+.cl{display:flex;align-items:center;gap:5px;min-height:29px;font-size:13px;color:var(--dim)}
+.cl>span:first-child{flex:1;white-space:nowrap}
+.cl.on{color:var(--text);font-weight:600}
+.cl.on+.cl:not(.on){border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+.cl .mini{height:23px;min-width:24px;margin:0}
+.own{display:grid;place-items:center;min-width:21px;height:19px;margin-right:4px;border:1px solid color-mix(in srgb,var(--hl) 60%,transparent);border-radius:4px;color:var(--text);font:700 12px/1 var(--ui)}

@@ -1,6 +1,6 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
 // L'aide manette a l'ecran : un petit panneau qui suit la manette branchee et ce qu'elle commande.
-import { invoke, listen, inTauri } from './bridge.js';
+import { invoke, listen, inTauri, inFrame } from './bridge.js';
 import { setLang } from './i18n.js';
 import { applyLook } from './look.js';
 import { isDrag } from './layout.js';
@@ -42,11 +42,15 @@ new ResizeObserver(fit).observe(win);
 
 // Se deplace comme les autres panneaux ; le coin change la taille.
 let resize = null;
+/** Le coin tire de `dx` pixels depuis `from` : la taille du texte suit la largeur. */
+const grow = (from, dx) => { C.hfs = Math.max(10, Math.min(34, Math.round(from.fs * (from.w + dx) / from.w))); draw(); };
+const sizeNow = () => ({ fs: C.hfs, w: win.getBoundingClientRect().width });
+const keep = async () => { const all = await invoke('get_settings'); invoke('save_settings', { settings: { ...all, hfs: C.hfs } }); };
 win.addEventListener('pointerdown', (e) => {
   if (!C || C.lock || e.button !== 0) return;
   if (e.target.closest('.grip')) {
-    const from = { fs: C.hfs, w: win.getBoundingClientRect().width };
-    resize = (dx) => { C.hfs = Math.max(10, Math.min(34, Math.round(from.fs * (from.w + dx) / from.w))); draw(); };
+    const from = sizeNow();
+    resize = (dx) => grow(from, dx);
     invoke('drag_start', { mode: 'track' });
     return;
   }
@@ -57,12 +61,16 @@ win.addEventListener('pointerdown', (e) => {
   window.addEventListener('pointerup', stop);
 });
 listen('drag', (e) => resize?.(e.payload.dx / (window.devicePixelRatio || 1)));
-listen('drag-end', async () => {
+listen('drag-end', () => {
   if (!resize) return;
   resize = null;
-  const all = await invoke('get_settings');
-  invoke('save_settings', { settings: { ...all, hfs: C.hfs } });
+  keep();
 });
+// Mode edition : la fenetre hote tire le coin elle-meme, avec les memes fonctions qu'un panneau (overlay.js).
+if (inFrame) {
+  let from = null;
+  window.TAILLE = { debut: () => { from = sizeNow(); return win.getBoundingClientRect(); }, ligne: () => true, change: (r, dx) => { if (from) grow(from, dx); }, fin: keep };
+}
 document.addEventListener('contextmenu', (e) => { if (inTauri) e.preventDefault(); });
 
 listen('pad-help', (e) => { H = e.payload; draw(); });

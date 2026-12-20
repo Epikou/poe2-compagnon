@@ -197,7 +197,7 @@ export function popUp({ mode, pdir }) {
 }
 
 /** Groupes du format panneau : un filet seulement quand on change de groupe. */
-const GROUP = { zone: 0, time: 0, build: 1, skills: 1, pts: 1, miss: 2, adv: 2, lore: 2 };
+const GROUP = { zone: 0, time: 0, build: 1, skills: 1, pts: 1, asc: 1, miss: 2, adv: 2, lore: 2 };
 /** Pour des sections visibles dans l'ordre : vrai la ou un nouveau groupe commence (jamais la premiere). */
 export function groupStarts(names) {
   return names.map((n, i) => i > 0 && GROUP[n] !== GROUP[names[i - 1]]);
@@ -213,8 +213,8 @@ export function panelCols(pw, fs) {
  * Evenements : hover / leave (apercu), click (epingle ou referme), escape, auto (evenement du jeu),
  * timeout (fin du depliage automatique), zone (nouvelle zone : referme tout sauf l'epingle).
  */
-/** Priorite des depliages automatiques : palier, bonus, conseil, points. */
-export const PEEK_ORDER = ['build', 'miss', 'adv', 'pts'];
+/** Priorite des depliages automatiques : palier, bonus, conseil, points, ascendance. */
+export const PEEK_ORDER = ['build', 'miss', 'adv', 'pts', 'asc'];
 export function expandStep(state, ev) {
   const closed = { sec: null, pinned: false, auto: false };
   switch (ev.type) {
@@ -232,13 +232,12 @@ export function expandStep(state, ev) {
   }
 }
 
-/** Deplace une section d'un cran dans l'ordre (reglage du menu). */
-export function moveSection(order, name, delta) {
-  const i = order.indexOf(name);
-  const j = i + delta;
-  if (i < 0 || j < 0 || j >= order.length) return order.slice();
+/** Deplace une section d'un cran dans l'ordre (fiche d'un panneau), parmi celles qui sont montrees : les autres ne bougent pas. */
+export function moveSection(order, name, delta, shown = order) {
+  const other = shown[shown.indexOf(name) + delta];
   const out = order.slice();
-  [out[i], out[j]] = [out[j], out[i]];
+  const [i, j] = [order.indexOf(name), order.indexOf(other)];
+  if (shown.includes(name) && i >= 0 && j >= 0) [out[i], out[j]] = [out[j], out[i]];
   return out;
 }
 

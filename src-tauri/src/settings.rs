@@ -1,16 +1,24 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
 //! Reglages de l'utilisateur. Un fichier abime ou ancien ne doit jamais empecher de demarrer.
 
+use crate::disposition;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 use std::path::Path;
 
-pub const SECTIONS: [&str; 8] = ["zone", "miss", "build", "skills", "pts", "adv", "lore", "time"];
+pub const SECTIONS: [&str; 9] = ["zone", "miss", "build", "skills", "pts", "asc", "adv", "lore", "time"];
 const SOUNDS: [&str; 5] = ["none", "bip", "cloche", "goutte", "carillon"];
 /// Reglages propres a chaque panneau (le panneau principal les garde a la racine).
 const PANEL_KEYS: [&str; 17] = ["rw", "rh", "dens", "mode", "rows", "pdir", "secs", "order", "fs", "anchor", "vanchor", "w", "pw", "ph", "lw", "x", "y"];
 const MAX_PANELS: usize = 7;
+/// Reglages de l'aide manette : chaque configuration a les siens.
+const HELP_KEYS: [&str; 13] = ["haide", "hgame", "hctl", "hmode", "hfs", "hx", "hy", "hrw", "hrh", "gx", "gy", "grw", "grh"];
+/// Les quatre configurations : avec la manette ou au clavier, en ville ou en map.
+pub const CONF_KEYS: [&str; 4] = ["pad/town", "pad/map", "mouse/town", "mouse/map"];
+/// Phrases que le joueur peut faire taire une par une.
+const VOICES: [&str; 11] = ["first", "back", "choice", "survive", "behind2", "behind1", "ahead", "palier", "keystone", "skills", "ascend"];
+const HIGHLIGHT: &str = "#22d3ee";
 const EVENTS: [&str; 8] = ["zone", "level", "palier", "death", "under", "perm", "advice", "lore"];
 
 /// Memes noms de champs que l'objet `DEF` de la maquette.
@@ -77,6 +85,8 @@ pub struct Settings {
     /// Taille qu'avait la fenetre quand cette place a ete retenue : c'est d'elle que se calcule toute nouvelle place.
     pub rw: Option<u32>,
     pub rh: Option<u32>,
+    /// L'aide manette fait partie de cette configuration.
+    pub haide: bool,
     /// Aide manette : "off", "compact", "normal" ou "full", en jeu puis aux commandes ; format, symboles, taille, place.
     pub hgame: String,
     pub hctl: String,
@@ -119,25 +129,51 @@ pub struct Settings {
     pub vbonus: bool,
     pub vadvice: bool,
     pub vbuild: bool,
-    /// Ou montrer chaque contenu : "both", "town" (en ville) ou "map" (hors de la ville). Les competences ont leur propre entree.
-    pub when: BTreeMap<String, String>,
+    /// Phrases coupees une par une, niveaux d'avance avant de le dire, et ce qui se repete ("never", "some" ou "always") par type de texte.
+    pub voff: Vec<String>,
+    pub vahead: u32,
+    pub vrep: BTreeMap<String, String>,
     /// Volume des sons d'alerte.
     pub svol: u32,
     /// Panneaux supplementaires, chacun dans sa fenetre.
     pub panels: Vec<Panel>,
-    /// Une disposition avec la manette, une autre au clavier et a la souris.
+    /// Couleur de surbrillance des panneaux ("#rrggbb").
+    pub hl: String,
+    /// Des configurations pour la manette, d'autres pour le clavier et la souris.
     pub per_input: bool,
-    /// A qui est la disposition ci-dessus : "pad" ou "mouse" ; "" : reglages d'avant cette option ; "new" : installation neuve.
+    /// A qui est la configuration ci-dessus : "pad" ou "mouse" ; "" : reglages d'avant cette option ; "new" : installation neuve.
     pub input: String,
-    /// L'autre disposition, en attente.
-    pub alt: Option<Layout>,
+    /// Endroit de la configuration ci-dessus : "town" ou "map".
+    pub place: String,
+    /// Les autres configurations, en attente (voir `CONF_KEYS`) ; jamais celle qui est affichee.
+    pub confs: BTreeMap<String, Conf>,
 }
 
-/// La disposition des panneaux, sans l'apparence.
+/// Une configuration complete : les panneaux et l'aide manette, sans l'apparence.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Layout {
+pub struct Conf {
+    /// Le panneau principal (son numero ne sert pas : toujours 1).
     pub main: Panel,
     pub panels: Vec<Panel>,
+    pub help: Help,
+}
+
+/// L'aide manette d'une configuration : memes noms que dans `Settings`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Help {
+    pub haide: bool,
+    pub hgame: String,
+    pub hctl: String,
+    pub hmode: String,
+    pub hfs: u32,
+    pub hx: Option<i32>,
+    pub hy: Option<i32>,
+    pub hrw: Option<u32>,
+    pub hrh: Option<u32>,
+    pub gx: Option<i32>,
+    pub gy: Option<i32>,
+    pub grw: Option<u32>,
+    pub grh: Option<u32>,
 }
 
 /// Un panneau supplementaire : ses sections, son format, sa place.
@@ -167,7 +203,7 @@ pub struct Panel {
 fn defaults() -> Value {
     json!({
         "mode": "line", "theme": "exile",
-        "secs": {"zone": true, "miss": true, "build": true, "skills": true, "pts": true, "adv": true, "lore": true, "time": false},
+        "secs": {"zone": true, "miss": true, "build": true, "skills": true, "pts": true, "asc": true, "adv": true, "lore": true, "time": false},
         "order": SECTIONS,
         "fs": 15, "alpha": 100, "bg": "muraille", "frame": "tresse", "texo": 100,
         "icons": true, "details": true, "gamecolors": false,
@@ -181,11 +217,11 @@ fn defaults() -> Value {
         "w": {}, "pw": 420, "ph": 0, "lw": 0,
         "logPath": null, "journalPath": null, "autoCheckUpdates": true, "buildSource": "default",
         "x": null, "y": null, "rw": null, "rh": null,
-        "hgame": "compact", "hctl": "normal", "hmode": "line", "hsym": "auto", "hfs": 15, "hx": null, "hy": null, "hrw": null, "hrh": null, "gx": null, "gy": null, "grw": null, "grh": null, "pickstart": true,
+        "haide": true, "hgame": "compact", "hctl": "normal", "hmode": "line", "hsym": "auto", "hfs": 15, "hx": null, "hy": null, "hrw": null, "hrh": null, "gx": null, "gy": null, "grw": null, "grh": null, "pickstart": true,
         "mx": null, "my": null, "tuto": false, "advanced": false,
         "accent": "", "cTitle": "", "cLevel": "", "cPlay": "", "cTime": "", "cMore": "", "voice": true, "vvol": 80, "vlang": "auto", "vstory": true, "vtown": true, "vbonus": true, "vadvice": true, "vbuild": true, "svol": 70,
-        "when": {"zone": "both", "miss": "both", "build": "both", "pts": "both", "adv": "both", "lore": "both", "time": "both", "skills": "town"},
-        "panels": [], "perInput": true, "input": "new", "alt": null
+        "voff": [], "vahead": 1, "vrep": {"vstory": "never", "vtown": "never", "vbonus": "never", "vadvice": "some", "vbuild": "never"},
+        "panels": [], "hl": HIGHLIGHT, "perInput": true, "input": "new", "place": "map", "confs": {}
     })
 }
 
@@ -213,6 +249,7 @@ fn choices(key: &str) -> Option<&'static [&'static str]> {
         "dens" => &["compact", "normal", "full"],
         "buildSource" => &["default", "imported", "none"],
         "input" => &["", "pad", "mouse", "new"],
+        "place" => &["town", "map"],
         _ => return None,
     })
 }
@@ -226,6 +263,7 @@ fn bounds(key: &str) -> Option<(u64, u64)> {
         "peek" => (0, 30),
         "vvol" | "svol" => (0, 100),
         "rows" => (1, 4),
+        "vahead" => (1, 8),
         "pw" => (180, 4000),
         "ph" | "lw" => (0, 4000),
         _ => return None,
@@ -239,6 +277,17 @@ fn bool_like(v: &Value) -> Option<bool> {
         Value::Number(n) => n.as_u64().filter(|n| *n <= 1).map(|n| n == 1),
         _ => None,
     }
+}
+
+/// Un nombre entier ; un nombre a virgule est arrondi.
+fn whole(v: &Value) -> Option<i64> {
+    v.as_i64().or_else(|| v.as_f64().filter(|n| n.abs() < 1e9).map(|n| n.round() as i64))
+}
+
+/// "#rrggbb" en minuscules, ou rien.
+fn color(v: &Value) -> Option<String> {
+    let s = v.as_str()?.to_ascii_lowercase();
+    (s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit())).then_some(s)
 }
 
 fn merge_field(key: &str, default: &Value, raw: &Value) -> Value {
@@ -283,10 +332,11 @@ fn merge_field(key: &str, default: &Value, raw: &Value) -> Value {
             }
             Value::Object(out)
         }
-        ("when", Value::Object(def)) => {
+        ("voff", _) => json!(VOICES.iter().filter(|v| raw.as_array().is_some_and(|a| a.contains(&json!(v)))).collect::<Vec<_>>()),
+        ("vrep", Value::Object(def)) => {
             let mut out = def.clone();
             for (k, v) in raw.as_object().into_iter().flatten() {
-                if def.contains_key(k) && matches!(v.as_str(), Some("both" | "town" | "map")) {
+                if def.contains_key(k) && matches!(v.as_str(), Some("never" | "some" | "always")) {
                     out.insert(k.clone(), v.clone());
                 }
             }
@@ -304,24 +354,21 @@ fn merge_field(key: &str, default: &Value, raw: &Value) -> Value {
         ("w", _) => {
             let mut out = Map::new();
             for (k, v) in raw.as_object().into_iter().flatten() {
-                if let (true, Some(n)) = (SECTIONS.contains(&k.as_str()), v.as_u64()) {
+                if let (true, Some(n)) = (SECTIONS.contains(&k.as_str()), whole(v)) {
                     out.insert(k.clone(), json!(n.clamp(24, 4000)));
                 }
             }
             Value::Object(out)
         }
         ("logPath" | "journalPath", _) => raw.as_str().filter(|s| !s.is_empty()).map(|s| json!(s)).unwrap_or(Value::Null),
-        ("alt", _) => merge_layout(raw).map_or(Value::Null, |l| json!(l)),
+        ("confs", _) => json!(CONF_KEYS.iter().filter_map(|k| Some((*k, merge_conf(raw.get(k)?)?))).collect::<BTreeMap<_, _>>()),
+        ("hl", _) => json!(color(raw).unwrap_or_else(|| HIGHLIGHT.into())),
         ("panels", _) => json!(raw.as_array().into_iter().flatten().filter_map(merge_panel).take(MAX_PANELS).collect::<Vec<_>>()),
-        ("plain" | "accent" | "cTitle" | "cLevel" | "cPlay" | "cTime" | "cMore", _) => {
-            let s = raw.as_str().unwrap_or("").to_ascii_lowercase();
-            let ok = s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit());
-            json!(if ok { s } else { String::new() })
-        }
-        ("rw" | "rh" | "hrw" | "hrh" | "grw" | "grh", _) => raw.as_u64().filter(|n| (1..20_000).contains(n)).map(|n| json!(n)).unwrap_or(Value::Null),
-        ("x" | "y" | "mx" | "my" | "hx" | "hy" | "gx" | "gy", _) => raw.as_i64().filter(|n| n.abs() < 100_000).map(|n| json!(n)).unwrap_or(Value::Null),
+        ("plain" | "accent" | "cTitle" | "cLevel" | "cPlay" | "cTime" | "cMore", _) => json!(color(raw).unwrap_or_default()),
+        ("rw" | "rh" | "hrw" | "hrh" | "grw" | "grh", _) => whole(raw).filter(|n| (1..20_000).contains(n)).map(|n| json!(n)).unwrap_or(Value::Null),
+        ("x" | "y" | "mx" | "my" | "hx" | "hy" | "gx" | "gy", _) => whole(raw).filter(|n| n.abs() < 100_000).map(|n| json!(n)).unwrap_or(Value::Null),
         (_, Value::Bool(_)) => bool_like(raw).map(|b| json!(b)).unwrap_or_else(|| default.clone()),
-        (_, Value::Number(_)) => match (raw.as_u64(), bounds(key)) {
+        (_, Value::Number(_)) => match (whole(raw).and_then(|n| u64::try_from(n).ok()), bounds(key)) {
             (Some(n), Some((lo, hi))) if (lo..=hi).contains(&n) => json!(n),
             _ => default.clone(),
         },
@@ -363,11 +410,87 @@ fn merge_panel(raw: &Value) -> Option<Value> {
     Some(Value::Object(out))
 }
 
-/// Une disposition lue : memes regles que les panneaux. `None` si elle est illisible.
-pub fn merge_layout(raw: &Value) -> Option<Layout> {
-    let main = merge_panel(raw.get("main")?)?;
+/// Une configuration lue : memes regles que les panneaux et que la racine. `None` si elle est illisible.
+pub fn merge_conf(raw: &Value) -> Option<Conf> {
+    let mut main = raw.get("main")?.as_object()?.clone();
+    main.insert("id".into(), json!(1));
+    let main = merge_panel(&Value::Object(main))?;
     let panels = merge_field("panels", &Value::Null, raw.get("panels").unwrap_or(&Value::Null));
-    serde_json::from_value(json!({ "main": main, "panels": panels })).ok()
+    let defaults = defaults();
+    let given = raw.get("help");
+    let help: Map<String, Value> = HELP_KEYS
+        .iter()
+        .map(|k| (k.to_string(), given.and_then(|h| h.get(k)).map_or_else(|| defaults[k].clone(), |v| merge_field(k, &defaults[k], v))))
+        .collect();
+    serde_json::from_value(json!({ "main": main, "panels": panels, "help": help })).ok()
+}
+
+/// Ce qu'une configuration montre a un seul endroit. `when` : "both", "town" ou "map" pour chaque contenu.
+/// Un panneau qui n'y montrerait rien s'en va ; si c'est le principal, le suivant prend sa place, tel quel.
+pub fn at_place(mut c: Conf, when: &BTreeMap<String, String>, place: &str) -> Conf {
+    fn on(secs: &BTreeMap<String, bool>) -> Vec<String> {
+        secs.iter().filter(|(_, on)| **on).map(|(k, _)| k.clone()).collect()
+    }
+    let here = |name: &String| when.get(name).is_none_or(|w| w == "both" || w == place);
+    let only_here = |secs: &BTreeMap<String, bool>| -> BTreeMap<String, bool> { secs.iter().map(|(k, on)| (k.clone(), *on && here(k))).collect() };
+    let mut seen = on(&c.main.secs);
+    let mut panels = Vec::new();
+    for mut p in std::mem::take(&mut c.panels) {
+        // Un contenu deja montre par un panneau precedent ne s'affiche pas deux fois : il ne retient pas celui-ci.
+        let all = on(&p.secs);
+        let own: Vec<String> = all.iter().filter(|s| !seen.contains(s)).cloned().collect();
+        if (if own.is_empty() { &all } else { &own }).iter().any(here) {
+            p.secs = only_here(&p.secs);
+            panels.push(p);
+        }
+        seen.extend(all);
+    }
+    let main = only_here(&c.main.secs);
+    if main.values().any(|on| *on) {
+        c.main.secs = main;
+    } else if !panels.is_empty() {
+        c.main = Panel { id: 1, ..panels.remove(0) };
+    }
+    c.panels = panels;
+    c
+}
+
+/// Reglages d'avant les configurations : chaque contenu disait ou se montrer, et l'autre disposition attendait dans `alt`.
+/// Chaque disposition en donne deux, une pour la ville et une pour les maps.
+fn upgrade_confs(s: &mut Settings, raw: &Map<String, Value>) {
+    let given = |name: &str| raw.get("when").and_then(|w| w.get(name)).and_then(Value::as_str).filter(|w| ["both", "town", "map"].contains(w));
+    let when: BTreeMap<String, String> = SECTIONS
+        .iter()
+        .map(|name| {
+            let place = given(name).unwrap_or(match *name {
+                "skills" => "town",
+                // L'ascendance vivait dans la section des points : elle se montre aux memes endroits.
+                "asc" => given("pts").unwrap_or("both"),
+                _ => "both",
+            });
+            (name.to_string(), place.to_string())
+        })
+        .collect();
+    let now = disposition::conf_of(s);
+    let alt = raw.get("alt").and_then(merge_conf).map(|c| Conf { help: now.help.clone(), ..c });
+    if alt.is_some() && s.input.is_empty() {
+        s.input = "mouse".into();
+    }
+    let town = at_place(now.clone(), &when, "town");
+    // Commande pas encore connue : pour les deux, `follow` fera le tri.
+    for input in ["pad", "mouse"] {
+        if s.input == input || !matches!(s.input.as_str(), "pad" | "mouse") {
+            s.confs.insert(disposition::key(input, "town"), town.clone());
+        }
+    }
+    if let Some(alt) = alt {
+        let other = disposition::input_name(s.input != "pad");
+        for place in ["town", "map"] {
+            s.confs.insert(disposition::key(other, place), at_place(alt.clone(), &when, place));
+        }
+    }
+    s.place = "map".into();
+    disposition::set_conf(s, at_place(now, &when, "map"));
 }
 
 /// Anciens reglages : un interrupteur general « son », un son commun, et oui/non par evenement.
@@ -425,18 +548,27 @@ fn upgrade_look(raw: &mut Map<String, Value>) {
     }
 }
 
-/// Avant, les competences vivaient dans la section du palier : elles restent dans le panneau ou il etait.
+/// Avant, les competences vivaient dans la section du palier, et l'ascendance dans celle des points : elles restent dans le meme panneau.
 /// Et l'accent teintait aussi les titres, le niveau, la lecture et les compteurs : ils gardent la couleur choisie.
 fn upgrade_split(raw: &mut Map<String, Value>) {
     fn follow(secs: Option<&mut Value>) {
         let Some(secs) = secs.and_then(Value::as_object_mut) else { return };
-        if let (false, Some(build)) = (secs.contains_key("skills"), secs.get("build").cloned()) {
-            secs.insert("skills".into(), build);
+        for (new, old) in [("skills", "build"), ("asc", "pts")] {
+            if let (false, Some(shown)) = (secs.contains_key(new), secs.get(old).cloned()) {
+                secs.insert(new.into(), shown);
+            }
+        }
+    }
+    fn follow_all(panels: Option<&mut Value>) {
+        for p in panels.and_then(Value::as_array_mut).into_iter().flatten() {
+            follow(p.get_mut("secs"));
         }
     }
     follow(raw.get_mut("secs"));
-    for p in raw.get_mut("panels").and_then(Value::as_array_mut).into_iter().flatten() {
-        follow(p.get_mut("secs"));
+    follow_all(raw.get_mut("panels"));
+    if let Some(alt) = raw.get_mut("alt") {
+        follow(alt.get_mut("main").and_then(|m| m.get_mut("secs")));
+        follow_all(alt.get_mut("panels"));
     }
     if !raw.contains_key("cTitle") {
         if let Some(accent) = raw.get("accent").cloned() {
@@ -452,10 +584,11 @@ pub fn merge_with_defaults(raw: Value) -> Settings {
     let defaults = defaults();
     let empty = Map::new();
     let mut raw = raw.as_object().unwrap_or(&empty).clone();
-    // Reglages d'avant les deux dispositions : celle du joueur vaut pour les deux.
-    if !raw.is_empty() && !raw.contains_key("input") {
+    // Reglages d'avant les deux dispositions (ou champ abime) : celle du joueur vaut pour les deux. Surtout pas "new", qui remettrait tout a neuf.
+    if !raw.is_empty() && !raw.get("input").and_then(Value::as_str).is_some_and(|i| ["", "pad", "mouse", "new"].contains(&i)) {
         raw.insert("input".into(), json!(""));
     }
+    let older = !raw.is_empty() && !raw.contains_key("confs") && !raw.contains_key("place");
     upgrade_sounds(&mut raw);
     upgrade_look(&mut raw);
     upgrade_split(&mut raw);
@@ -469,7 +602,22 @@ pub fn merge_with_defaults(raw: Value) -> Settings {
         };
         out.insert(key.clone(), value);
     }
-    serde_json::from_value(Value::Object(out)).unwrap_or_default()
+    let mut s: Settings = serde_json::from_value(Value::Object(out)).unwrap_or_default();
+    if older {
+        upgrade_confs(&mut s, raw);
+    }
+    // Commande perdue : c'est celle dont la configuration de cet endroit n'attend pas.
+    if s.input.is_empty() {
+        let waits = |input| s.confs.contains_key(&disposition::key(input, &s.place));
+        match (waits("pad"), waits("mouse")) {
+            (true, false) => s.input = "mouse".into(),
+            (false, true) => s.input = "pad".into(),
+            _ => {}
+        }
+    }
+    let active = disposition::key(&s.input, &s.place);
+    s.confs.remove(&active);
+    s
 }
 
 pub fn parse(text: &str) -> Settings {
@@ -496,7 +644,7 @@ mod tests {
     #[test]
     fn skills_follow_the_build_of_older_settings() {
         // Avant, les competences vivaient dans la section du palier : elles restent la ou il etait, et nulle part ailleurs.
-        let s = merge_with_defaults(json!({"secs": {"build": false, "zone": true}, "panels": [{"id": 1, "secs": {"build": true}}, {"id": 2, "secs": {"miss": true}}]}));
+        let s = merge_with_defaults(json!({"when": {"skills": "both"}, "secs": {"build": false, "zone": true}, "panels": [{"id": 1, "secs": {"build": true}}, {"id": 2, "secs": {"miss": true}}]}));
         assert!(!s.secs["skills"] && s.panels[0].secs["skills"] && !s.panels[1].secs["skills"]);
         let s = merge_with_defaults(json!({"secs": {"build": true, "skills": false}}));
         assert!(s.secs["build"] && !s.secs["skills"]);
@@ -512,11 +660,204 @@ mod tests {
     }
 
     #[test]
-    fn each_content_has_its_place_and_old_settings_get_the_default() {
-        let old = merge_with_defaults(json!({"fs": 15}));
-        assert_eq!((old.when["skills"].as_str(), old.when["zone"].as_str(), old.when.len()), ("town", "both", 8));
-        let s = merge_with_defaults(json!({"when": {"skills": "both", "miss": "map", "lore": "lune", "pirate": "town"}}));
-        assert_eq!((s.when["skills"].as_str(), s.when["miss"].as_str(), s.when["lore"].as_str(), s.when.len()), ("both", "map", "both", 8));
+    fn voice_choices_and_highlight_are_cleaned() {
+        let d = Settings::default();
+        assert_eq!((d.hl.as_str(), d.haide, d.voff.len(), d.vahead, d.vrep["vadvice"].as_str(), d.vrep["vstory"].as_str(), d.vrep.len()), ("#22d3ee", true, 0, 1, "some", "never", 5));
+        let s = merge_with_defaults(json!({"hl": "#FF9D2E", "haide": false, "voff": ["ahead", "pirate", "back", "ahead", 3], "vahead": 8, "vrep": {"vstory": "always", "vtown": "peut-etre", "x": "some"}}));
+        assert_eq!((s.hl.as_str(), s.haide, s.voff.join(",").as_str(), s.vahead), ("#ff9d2e", false, "back,ahead", 8));
+        assert_eq!((s.vrep["vstory"].as_str(), s.vrep["vtown"].as_str(), s.vrep.len()), ("always", "never", 5));
+        let s = merge_with_defaults(json!({"hl": "", "haide": "oui", "voff": "ahead", "vahead": 9, "vrep": []}));
+        assert_eq!((&s.hl, s.haide, &s.voff, s.vahead, &s.vrep), (&d.hl, true, &d.voff, 1, &d.vrep));
+    }
+
+    // ---------- passage aux quatre configurations ----------
+
+    /// Un panneau tel que la 0.1.4 l'enregistrait (sans l'ascendance).
+    fn panel(id: u32, on: &[&str], x: i32) -> Value {
+        let secs: BTreeMap<&str, bool> = ["zone", "miss", "build", "skills", "pts", "adv", "lore", "time"].iter().map(|s| (*s, on.contains(s))).collect();
+        json!({"id": id, "rw": 300 + x, "rh": 90, "dens": "full", "mode": "panel", "rows": 3, "pdir": "up", "secs": secs, "order": ["time", "zone", "miss", "build", "skills", "pts", "adv", "lore"],
+            "fs": 17, "anchor": "right", "vanchor": "bottom", "w": {"zone": 140}, "pw": 367, "ph": 357, "lw": 12, "x": x, "y": x + 1})
+    }
+    /// Des reglages complets de la 0.1.4.
+    fn v014(main: &[&str], panels: &[Value], alt: Value, when: Value) -> Value {
+        let mut raw = json!({"theme": "vaal", "lang": "fr", "bg": "damas", "frame": "volute", "logPath": "X:/Client.txt", "alpha": 80, "cTitle": "#ba974f", "evs": {"death": "bip"}, "vvol": 33, "mx": 5, "my": 6, "tuto": true,
+            "hgame": "normal", "hctl": "off", "hmode": "panel", "hsym": "ps", "hfs": 20, "hx": 1, "hy": 2, "hrw": 3, "hrh": 4, "gx": 5, "gy": 6, "grw": 7, "grh": 8,
+            "perInput": true, "input": "pad", "panels": panels, "alt": alt, "when": when});
+        for (k, v) in panel(1, main, 10).as_object().unwrap() {
+            raw[k] = v.clone();
+        }
+        raw
+    }
+    fn on(p: &Panel) -> String {
+        p.order.iter().filter(|s| p.secs[*s]).cloned().collect::<Vec<_>>().join(",")
+    }
+    /// Contenus de chaque panneau d'une configuration, le principal d'abord.
+    fn shown(c: &Conf) -> Vec<String> {
+        std::iter::once(&c.main).chain(&c.panels).map(on).collect()
+    }
+    /// Un panneau sans ses contenus ni son numero : sa forme et sa place.
+    fn form(p: &Panel) -> Panel {
+        Panel { id: 0, secs: BTreeMap::new(), ..p.clone() }
+    }
+    fn again(s: &Settings) -> Settings {
+        parse(&serde_json::to_string(s).unwrap())
+    }
+
+    #[test]
+    fn older_settings_give_four_configurations_and_lose_nothing() {
+        let alt = json!({"main": panel(1, &["adv", "skills"], 500), "panels": [panel(4, &["zone", "lore"], 600)]});
+        let s = merge_with_defaults(v014(&["miss", "adv"], &[panel(1, &["build", "pts", "skills"], 20), panel(2, &["zone", "lore"], 30)], alt, json!({"skills": "town", "lore": "map"})));
+        assert_eq!((s.input.as_str(), s.place.as_str()), ("pad", "map"));
+        assert_eq!(s.confs.keys().collect::<Vec<_>>(), ["mouse/map", "mouse/town", "pad/town"]);
+        assert_eq!(shown(&disposition::conf_of(&s)), ["miss,adv", "build,pts,asc", "zone,lore"]);
+        assert_eq!(shown(&s.confs["pad/town"]), ["miss,adv", "build,skills,pts,asc", "zone"]);
+        assert_eq!(shown(&s.confs["mouse/town"]), ["skills,adv", "zone"]);
+        assert_eq!(shown(&s.confs["mouse/map"]), ["adv", "zone,lore"]);
+        // Forme, taille, place et largeurs de chaque panneau : telles quelles des deux cotes.
+        let (here, town) = (disposition::conf_of(&s), &s.confs["pad/town"]);
+        let (mine, others): (&[i32], &[i32]) = (&[10, 20, 30], &[500, 600]);
+        for (c, places) in [(&here, mine), (town, mine), (&s.confs["mouse/town"], others), (&s.confs["mouse/map"], others)] {
+            let all: Vec<&Panel> = std::iter::once(&c.main).chain(&c.panels).collect();
+            assert_eq!(all.iter().map(|p| p.x.unwrap()).collect::<Vec<_>>(), places);
+            for (p, x) in all.iter().zip(places) {
+                let raw: Panel = serde_json::from_value(merge_panel(&panel(1, &["zone"], *x)).unwrap()).unwrap();
+                assert_eq!(form(p), form(&raw));
+                assert_eq!((p.w["zone"], p.rows, p.fs, p.rw, p.lw), (140, 3, 17, Some(300 + *x as u32), 12));
+            }
+            assert_eq!(json!(c.help), json!({"haide": true, "hgame": "normal", "hctl": "off", "hmode": "panel", "hfs": 20, "hx": 1, "hy": 2, "hrw": 3, "hrh": 4, "gx": 5, "gy": 6, "grw": 7, "grh": 8}));
+        }
+        assert_eq!((s.panels[0].id, town.panels[1].id, s.confs["mouse/map"].panels[0].id), (1, 2, 4), "les numeros restent");
+        // Tout ce qui ne depend pas d'une configuration.
+        assert_eq!((s.theme.as_str(), s.lang.as_str(), s.bg.as_str(), s.frame.as_str(), s.log_path.as_deref(), s.alpha), ("vaal", "fr", "damas", "volute", Some("X:/Client.txt"), 80));
+        assert_eq!((s.c_title.as_str(), s.evs["death"].as_str(), s.vvol, s.mx, s.tuto, s.hsym.as_str(), s.per_input), ("#ba974f", "bip", 33, Some(5), true, "ps", true));
+    }
+
+    #[test]
+    fn migration_happens_once() {
+        let alt = json!({"main": panel(1, &["skills"], 500), "panels": [panel(4, &["zone", "lore"], 600)]});
+        for raw in [
+            v014(&["skills"], &[panel(3, &["pts"], 20)], alt.clone(), json!({})),
+            v014(&["zone", "skills"], &[], Value::Null, json!({"zone": "town"})),
+            json!({"lang": "fr"}),
+            json!({"lang": "fr", "input": "mouse", "alt": alt}),
+            json!({"lang": "fr", "alt": alt}),
+        ] {
+            let s = merge_with_defaults(raw);
+            assert_eq!(again(&s), s);
+            let written = serde_json::to_value(&s).unwrap();
+            assert!(written.get("when").is_none() && written.get("alt").is_none(), "plus ecrits");
+            // Un champ d'avant qui traine ne relance rien.
+            let mut stale = written;
+            stale["when"] = json!({"pts": "town"});
+            stale["alt"] = json!({"main": panel(1, &["time"], 1), "panels": []});
+            assert_eq!(merge_with_defaults(stale), s);
+        }
+    }
+
+    #[test]
+    fn without_another_layout_the_other_command_gets_nothing() {
+        for alt in [Value::Null, json!("abime"), json!({"panels": []}), json!({"main": 3})] {
+            let s = merge_with_defaults(v014(&["zone", "skills"], &[], alt, json!({})));
+            assert_eq!(s.confs.keys().collect::<Vec<_>>(), ["pad/town"]);
+            assert_eq!((shown(&s.confs["pad/town"]), shown(&disposition::conf_of(&s))), (vec!["zone,skills".to_string()], vec!["zone".to_string()]));
+        }
+    }
+
+    #[test]
+    fn the_layout_of_the_other_command_is_kept_even_when_the_option_is_off() {
+        let mut raw = v014(&["zone"], &[], json!({"main": panel(1, &["miss"], 500), "panels": []}), json!({}));
+        raw["perInput"] = json!(false);
+        raw["input"] = json!("mouse");
+        let s = merge_with_defaults(raw);
+        assert_eq!((s.per_input, s.input.as_str(), s.x), (false, "mouse", Some(10)));
+        assert_eq!((s.confs["pad/map"].main.x, s.confs["pad/town"].main.x), (Some(500), Some(500)));
+    }
+
+    #[test]
+    fn a_panel_with_nothing_left_goes_and_the_next_one_replaces_the_main_one() {
+        // Un panneau de competences seules : en ville seulement (aucune consigne enregistree).
+        let mut raw = v014(&["zone"], &[panel(1, &["skills"], 20), panel(2, &["time"], 30)], Value::Null, Value::Null);
+        raw.as_object_mut().unwrap().remove("when");
+        let s = merge_with_defaults(raw);
+        assert_eq!((shown(&disposition::conf_of(&s)), s.panels[0].id), (vec!["zone".to_string(), "time".to_string()], 2));
+        assert_eq!(shown(&s.confs["pad/town"]), ["zone", "skills", "time"]);
+        // Principal vide en map : le premier qui reste prend sa place, avec sa forme.
+        let s = merge_with_defaults(v014(&["skills", "pts"], &[panel(1, &["miss"], 20), panel(2, &["time"], 30), panel(3, &["zone"], 40)], Value::Null, json!({"pts": "town", "miss": "town"})));
+        let map = disposition::conf_of(&s);
+        assert_eq!(shown(&map), ["time", "zone"]);
+        assert_eq!((map.main.id, map.main.x, map.main.rw, map.panels[0].id), (1, Some(30), Some(330), 3));
+        assert_eq!(shown(&s.confs["pad/town"]), ["skills,pts,asc", "miss", "time", "zone"]);
+        assert_eq!(s.confs["pad/town"].main.x, Some(10));
+        // Plus rien du tout en ville : le principal garde ses contenus.
+        let s = merge_with_defaults(v014(&["zone", "adv"], &[panel(1, &["miss"], 20)], Value::Null, json!({"zone": "map", "adv": "map", "miss": "map"})));
+        assert_eq!(shown(&s.confs["pad/town"]), ["zone,adv"]);
+        assert_eq!(shown(&disposition::conf_of(&s)), ["zone,adv", "miss"]);
+    }
+
+    #[test]
+    fn a_content_already_shown_elsewhere_does_not_keep_a_panel() {
+        // « build » est deja dans le principal : ce panneau ne montrait que les competences, donc rien en map.
+        let s = merge_with_defaults(v014(&["build"], &[panel(1, &["build", "skills"], 20)], Value::Null, json!({})));
+        assert_eq!(shown(&disposition::conf_of(&s)), ["build"]);
+        assert_eq!(shown(&s.confs["pad/town"]), ["build", "build,skills"]);
+    }
+
+    #[test]
+    fn ascendancy_follows_the_points_of_older_settings() {
+        let alt = json!({"main": panel(1, &["zone"], 500), "panels": [panel(1, &["pts"], 600)]});
+        let s = merge_with_defaults(v014(&["zone"], &[panel(1, &["pts"], 20)], alt, json!({"pts": "map"})));
+        assert_eq!(shown(&disposition::conf_of(&s)), ["zone", "pts,asc"], "memes panneau et endroit que les points");
+        assert_eq!(shown(&s.confs["pad/town"]), ["zone"]);
+        assert_eq!(shown(&s.confs["mouse/map"]), ["zone", "pts,asc"]);
+        assert!(!merge_with_defaults(json!({"secs": {"pts": false}})).secs["asc"]);
+        let s = merge_with_defaults(json!({"secs": {"pts": true, "asc": false}}));
+        assert!(s.secs["pts"] && !s.secs["asc"]);
+    }
+
+    #[test]
+    fn a_damaged_file_still_starts_and_keeps_what_can_be_read() {
+        let good = merge_with_defaults(v014(&["zone", "skills"], &[panel(1, &["pts"], 20)], json!({"main": panel(1, &["miss"], 500), "panels": []}), json!({})));
+        for bad in [Value::Null, json!(3), json!("x"), json!([]), json!([[null]]), json!({}), json!({"zone": {"a": 1}, "main": []})] {
+            for key in ["when", "alt", "panels", "secs", "order", "w", "input", "perInput", "x", "rw", "hfs", "gx"] {
+                let mut raw = v014(&["zone", "skills"], &[panel(1, &["pts"], 20)], Value::Null, json!({}));
+                raw[key] = bad.clone();
+                let s = merge_with_defaults(raw);
+                assert_eq!((s.theme.as_str(), s.log_path.as_deref()), ("vaal", Some("X:/Client.txt")), "{key} = {bad}");
+                assert_ne!(s.input, "new", "{key} = {bad} : surtout pas remis a neuf");
+                assert_eq!(again(&s), s, "{key} = {bad}");
+            }
+            // Au nouveau format : ce qui est affiche ne bouge pas.
+            for key in ["confs", "place", "haide"] {
+                let mut raw = serde_json::to_value(&good).unwrap();
+                raw[key] = bad.clone();
+                assert_eq!(disposition::conf_of(&merge_with_defaults(raw)), disposition::conf_of(&good), "{key} = {bad}");
+            }
+            // Une configuration abimee s'en va seule.
+            let mut raw = serde_json::to_value(&good).unwrap();
+            raw["confs"]["pad/town"] = bad.clone();
+            raw["confs"]["pirate"] = json!(good.confs["mouse/map"]);
+            let s = merge_with_defaults(raw);
+            assert_eq!(s.confs.keys().collect::<Vec<_>>(), ["mouse/map", "mouse/town"]);
+            assert_eq!(s.confs["mouse/map"], good.confs["mouse/map"]);
+        }
+        // La commande perdue se retrouve : c'est celle dont la configuration n'attend pas.
+        let mut raw = serde_json::to_value(&good).unwrap();
+        raw["input"] = json!(12);
+        assert_eq!(merge_with_defaults(raw), good);
+    }
+
+    #[test]
+    fn the_active_configuration_never_waits() {
+        let good = merge_with_defaults(v014(&["zone"], &[], Value::Null, json!({})));
+        let mut raw = serde_json::to_value(&good).unwrap();
+        raw["confs"]["pad/map"] = json!(good.confs["pad/town"]);
+        assert_eq!(merge_with_defaults(raw), good);
+    }
+
+    #[test]
+    fn decimal_places_are_rounded_not_forgotten() {
+        let s = merge_with_defaults(json!({"x": -10.6, "y": 20.0, "rw": 300.4, "pw": 420.5}));
+        assert_eq!((s.x, s.y, s.rw, s.pw), (Some(-11), Some(20), Some(300), 421));
     }
     use serde_json::json;
 
@@ -525,7 +866,7 @@ mod tests {
         let s = merge_with_defaults(json!({}));
         assert_eq!((s.mode.as_str(), s.lang.as_str(), s.hold), ("line", "us", 12));
         assert!(!s.secs["time"] && s.secs["zone"] && s.secs["lore"]);
-        assert_eq!(s.order, ["zone", "miss", "build", "skills", "pts", "adv", "lore", "time"]);
+        assert_eq!(s.order, ["zone", "miss", "build", "skills", "pts", "asc", "adv", "lore", "time"]);
         assert_eq!((s.theme.as_str(), s.bg.as_str(), s.frame.as_str(), s.fs, s.alpha), ("exile", "muraille", "tresse", 15, 100));
         assert_eq!((s.anchor.as_str(), s.vanchor.as_str(), s.pop.as_str()), ("left", "top", "up"));
         assert!(s.ontop && !s.lock && s.auto_check_updates && s.log_path.is_none());
@@ -594,7 +935,8 @@ mod tests {
     fn merge_ignores_garbage() {
         let s = merge_with_defaults(json!({"fs":"gros","order":"x","secs":null,"mode":"hologramme","lang":"de","ev":{"zone":"boum","inconnu":"hl"},"w":{"zone":"large","pirate":50},"champInconnu":1,"alpha":-5,"hold":9999}));
         let d = Settings::default();
-        assert_eq!((s.fs, &s.order, &s.secs, &s.mode, &s.lang), (d.fs, &d.order, &d.secs, &d.mode, &d.lang));
+        assert_eq!((s.fs, &s.order, &s.mode, &s.lang), (d.fs, &d.order, &d.mode, &d.lang));
+        assert_eq!(s.confs["pad/town"].main.secs, d.secs);
         assert_eq!(s.ev, d.ev);
         assert!(s.w.is_empty());
         assert!((10..=100).contains(&s.alpha) && s.hold <= 120);
@@ -606,12 +948,12 @@ mod tests {
     fn merge_adds_new_sections_to_saved_order() {
         let s = merge_with_defaults(json!({"order":["time","zone","miss","build","adv"]}));
         // Une section nouvelle se range apres celle qui la precede d'habitude, pas au bout.
-        assert_eq!(s.order, ["time", "zone", "miss", "build", "skills", "pts", "adv", "lore"]);
+        assert_eq!(s.order, ["time", "zone", "miss", "build", "skills", "pts", "asc", "adv", "lore"]);
         let s = merge_with_defaults(json!({"order":["zone","miss","build","adv","lore","time"]}));
-        assert_eq!(s.order, ["zone", "miss", "build", "skills", "pts", "adv", "lore", "time"]);
+        assert_eq!(s.order, ["zone", "miss", "build", "skills", "pts", "asc", "adv", "lore", "time"]);
         assert!(s.secs["pts"]);
         let s = merge_with_defaults(json!({"order":["zone","zone","pirate","miss"]}));
-        assert_eq!(s.order, ["zone", "miss", "build", "skills", "pts", "adv", "lore", "time"]);
+        assert_eq!(s.order, ["zone", "miss", "build", "skills", "pts", "asc", "adv", "lore", "time"]);
     }
 
     #[test]
@@ -675,5 +1017,22 @@ mod tests {
             assert!(v.get(k).is_some(), "champ {k} absent");
         }
         assert_eq!(merge_with_defaults(v), Settings::default(), "aller-retour");
+    }
+
+    /// A la main, sur une copie d'un vrai fichier : `REGLAGES=... cargo test vrai_fichier -- --ignored --nocapture`.
+    #[test]
+    #[ignore]
+    fn vrai_fichier() {
+        let Ok(path) = std::env::var("REGLAGES") else { return };
+        let raw: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+        let s = merge_with_defaults(raw.clone());
+        assert_eq!(again(&s), s);
+        let new = serde_json::to_value(&s).unwrap();
+        let moved: Vec<&String> = raw.as_object().unwrap().iter().filter(|(k, v)| new.get(*k) != Some(*v)).map(|(k, _)| k).collect();
+        println!("changes a la racine : {moved:?}");
+        println!("{}/{} {:?}", s.input, s.place, shown(&disposition::conf_of(&s)));
+        for (k, c) in &s.confs {
+            println!("{k} {:?}", shown(c));
+        }
     }
 }
