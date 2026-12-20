@@ -238,8 +238,11 @@ describe('rendu par cran (un seul moteur)', () => {
     expect(txt(z)).toContain('Acte 1');
     expect(txt(z)).toContain('sous-niveau');
     expect(z).toMatch(/class="gauge/);
-    expect(txt(r('miss', 'full').html)).toContain('Boss optionnel');
-    expect(r('miss', 'full').more).toBe('+2');
+    // a ne pas rater : tout, cote a cote, jamais de « +N »
+    const m = r('miss', 'full');
+    for (const s of ['Beira de la Meute', 'Boss optionnel', 'Trois pierres', 'Les trois', 'Coffre']) expect(txt(m.html)).toContain(s);
+    expect(m.html.match(/class="it"/g)).toHaveLength(3);
+    expect(m.more || '').toBe('');
     expect(txt(r('build', 'full').html)).toContain('dans 2 niveaux · palier 3/14');
     expect(txt(r('pts', 'full').html)).toContain('15% de dégâts');
     expect(txt(r('pts', 'full').html)).toContain('Attack Speed');

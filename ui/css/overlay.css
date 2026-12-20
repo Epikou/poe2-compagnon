@@ -160,6 +160,16 @@ body.line .sec[data-sec=zone].fold2 .body{display:none}
 body.line .sec .l1,body.line .sec .l2{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 body.line .sec .l1{line-height:1.25}
 body.line .sec .l2{font-size:.8em;line-height:1.25}
+/* à ne pas rater, étendu : tous les éléments côte à côte ; chacun cède sa part, son texte défile (marquee.js), ses boutons restent visibles */
+body.line .its{display:flex;align-items:center}
+body.line .it{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:.4em}
+body.line .it+.it{margin-left:.6em;padding-left:.6em;border-left:1px solid var(--line)}
+body.line .itx{flex:0 1 auto;min-width:0}
+body.line .it .l1,body.line .it .l2{text-overflow:clip}
+body.line .it .tip{max-width:none}body.line .it .tip .tx{flex:none}
+body.line .sec[data-sec=miss][data-d=full]:has(.it:nth-child(2)){--smax:40em}
+body.line .sec[data-sec=miss][data-d=full]:has(.it:nth-child(3)){--smax:60em}
+body.line .sec[data-sec=miss][data-d=full]:has(.it:nth-child(4)){--smax:80em}
 body.line .sec[data-sec=adv][data-d=full] .body{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.92em;line-height:1.22}
 .sec[data-sec=lore]{cursor:pointer}
 

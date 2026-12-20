@@ -177,7 +177,8 @@ function measure(shown, free = false) {
     const soft = !RIGID.includes(e.dataset.sec) && e.dataset.d !== 'compact' && !e.classList.contains('ico');
     // une astuce garde toujours sa recompense entiere : le plancher la compte, avec un peu de description
     const rw = e.querySelector('.tip .rw')?.getBoundingClientRect().width || 0;
-    return soft ? Math.min(nat[i], Math.ceil(nat[i] - body + Math.min(body, Math.max(C.fs * 5, rw + C.fs * 3.5)))) : nat[i];
+    const n = e.querySelectorAll('.it').length || 1; // plusieurs elements cote a cote : un plancher pour chacun
+    return soft ? Math.min(nat[i], Math.ceil(nat[i] - body + Math.min(body, Math.max(C.fs * 5 * n, rw + C.fs * 3.5)))) : nat[i];
   });
   let wants = nat;
   if (free) { B.classList.add('free'); wants = shown.map((e) => Math.ceil(e.getBoundingClientRect().width) + 1); }
@@ -264,9 +265,10 @@ win.addEventListener('mouseleave', () => { hovering = false; });
 const resetMarquee = startMarquee(
   // En barre : chaque texte coupe (au cran etendu, chacune des deux lignes) ; en panneau : la colonne entiere.
   () => (C?.mode === 'line'
-    ? [...secs.querySelectorAll('.sec:not(.empty):not(.ico) .body')].flatMap((b) => { const ls = [...b.querySelectorAll('.l1,.l2')]; return (ls.length ? ls : [b]).map((el) => ({ el, axis: 'x' })); })
+    ? [...secs.querySelectorAll(`.sec:not(.empty):not(.ico)${C.scroll ? '' : '[data-sec=miss][data-d=full]'} .body`)].flatMap((b) => { const ls = [...b.querySelectorAll('.l1,.l2')]; return (ls.length ? ls : [b]).map((el) => ({ el, axis: 'x' })); })
     : [{ el: secs, axis: 'y', sign: C?.pdir === 'up' ? -1 : 1 }]),
-  () => !!C?.scroll && !hovering && !dragCb && (!popup || popup === 'menu' || popup === 'tuto'),
+  // A ne pas rater, en barre etendue : le texte coupe defile toujours, meme sans l'option.
+  () => (!!C?.scroll || C?.mode === 'line') && !hovering && !dragCb && (!popup || popup === 'menu' || popup === 'tuto'),
 );
 
 // ---------- taille de la fenetre native : toujours celle du contenu ----------

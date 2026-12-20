@@ -193,7 +193,8 @@ const R = {
       if (o.line) return { html: `<span class="tip">${tipHtml(items[0])}${acts(items[0], 0)}</span>`, more: rest };
       return { html: items.map((x, i) => `<div class="item">${tipHtml(x)}${acts(x, i)}</div>`).join('') };
     }
-    if (o.line) return { html: two(`<span class="tip">${tipHtml(items[0])}${acts(items[0], 0)}</span>`, esc(items[0].detail)), more: rest };
+    // Etendu en barre : tout, cote a cote ; un texte coupe defile dans sa colonne, les boutons restent visibles.
+    if (o.line) return { html: `<div class="its">${items.map((x, i) => `<div class="it"><div class="itx">${two(`<span class="tip">${tipHtml(x)}</span>`, esc(x.detail))}</div>${acts(x, i)}</div>`).join('')}</div>` };
     return { html: title(o, 'miss') + tipsHtml(items, acts) };
   },
 
@@ -396,7 +397,6 @@ export function render(root, vm, settings, ui = {}) {
     else {
       setHtml(body, r.html);
       if (more) more.textContent = r.more;
-      if (name === 'miss' && r.more) hidden = vm.miss.items.length - 1;
     }
   }
 
