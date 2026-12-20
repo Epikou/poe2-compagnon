@@ -31,13 +31,15 @@ Le Compagnon POE2 s'affiche par-dessus **Path of Exile 2** et te dit l'essentiel
 
 Une barre discrète, un grand panneau, ou plusieurs panneaux placés où tu veux. Six thèmes, douze textures, six cadres, et tes propres couleurs.
 
+Tu as une disposition **à la manette** et une autre **au clavier et à la souris** : le compagnon passe de l'une à l'autre quand tu branches ou débranches la manette. Au premier lancement, tout est calculé pour la taille de ton écran.
+
 <p align="center"><img src="images/themes.webp" alt="Le même panneau dans quatre thèmes : Exilé, Reliquaire, Vaal et Givre" width="100%"></p>
 
 ## Tes personnages, ton build
 
 - Chaque personnage garde **son build** et, si tu veux, **ses propres réglages**.
 - Un build est fourni pour **chacune des 10 classes**, résumé d'un guide public et crédité à son auteur.
-- Tu as déjà le tien ? Colle son code **Path of Building** dans l'onglet *Personnages*.
+- Tu as déjà le tien ? Colle le lien de ton personnage **poe.ninja** (ou un code **Path of Building**) dans l'onglet *Personnages*.
 
 <p align="center"><img src="images/reglages.webp" alt="Les réglages : liste des personnages et choix de l'apparence" width="100%"></p>
 
@@ -51,7 +53,7 @@ Tu as passé un dialogue trop vite ? Toute ton aventure reste à relire, ou à r
 
 1. Télécharge **`Compagnon-POE2_…_x64-setup.exe`** depuis la [dernière version](https://github.com/Epikou/poe2-compagnon/releases/latest).
 2. Lance-le. Windows peut afficher « Windows a protégé votre ordinateur », car le programme n'a pas de certificat payant : clique sur *Informations complémentaires*, puis *Exécuter quand même*.
-3. Démarre le jeu en **fenêtré sans bordure**. Le compagnon trouve le journal du jeu et te guide pour la suite.
+3. Démarre le jeu en **plein écran fenêtré** ou en **fenêtré** (en plein écran, il se réduit dès que le compagnon s'ouvre). Le compagnon trouve le journal du jeu et te guide pour la suite.
 
 Les mises à jour suivantes se font d'un clic, depuis l'onglet *À propos*.
 
@@ -59,9 +61,9 @@ Les mises à jour suivantes se font d'un clic, depuis l'onglet *À propos*.
 
 | Boutons | Action |
 |---|---|
-| **Start + Select** (Options + Create) | Ouvrir les réglages, puis revenir au jeu |
+| **Start + Select** (Options + Create) | Prendre les commandes du compagnon, puis revenir au jeu |
 | **L3 + R3** | Afficher ou masquer le compagnon |
-| **Croix ou stick gauche** | Se déplacer dans les réglages |
+| **Croix ou stick gauche** | Passer de bouton en bouton, dans les panneaux et les réglages |
 | **A / ✕** et **B / ○** | Valider, revenir au jeu |
 | **L2 / R2** et **L1 / R1** | Changer de panneau, changer d'onglet |
 
@@ -90,7 +92,7 @@ Un problème, une idée ? [Ouvre un ticket](https://github.com/Epikou/poe2-compa
 
 It only reads the game's `Client.txt` log, read-only. It never reads game memory, changes game files or sends input to the game.
 
-[Download the latest version](https://github.com/Epikou/poe2-compagnon/releases/latest), run the installer, and play in borderless windowed mode.
+[Download the latest version](https://github.com/Epikou/poe2-compagnon/releases/latest), run the installer, and play in windowed fullscreen or windowed mode.
 
 ## Crédits
 
