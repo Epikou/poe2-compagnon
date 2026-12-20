@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="images/banniere.webp" alt="Compagnon POE2: a status bar and help panels shown on top of Path of Exile 2" width="100%">
+  <img src="images/en/banner.webp" alt="Compagnon POE2: a status bar and help panels shown on top of Path of Exile 2" width="100%">
 </p>
 
 <p align="center">
@@ -33,7 +33,7 @@ A discreet bar, one large panel, or several panels placed wherever you like. Six
 
 You get one layout for **controller** and another for **mouse and keyboard**: the companion switches between them when you plug in or unplug the controller. On first launch, everything is sized for your screen.
 
-<p align="center"><img src="images/themes.webp" alt="The same panel in four themes: Exile, Reliquary, Vaal and Frost" width="100%"></p>
+<p align="center"><img src="images/en/themes.webp" alt="The same panel in four themes: Exile, Reliquary, Vaal and Frost" width="100%"></p>
 
 ## Your characters, your build
 
@@ -41,15 +41,13 @@ You get one layout for **controller** and another for **mouse and keyboard**: th
 - A build is included for **each of the 10 classes**, summarised from a public guide and credited to its author.
 - Already have one? Paste your character's **poe.ninja** link (or a **Path of Building** code) in the *Characters* tab.
 
-<p align="center"><img src="images/reglages.webp" alt="The settings: character list and appearance options" width="100%"></p>
+<p align="center"><img src="images/en/settings.webp" alt="The settings: character list and appearance options" width="100%"></p>
 
 ## The story, whenever you want
 
 Skipped a dialogue too quickly? Your whole adventure stays there to read or listen to again, chapter by chapter or act by act.
 
-<p align="center"><img src="images/histoire.webp" alt="The story window, with a play button for each chapter" width="430"></p>
-
-<p align="center"><sub>The screenshots show the French interface. The app is also available in English and Spanish.</sub></p>
+<p align="center"><img src="images/en/story.webp" alt="The story window, with a play button for each chapter" width="430"></p>
 
 ## Installation
 
