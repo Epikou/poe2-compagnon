@@ -1,0 +1,617 @@
+{
+ "act": 2,
+ "note": "Récits du compagnon (docs/histoire/recits-actes-1-a-4.md). Français seulement pour l'instant.",
+ "zones": {
+  "g2_1": {
+   "tips": [],
+   "chapter": {
+    "title": {
+     "fr": "Vers l'est"
+    },
+    "short": {
+     "fr": "Oriana a fui vers l'est avec la Graine ; tu suis sa piste."
+    },
+    "long": {
+     "fr": "Géonor est mort, mais Ogham n'est pas sauvé. La comtesse Oriana l'a abandonné en plein combat et s'est enfuie avec la Graine. La piste mène vers l'est, aux plaines du Vastiri. L'Encapuchonné voyage avec toi. Il compte sur les Maraketh, un peuple de caravanes qui ne plaisante pas avec l'honneur. L'une d'elles est arrêtée sur la route."
+    }
+   }
+  },
+  "g2_10_1": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Tinker's Tools (if you missed Renly's in Act 1)",
+      "es": "Herramientas del Chapucero (si faltó en el acto 1)",
+      "fr": "Outils du Bricoleur (si oubliés à l'acte 1)"
+     },
+     "reward": {
+      "us": "unlocks the salvage bench",
+      "es": "banco de reciclaje",
+      "fr": "établi de récupération"
+     },
+     "detail": {
+      "us": "Only there if you never brought Renly his tools; otherwise the chest is empty.",
+      "es": "Solo si nunca llevaste sus herramientas a Renly; si no, cofre vacío.",
+      "fr": "Présents seulement si tu n'as jamais rapporté ses outils à Renly ; sinon coffre vide."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Faridun War Cache",
+      "es": "Alijo de guerra faridun",
+      "fr": "Cache de guerre faridun"
+     },
+     "reward": {
+      "us": "Artificer's Orb",
+      "es": "Orbe de artífice",
+      "fr": "Orbe d'artificier"
+     },
+     "detail": {
+      "us": "An optional cache somewhere in the quarry.",
+      "es": "Un alijo opcional en algún lugar de la cantera.",
+      "fr": "Une cache facultative quelque part dans la carrière."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La carrière"
+    },
+    "short": {
+     "fr": "La caravane des Arduras t'a pris à bord ; première piste, cette carrière."
+    },
+    "long": {
+     "fr": "Tu as dégagé la route, et la caravane des Arduras t'a fait une place à bord. La Sekhema Asala la dirige. Son peuple a juré de contenir la Corruption partout où elle reparaît, et elle est revenue : les morts se lèvent, les bêtes changent. Oriana s'est trouvé des alliés dans le désert. La première piste est cette carrière, aux mains des Faridun."
+    }
+   }
+  },
+  "g2_10_2": {
+   "tips": [],
+   "chapter": {
+    "title": {
+     "fr": "La mine"
+    },
+    "short": {
+     "fr": "Les galeries de la mine descendent plus bas, et les Faridun y cachent quelque chose."
+    },
+    "long": {
+     "fr": "Les Faridun sont les enfants que les Maraketh abandonnaient au désert. Ils ont survécu, et ils n'ont pas pardonné. Dans leur carrière, la maladie est partout et le travail n'a jamais cessé. Les galeries descendent plus bas encore. Ce que les Faridun y gardent, personne au-dehors ne le sait."
+    }
+   }
+  },
+  "g2_3a": {
+   "tips": [],
+   "chapter": {
+    "title": {
+     "fr": "Les Portes"
+    },
+    "short": {
+     "fr": "Asala veut arrêter les Faridun avant Deshar ; il faut passer ces portes."
+    },
+    "long": {
+     "fr": "Dans la mine, tu as libéré Risu, une Faridun enfermée par les siens. Elle dit qu'une comtesse étrangère a relevé leur ancien meneur, Jamanra, et leur a amené la Bête. Ils la nourrissent avec les morts honorés des Maraketh. Asala veut les arrêter avant qu'ils ne souillent Deshar, la cité des défunts. Il faut d'abord passer ces portes."
+    }
+   }
+  },
+  "g2_3": {
+   "tips": [],
+   "chapter": {
+    "title": {
+     "fr": "Les Portes"
+    },
+    "short": {
+     "fr": "Asala veut arrêter les Faridun avant Deshar ; il faut passer ces portes."
+    },
+    "long": {
+     "fr": "Dans la mine, tu as libéré Risu, une Faridun enfermée par les siens. Elle dit qu'une comtesse étrangère a relevé leur ancien meneur, Jamanra, et leur a amené la Bête. Ils la nourrissent avec les morts honorés des Maraketh. Asala veut les arrêter avant qu'ils ne souillent Deshar, la cité des défunts. Il faut d'abord passer ces portes."
+    }
+   }
+  },
+  "g2_2": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Balbala, behind the Ancient Seal",
+      "es": "Balbala, tras el sello antiguo",
+      "fr": "Balbala, derrière le sceau antique"
+     },
+     "reward": {
+      "us": "1st Ascendancy trial",
+      "es": "1.ª prueba de Ascendencia",
+      "fr": "1re épreuve d'Ascendance"
+     },
+     "detail": {
+      "us": "Hidden boss off the path. Her Barya opens the Trial of the Sekhemas.",
+      "es": "Jefa oculta, fuera del camino. Su Barya abre la Prueba de las Sekhemas.",
+      "fr": "Boss caché, hors du chemin. Sa Barya ouvre l'Épreuve des Sekhemas."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le passage"
+    },
+    "short": {
+     "fr": "Les Portes sont closes : Risu propose un passage secret."
+    },
+    "long": {
+     "fr": "Les Portes d'Halani sont closes, et on ne les prendra pas de front. Risu a proposé un autre chemin. Autrefois, une femme nommée Balbala a trahi les Maraketh en empruntant ce passage. Les Faridun s'en transmettent le secret depuis des générations. Asala se méfie. Si Risu ment, tu le sauras avant tout le monde."
+    }
+   }
+  },
+  "g2_5_1": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Shrine of Bones, at the giant skull",
+      "es": "Altar de huesos, en el cráneo gigante",
+      "fr": "Autel d'ossements, au crâne géant"
+     },
+     "reward": {
+      "us": "uncut support gem",
+      "es": "gema de apoyo en bruto",
+      "fr": "gemme de soutien brute"
+     },
+     "detail": {
+      "us": "Marked on the zone map.",
+      "es": "Marcado en el mapa de la zona.",
+      "fr": "Indiqué sur la carte de la zone."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "The Lightless Passage",
+      "es": "El Pasaje sin luz",
+      "fr": "Le Passage sans-lumière"
+     },
+     "reward": {
+      "us": "Abyss crafting",
+      "es": "artesanía del Abismo",
+      "fr": "artisanat des Abysses"
+     },
+     "detail": {
+      "us": "Leads to the Well of Souls, an optional quest.",
+      "es": "Lleva al Pozo de las Almas, una misión opcional.",
+      "fr": "Mène au Puits des Âmes, une quête facultative."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les défenses d'Ekbab"
+    },
+    "short": {
+     "fr": "Pour refaire le Cor du Vastiri, il faut les défenses d'Ekbab."
+    },
+    "long": {
+     "fr": "Jamanra s'est réfugié derrière une tempête que nul ne peut traverser. Zarka, la conteuse, connaît un remède : le Cor du Vastiri, qui commandait aux vents. Il faut le refaire. Pour cela, elle demande des défenses de mastodonte, celles d'Ekbab, la monture d'une héroïne de légende. Les géants viennent mourir ici depuis toujours."
+    }
+   }
+  },
+  "g2_5_2": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Sun Clan Relic, dropped by monsters",
+      "es": "Reliquia del clan del Sol, de los monstruos",
+      "fr": "Relique du clan du Soleil, sur les monstres"
+     },
+     "reward": {
+      "us": "for the Titans' altar",
+      "es": "para el altar de los Titanes",
+      "fr": "pour l'autel des Titans"
+     },
+     "detail": {
+      "us": "Kill what you meet on the way to the boss: it ends up dropping.",
+      "es": "Mata lo que encuentres de camino al jefe: acaba cayendo.",
+      "fr": "Tue ce que tu croises en allant au boss : elle finit par tomber."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les fosses"
+    },
+    "short": {
+     "fr": "Les défenses d'Ekbab reposent au fond de ces fosses."
+    },
+    "long": {
+     "fr": "Les Hommes perdus vivent parmi les os, et ils ne laissent passer personne. Tu as franchi leurs terres malgré eux. Les restes d'Ekbab reposent au fond de ces fosses, avec ceux de tout son troupeau. Il te faut ses défenses pour le Cor. Dans ce désert, les morts qu'on dérange ont pris l'habitude de se relever."
+    }
+   }
+  },
+  "g2_4_1": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Kabala, in a pit in the middle of the zone",
+      "es": "Kabala, en un foso en medio de la zona",
+      "fr": "Kabala, dans une fosse au milieu de la zone"
+     },
+     "reward": {
+      "us": "+2 weapon set points",
+      "es": "+2 ptos. conjunto de armas",
+      "fr": "+2 pts d'ensemble d'armes"
+     },
+     "detail": {
+      "us": "Optional boss underground; the pit is marked. Use the book she drops.",
+      "es": "Jefa opcional bajo tierra; el foso está marcado. Usa el libro.",
+      "fr": "Boss facultatif sous terre ; la fosse est indiquée. Utilise le livre qu'elle laisse."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Kabala Clan Relic, dropped by monsters",
+      "es": "Reliquia del clan Kabala, de los monstruos",
+      "fr": "Relique du clan Kabala, sur les monstres"
+     },
+     "reward": {
+      "us": "for the Titans' altar",
+      "es": "para el altar de los Titanes",
+      "fr": "pour l'autel des Titans"
+     },
+     "detail": {
+      "us": "Dropped by Keth's monsters. Keep it for the Valley of the Titans.",
+      "es": "La sueltan los monstruos de Keth. Guárdala para el Valle de los Titanes.",
+      "fr": "Elle tombe des monstres de Keth. Garde-la pour la Vallée des Titans."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Abandoned Shrine",
+      "es": "Santuario abandonado",
+      "fr": "Sanctuaire abandonné"
+     },
+     "reward": {
+      "us": "magic amulet",
+      "es": "amuleto mágico",
+      "fr": "amulette magique"
+     },
+     "detail": {
+      "us": "Through the door of an intact building. Monsters ambush you from the sand.",
+      "es": "Por la puerta de un edificio intacto. Surgen monstruos de la arena.",
+      "fr": "Par la porte d'un bâtiment intact. Des monstres surgissent du sable."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La cité des eaux"
+    },
+    "short": {
+     "fr": "L'essence de l'eau serait cachée à Keth, l'ancienne capitale ensablée."
+    },
+    "long": {
+     "fr": "Une tempête protège Jamanra, et seul le Cor du Vastiri peut la dissiper. Pour le refaire, Zarka a besoin de l'essence de l'eau. Elle la croit cachée à Keth. C'était la capitale des Maraketh, une ville de jardins et de rivières. Le sable a tout recouvert. Les serpents sont restés."
+    }
+   }
+  },
+  "g2_4_2": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Golden chest, in a sunken area",
+      "es": "Cofre dorado, en una zona hundida",
+      "fr": "Coffre doré, dans une zone en contrebas"
+     },
+     "reward": {
+      "us": "uncut spirit gem",
+      "es": "gema de espíritu en bruto",
+      "fr": "gemme d'esprit brute"
+     },
+     "detail": {
+      "us": "Coming close sets off a swarm of gilded scarabs.",
+      "es": "Acercarte desata un enjambre de escarabajos dorados.",
+      "fr": "T'en approcher déclenche une nuée de scarabées dorés."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Gilded Beetle, in a long hallway",
+      "es": "Escarabajo dorado, en un pasillo largo",
+      "fr": "Scarabée orné, dans un long couloir"
+     },
+     "reward": {
+      "us": "a guaranteed jewel",
+      "es": "una joya garantizada",
+      "fr": "un joyau garanti"
+     },
+     "detail": {
+      "us": "A unique rare monster: ruby, emerald or sapphire.",
+      "es": "Un monstruo raro único: rubí, esmeralda o zafiro.",
+      "fr": "Un monstre rare unique : rubis, émeraude ou saphir."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Sous le sable"
+    },
+    "short": {
+     "fr": "Sous les ruines de Keth, une ville entière dort encore."
+    },
+    "long": {
+     "fr": "Keth n'a pas disparu, elle s'est enfoncée. Sous les ruines que tu viens de traverser, il reste des rues, des places, des maisons fermées depuis des siècles. Le sanctuaire où dort l'essence de l'eau est plus bas encore. Les habitants n'ont jamais quitté leur ville."
+    }
+   }
+  },
+  "g2_4_3": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Elemental Offering",
+      "es": "Ofrenda elemental",
+      "fr": "Offrande élémentaire"
+     },
+     "reward": {
+      "us": "resistance ring",
+      "es": "anillo de resistencia",
+      "fr": "anneau de résistance"
+     },
+     "detail": {
+      "us": "Two-door room with a checkpoint. Pick fire, cold or lightning.",
+      "es": "Sala de dos puertas con punto de control. Fuego, frío o rayo.",
+      "fr": "Salle à deux portes avec point de contrôle. Feu, froid ou foudre au choix."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Guarded Sarcophagus",
+      "es": "Sarcófago custodiado",
+      "fr": "Sarcophage protégé"
+     },
+     "reward": {
+      "us": "uncut gem",
+      "es": "gema en bruto",
+      "fr": "gemme brute"
+     },
+     "detail": {
+      "us": "The terracotta warriors around it come alive when you touch it.",
+      "es": "Los guerreros de terracota cobran vida cuando lo tocas.",
+      "fr": "Les guerriers de terre cuite autour s'animent quand tu y touches."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le sanctuaire"
+    },
+    "short": {
+     "fr": "L'essence de l'eau est là, et on l'atteint par les autels."
+    },
+    "long": {
+     "fr": "Tu as traversé la ville morte jusqu'à ses lieux de culte. Zarka t'a dit ce qu'elle savait, et c'est peu : l'essence de l'eau est là, et on l'atteint par les autels. Les récits de son peuple n'en disent pas plus. Pour une conteuse, c'est étrange. Comme si quelqu'un avait choisi d'oublier."
+    }
+   }
+  },
+  "g2_6": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Relic altar: place both clan relics",
+      "es": "Altar de reliquias: coloca las dos reliquias",
+      "fr": "Autel des reliques : pose les deux reliques de clan"
+     },
+     "reward": {
+      "us": "+1 charm slot",
+      "es": "+1 hueco de amuleto",
+      "fr": "+1 emplacement de charme"
+     },
+     "detail": {
+      "us": "Relics from Keth and the Bone Pits. The extra charm bonus can be changed.",
+      "es": "Reliquias de Keth y de las Fosas. El bono extra se puede cambiar.",
+      "fr": "Reliques de Keth et des Fosses à ossements. Le bonus de charme en plus est modifiable."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les géants"
+    },
+    "short": {
+     "fr": "Le premier feu est gardé dans cette vallée ; tu es l'émissaire d'Asala."
+    },
+    "long": {
+     "fr": "Pour refaire le Cor et lever la tempête de Jamanra, il faut aussi un feu, le tout premier. Il est gardé dans cette vallée. Un vieux pacte interdit à Asala de venir le réclamer. Tu es donc son émissaire, et elle t'a conseillé de ne pas t'attarder. Ici, les collines ont des visages."
+    }
+   }
+  },
+  "g2_7": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "The Titan's sword, in an impaled head",
+      "es": "La espada del Titán, en una cabeza empalada",
+      "fr": "L'épée du Titan, dans une tête empalée"
+     },
+     "reward": {
+      "us": "a rune",
+      "es": "una runa",
+      "fr": "une rune"
+     },
+     "detail": {
+      "us": "Near a checkpoint: click it.",
+      "es": "Cerca de un punto de control: haz clic en ella.",
+      "fr": "Près d'un point de contrôle : clique dessus."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La grotte"
+    },
+    "short": {
+     "fr": "Trois sceaux activés, la montagne s'est ouverte sur le feu que tu cherches."
+    },
+    "long": {
+     "fr": "Trois sceaux fermaient le cœur de la vallée. Tu les as activés l'un après l'autre, et la montagne s'est ouverte. Une race de géants a vécu sur Wraeclast avant les hommes, et voici ce qu'il en reste. Le feu que Zarka t'a demandé brûle là-dedans. Il n'est sans doute pas seul."
+    }
+   }
+  },
+  "g2_8": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Final Letter, on the Fallen Dekhara",
+      "es": "Carta final, en la Dekhara caída",
+      "fr": "Lettre d'adieu, sur la Dekhara tombée"
+     },
+     "reward": {
+      "us": "+2 weapon set points",
+      "es": "+2 ptos. conjunto de armas",
+      "fr": "+2 pts d'ensemble d'armes"
+     },
+     "detail": {
+      "us": "A corpse in the zone. Bring the letter to Shambrin at the caravan.",
+      "es": "Un cadáver en la zona. Lleva la carta a Shambrin, en la caravana.",
+      "fr": "Un cadavre dans la zone. Rapporte la lettre à Shambrin, à la caravane."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "The Watchful Twins, in a bone arena",
+      "es": "Los Gemelos vigilantes, en una arena de huesos",
+      "fr": "Les Jumeaux vigilants, dans une arène d'ossements"
+     },
+     "reward": {
+      "us": "Djinn Barya",
+      "es": "Barya de djinn",
+      "fr": "Barya de djinn"
+     },
+     "detail": {
+      "us": "Optional, dangerous fight. The Barya is a key for the Trial of the Sekhemas.",
+      "es": "Combate opcional y peligroso. La Barya es una llave de la Prueba.",
+      "fr": "Combat facultatif et dangereux. La Barya est une clé de l'Épreuve des Sekhemas."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La cité des morts"
+    },
+    "short": {
+     "fr": "Le Cor a fait tomber la tempête : la route de Deshar est libre."
+    },
+    "long": {
+     "fr": "Zarka a assemblé le Cor du Vastiri. Elle le dit imparfait, mais il a suffi : tu l'as fait sonner, et la tempête est tombée. La route de Deshar est libre. Les Maraketh y offrent leurs morts au soleil, et les Faridun viennent les voler pour nourrir la Bête. Asala les prendra de flanc. Toi, tu montes par les tombes."
+    }
+   }
+  },
+  "g2_9_1": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Shifting Vases, in a storage room",
+      "es": "Vasijas inestables, en un almacén",
+      "fr": "Vases instables, dans une réserve"
+     },
+     "reward": {
+      "us": "uncut support gem",
+      "es": "gema de apoyo en bruto",
+      "fr": "gemme de soutien brute"
+     },
+     "detail": {
+      "us": "Looting the vases springs an ambush.",
+      "es": "Saquear las vasijas desata una emboscada.",
+      "fr": "Fouiller les vases déclenche une embuscade."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le deuil"
+    },
+    "short": {
+     "fr": "Les Faridun ont rompu la paix du chemin des morts."
+    },
+    "long": {
+     "fr": "Depuis toujours, les Maraketh montent ce chemin en portant leurs morts. On y marche lentement, et on n'y porte pas d'arme. Les Faridun ont rompu cette paix. Les défunts ne reposent plus, et certains barrent la route à ceux qui viennent les défendre. Les tours sont tout en haut."
+    }
+   }
+  },
+  "g2_9_2": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Shrine of the Sisters of Garukhan",
+      "es": "Santuario de las Hermanas de Garukhan",
+      "fr": "Sanctuaire des Sœurs de Garukhan"
+     },
+     "reward": {
+      "us": "+10% lightning resistance",
+      "es": "+10 % resist. al rayo",
+      "fr": "+10 % résist. foudre"
+     },
+     "detail": {
+      "us": "Click the shrine. After that, the statues of the zone attack you.",
+      "es": "Haz clic en el santuario. Después, las estatuas de la zona te atacan.",
+      "fr": "Clique sur le sanctuaire. Ensuite, les statues de la zone t'attaquent."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les cimes"
+    },
+    "short": {
+     "fr": "Au sommet de la nécropole, les Faridun volent les morts les plus honorés."
+    },
+    "long": {
+     "fr": "Voici le sommet de la nécropole. C'est ici, au plus près du ciel, que les Maraketh déposent ceux qu'ils honorent le plus. C'est donc ici que les Faridun viennent se servir. Chaque corps qu'ils emportent rend la Bête plus forte. Il faut que cela s'arrête aujourd'hui."
+    }
+   }
+  },
+  "g2_12": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Lots of monsters before the act boss",
+      "es": "Muchos monstruos antes del jefe del acto",
+      "fr": "Beaucoup de monstres avant le boss de l'acte"
+     },
+     "reward": {
+      "us": "good zone for XP",
+      "es": "buena zona de XP",
+      "fr": "bonne zone d'XP"
+     },
+     "detail": {
+      "us": "Worth a level or two here. Beware of getting surrounded on narrow bridges.",
+      "es": "Vale uno o dos niveles. No te dejes rodear en los puentes estrechos.",
+      "fr": "De quoi gagner un niveau ou deux. Ne te fais pas encercler sur les ponts étroits."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le Cuirassé"
+    },
+    "short": {
+     "fr": "Tu viens de sauter à bord de la caravane de guerre des Faridun."
+    },
+    "long": {
+     "fr": "Deshar est reprise, mais les Faridun sont déjà en marche. Leur caravane de guerre traverse le Vastiri. Risu l'a vue naître : elle devait offrir une vie meilleure à son peuple, et Jamanra en a fait une arme. Les Arduras l'ont rattrapée en pleine course. Tu viens de sauter à bord. Jamanra est devant, et la Bête avec lui."
+    }
+   }
+  }
+ }
+}

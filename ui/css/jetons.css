@@ -1,0 +1,62 @@
+/*! Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE */
+/* Jetons de la charte graphique (docs/design/charte.md), communs à la barre, au panneau et à la fenêtre des réglages.
+   Un thème ne fournit que ses sources (--t-fond, --t-accent) et ses couleurs de texte et d'état ; tout le reste se dérive plus bas.
+   Les mêmes couleurs sont dans js/look.js (un test vérifie l'accord). Textures, cadres et ornements sont posés par look.js. */
+@font-face{font-family:"Fontin SC";src:local("Fontin SmallCaps"),local("Fontin-SmallCaps"),local("Fontin SmallCaps Regular")}
+
+/* ---- 1. les six thèmes ---- */
+[data-theme]{ /* reliquaire : or terni et braises */
+  --t-fond:#120c08;--t-accent:#e0b86c;--text:#f3ead9;--dim:#beae93;--good:#9fd08a;--bad:#ff7a66;--mid:#f2b84e;--on-accent:#140d06;
+  --c-perm:var(--accent);--c-pick:#d8c9a8;--c-skill:var(--accent);
+  --title:"Cinzel","Palatino Linotype","Book Antiqua",Georgia,serif;
+  --ui:"Source Sans 3","Texte repli","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --recit:"Spectral","Palatino Linotype",Georgia,serif;
+  --radius:3px;--caps:normal;--track:.005em;--weight:500}
+[data-theme=givre]{--t-fond:#0a121c;--t-accent:#7fe0f2;--text:#eaf3fa;--dim:#9db3c6;--good:#7ff2b8;--bad:#ff8aa0;--mid:#ffd27a;--on-accent:#04121a;
+  --c-pick:#c6d8e6;--c-skill:#b9a2ff;--radius:2px}
+[data-theme=vaal]{--t-fond:#140506;--t-accent:#f0604a;--text:#f6e9dc;--dim:#c8ac9b;--good:#c9d27a;--bad:#ff9d8a;--mid:#f2b84e;--on-accent:#1a0503;
+  --c-perm:#f0b24a;--c-pick:#d9c2b0;--radius:0px}
+/* sobre : la sortie de secours — ni texture, ni cadre, ni ornement, ni Cinzel */
+[data-theme=sobre]{--t-fond:#0c0c0c;--t-accent:#ffffff;--text:#ffffff;--dim:#b4b4b4;--good:#5fd97a;--bad:#ff7373;--mid:#ffd24a;--on-accent:#000000;
+  --c-perm:#ffd24a;--c-pick:#ffffff;--c-skill:#7fd0ff;--radius:4px;--weight:600;
+  --title:"Source Sans 3","Texte repli","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+/* wraeclast : les codes de l'interface de POE1 — brun-noir, bronze, couleurs de rareté des objets */
+[data-theme=wraeclast]{--t-fond:#0e0b08;--t-accent:#b89f79;--text:#dcd5c6;--dim:#b7ad99;--good:#4ae63a;--bad:#f0624f;--mid:#ffff77;--on-accent:#0a0806;
+  --c-perm:#d8854a;--c-pick:#b9ad90;--c-skill:#2bb5ad;--radius:0px}
+/* exilé (défaut) : gris de muraille et gris chaud, les valeurs du client. Fenêtre de ton moyen : look.js ajuste l'accent affiché et les surfaces pleines */
+[data-theme=exile]{--t-fond:#605d58;--t-accent:#9b9892;--text:#f4f1ea;--dim:#dad6cf;--good:#6fcf6a;--bad:#fea292;--mid:#ffe36e;--on-accent:#0c0b09;
+  --c-perm:#d8854a;--c-pick:#b9ad90;--c-skill:#2bb5ad;--radius:2px}
+/* Fontin, seulement si elle est installée (classe posée par le script) ; sans elle, pas de fausses petites capitales */
+body.fontin :is([data-theme=wraeclast],[data-theme=exile]){
+  --ui:"Fontin SC","Source Sans 3","Texte repli","Segoe UI",serif;--title:"Fontin SC","Cinzel","Palatino Linotype",serif;--caps:small-caps;--track:.02em;--weight:400}
+/* option : les couleurs de rareté exactes du jeu, dans n'importe quel thème */
+body.gamecolors [data-theme]{--c-perm:#af6025;--c-pick:#aa9e82;--c-skill:#1ba29b}
+
+/* ---- 2. dérivées : le réglage de l'utilisateur (--accent-user, --win-user) remplace seulement la source ---- */
+[data-theme]{
+  --accent:var(--accent-user,var(--t-accent));
+  --win:var(--win-user,var(--t-fond));
+  --bg1:color-mix(in oklab,var(--win) 92%,white);
+  --bg2:color-mix(in oklab,var(--win) 70%,black);
+  --surface:color-mix(in oklab,var(--win) 88%,white);
+  --deep:color-mix(in oklab,var(--win) 70%,black);
+  --line:color-mix(in srgb,var(--accent) 24%,transparent);
+  --soft:color-mix(in srgb,var(--accent) 14%,transparent);
+  --bord:color-mix(in oklab,var(--accent) 45%,var(--win));
+  --metal-hi:color-mix(in oklab,var(--accent) 72%,white);
+  --metal:color-mix(in oklab,var(--accent) 82%,black);
+  --metal-lo:color-mix(in oklab,var(--accent) 40%,black);
+  --voile:color-mix(in srgb,var(--win) var(--tex-voile,38%),transparent);
+  /* filet extérieur à trois anneaux, 3 px en tout ; --rings-in : le même, tourné vers l'intérieur (fenêtres annexes, sans marge) */
+  --rings:0 0 0 1px #000,0 0 0 2px var(--bord),0 0 0 3px rgba(0,0,0,.75);
+  --rings-in:inset 0 0 0 1px #000,inset 0 0 0 2px var(--bord),inset 0 0 0 3px rgba(0,0,0,.75);
+  /* teinte de métal des cadres et des ornements */
+  --metal-grad:linear-gradient(135deg,var(--metal-hi),var(--metal) 30%,var(--metal-lo) 62%,var(--metal-hi));
+}
+/* fenêtre claire (teinte choisie par l'utilisateur, texte sombre) : les fonds dérivés restent proches de la teinte,
+   et les couleurs d'objet, faites pour un fond sombre, reprennent celles du texte. look.js compte sur ces valeurs pour garantir 7:1. */
+body.lightwin [data-theme]{
+  --bg2:color-mix(in oklab,var(--win) 92%,black);
+  --deep:color-mix(in oklab,var(--win) 90%,black);
+  --c-perm:var(--accent);--c-pick:var(--dim);--c-skill:var(--accent)}
+:root{--grain-k:"623558abaeea"}

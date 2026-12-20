@@ -1,0 +1,622 @@
+{
+ "name": "[1.0] Shaman BEAR Druid Build - League Starter to Endgame",
+ "author": "Ronarray",
+ "source": "https://mobalytics.gg/poe-2/builds/bear-druid-build-league-starter-to-endgame",
+ "steps": [
+  {
+   "level": 2,
+   "skill": {
+    "us": "Maul + Furious Slam + Volcano"
+   },
+   "detail": {
+    "us": "guide stage “Act 1-3” · Maul: Rapid Attacks I, Rage I · Furious Slam: Fist Of War I, Cold Attunement · Volcano: Overabundance I, Considered Casting",
+    "es": "etapa de la guía «Act 1-3» · Maul: Rapid Attacks I, Rage I · Furious Slam: Fist Of War I, Cold Attunement · Volcano: Overabundance I, Considered Casting",
+    "fr": "étape du guide « Act 1-3 » · Maul : Rapid Attacks I, Rage I · Furious Slam : Fist Of War I, Cold Attunement · Volcano : Overabundance I, Considered Casting"
+   }
+  },
+  {
+   "level": 6,
+   "skill": {
+    "us": "Shockwave Totem + Pounce"
+   },
+   "detail": {
+    "us": "guide stage “Act 1-3” · Shockwave Totem: Overabundance I, Urgent Totems I · Pounce: Rapid Attacks I, Mark For Death",
+    "es": "etapa de la guía «Act 1-3» · Shockwave Totem: Overabundance I, Urgent Totems I · Pounce: Rapid Attacks I, Mark For Death",
+    "fr": "étape du guide « Act 1-3 » · Shockwave Totem : Overabundance I, Urgent Totems I · Pounce : Rapid Attacks I, Mark For Death"
+   }
+  },
+  {
+   "level": 10,
+   "skill": {
+    "us": "Herald of Ash"
+   },
+   "detail": {
+    "us": "guide stage “Act 1-3” · Herald of Ash (spirit): Magnified Area II",
+    "es": "etapa de la guía «Act 1-3» · Herald of Ash (espíritu): Magnified Area II",
+    "fr": "étape du guide « Act 1-3 » · Herald of Ash (esprit) : Magnified Area II"
+   }
+  },
+  {
+   "level": 20,
+   "skill": {
+    "us": "Ascendancy: Druidic Champion + Turning of the Seasons"
+   },
+   "detail": {
+    "us": "guide stage “Act 1-3” · ascendancy order: Druidic Champion > Turning of the Seasons",
+    "es": "etapa de la guía «Act 1-3» · orden de ascendencia: Druidic Champion > Turning of the Seasons",
+    "fr": "étape du guide « Act 1-3 » · ordre d'ascendance : Druidic Champion > Turning of the Seasons"
+   }
+  },
+  {
+   "level": 46,
+   "skill": {
+    "us": "Rampage + Ferocious Roar + Ascendancy: Furious Wellspring"
+   },
+   "detail": {
+    "us": "guide stage “Act 4 - 6” · Rampage: Momentum, Efficiency II, Cold Attunement, Aftershock II · Ferocious Roar: Infernal Cry, Tireless, Raging Cry · Maul: Rapid Attacks II, Cold Attunement, Rage III · Furious Slam: Rapid Attacks II, Fist Of War II, Cold Attunement · ascendancy order: Druidic Champion > Furious Wellspring > Turning of the Seasons",
+    "es": "etapa de la guía «Act 4 - 6» · Rampage: Momentum, Efficiency II, Cold Attunement, Aftershock II · Ferocious Roar: Infernal Cry, Tireless, Raging Cry · Maul: Rapid Attacks II, Cold Attunement, Rage III · Furious Slam: Rapid Attacks II, Fist Of War II, Cold Attunement · orden de ascendencia: Druidic Champion > Furious Wellspring > Turning of the Seasons",
+    "fr": "étape du guide « Act 4 - 6 » · Rampage : Momentum, Efficiency II, Cold Attunement, Aftershock II · Ferocious Roar : Infernal Cry, Tireless, Raging Cry · Maul : Rapid Attacks II, Cold Attunement, Rage III · Furious Slam : Rapid Attacks II, Fist Of War II, Cold Attunement · ordre d'ascendance : Druidic Champion > Furious Wellspring > Turning of the Seasons"
+   }
+  },
+  {
+   "level": 52,
+   "skill": {
+    "us": "Walking Calamity"
+   },
+   "detail": {
+    "us": "guide stage “Act 4 - 6” · Walking Calamity: Elemental Armament II, Prolonged Duration II, Concentrated Area",
+    "es": "etapa de la guía «Act 4 - 6» · Walking Calamity: Elemental Armament II, Prolonged Duration II, Concentrated Area",
+    "fr": "étape du guide « Act 4 - 6 » · Walking Calamity : Elemental Armament II, Prolonged Duration II, Concentrated Area"
+   }
+  },
+  {
+   "level": 58,
+   "skill": {
+    "us": "Charge Regulation"
+   },
+   "detail": {
+    "us": "guide stage “Act 4 - 6” · Charge Regulation (spirit)",
+    "es": "etapa de la guía «Act 4 - 6» · Charge Regulation (espíritu)",
+    "fr": "étape du guide « Act 4 - 6 » · Charge Regulation (esprit)"
+   }
+  },
+  {
+   "level": 65,
+   "skill": {
+    "us": "Herald of Ice + Lunar Assault + Ascendancy: Reactive Growth"
+   },
+   "detail": {
+    "us": "guide stage “Early Endgame” · Herald of Ice (spirit): Magnified Area II, Cannibalism I, Clarity II · Lunar Assault: Bhatairs Vengeance, Prolonged Duration II, Freeze, Elemental Armament II · Maul: Rapid Attacks II, Mana Leech, Rage III · Walking Calamity: Elemental Armament II, Prolonged Duration II, Elemental Focus, Concentrated Area · Rampage: Momentum, Efficiency II, Cold Attunement, Burgeon II, Aftershock II · Furious Slam: Fist Of War II, Cold Attunement, Close Combat II, Rapid Attacks II, Aftershock II · ascendancy order: Druidic Champion > Furious Wellspring > Reactive Growth > Turning of the Seasons",
+    "es": "etapa de la guía «Early Endgame» · Herald of Ice (espíritu): Magnified Area II, Cannibalism I, Clarity II · Lunar Assault: Bhatairs Vengeance, Prolonged Duration II, Freeze, Elemental Armament II · Maul: Rapid Attacks II, Mana Leech, Rage III · Walking Calamity: Elemental Armament II, Prolonged Duration II, Elemental Focus, Concentrated Area · Rampage: Momentum, Efficiency II, Cold Attunement, Burgeon II, Aftershock II · Furious Slam: Fist Of War II, Cold Attunement, Close Combat II, Rapid Attacks II, Aftershock II · orden de ascendencia: Druidic Champion > Furious Wellspring > Reactive Growth > Turning of the Seasons",
+    "fr": "étape du guide « Early Endgame » · Herald of Ice (esprit) : Magnified Area II, Cannibalism I, Clarity II · Lunar Assault : Bhatairs Vengeance, Prolonged Duration II, Freeze, Elemental Armament II · Maul : Rapid Attacks II, Mana Leech, Rage III · Walking Calamity : Elemental Armament II, Prolonged Duration II, Elemental Focus, Concentrated Area · Rampage : Momentum, Efficiency II, Cold Attunement, Burgeon II, Aftershock II · Furious Slam : Fist Of War II, Cold Attunement, Close Combat II, Rapid Attacks II, Aftershock II · ordre d'ascendance : Druidic Champion > Furious Wellspring > Reactive Growth > Turning of the Seasons"
+   }
+  }
+ ],
+ "passives": [
+  {
+   "name": "Spell and Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Spell Damage"
+  },
+  {
+   "name": "Spell and Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Spell Damage"
+  },
+  {
+   "name": "Spell and Attack Damage",
+   "kind": "s",
+   "stat": "8% increased Spell Damage"
+  },
+  {
+   "name": "Spell and Attack Damage",
+   "kind": "s",
+   "stat": "8% increased Spell Damage"
+  },
+  {
+   "name": "Guardian of the Wilds",
+   "kind": "n",
+   "stat": "Gain 5% of Damage as Extra Damage of a random Element"
+  },
+  {
+   "name": "Life Regeneration and Damage",
+   "kind": "s",
+   "stat": "5% increased Damage"
+  },
+  {
+   "name": "Life Regeneration and Damage",
+   "kind": "s",
+   "stat": "5% increased Damage"
+  },
+  {
+   "name": "Damage",
+   "kind": "s",
+   "stat": "8% increased Damage"
+  },
+  {
+   "name": "Harbinger of Disaster",
+   "kind": "n",
+   "stat": "10% increased Damage"
+  },
+  {
+   "name": "Skill Speed while Shapeshifted",
+   "kind": "s",
+   "stat": "3% increased Skill Speed while Shapeshifted"
+  },
+  {
+   "name": "Primal Spirit",
+   "kind": "n",
+   "stat": "15% increased Physical Damage while Shapeshifted"
+  },
+  {
+   "name": "Mana Regeneration and Skill Speed",
+   "kind": "s",
+   "stat": "2% increased Skill Speed"
+  },
+  {
+   "name": "Mana Regeneration and Skill Speed",
+   "kind": "s",
+   "stat": "2% increased Skill Speed"
+  },
+  {
+   "name": "Bastion of the Forest",
+   "kind": "n",
+   "stat": "15% increased Armour"
+  },
+  {
+   "name": "Damage",
+   "kind": "s",
+   "stat": "8% increased Damage"
+  },
+  {
+   "name": "Damage",
+   "kind": "s",
+   "stat": "8% increased Damage"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "5% increased Attack Damage"
+  },
+  {
+   "name": "Personal Touch",
+   "kind": "n",
+   "stat": "20% increased Attack Damage"
+  },
+  {
+   "name": "Attack Speed",
+   "kind": "s",
+   "stat": "3% increased Attack Speed"
+  },
+  {
+   "name": "Viciousness",
+   "kind": "n",
+   "stat": "3% increased Attack Speed per Enemy within 2 metres"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Damage",
+   "kind": "s",
+   "stat": "10% increased Damage"
+  },
+  {
+   "name": "Rage on Hit",
+   "kind": "s",
+   "stat": "Gain 1 Rage on Melee Hit"
+  },
+  {
+   "name": "Rage on Hit",
+   "kind": "s",
+   "stat": "Gain 1 Rage on Melee Hit"
+  },
+  {
+   "name": "Bestial Rage",
+   "kind": "n",
+   "stat": "Gain 1 Rage on Melee Hit"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Shapeshifted Damage",
+   "kind": "s",
+   "stat": "10% increased Damage while Shapeshifted"
+  },
+  {
+   "name": "Shapeshifted Physical Damage",
+   "kind": "s",
+   "stat": "12% increased Physical Damage while Shapeshifted"
+  },
+  {
+   "name": "Sharpened Claw",
+   "kind": "n",
+   "stat": "30% increased Physical Damage while Shapeshifted"
+  },
+  {
+   "name": "Shapeshifted Skill Speed",
+   "kind": "s",
+   "stat": "3% increased Skill Speed while Shapeshifted"
+  },
+  {
+   "name": "Piercing Claw",
+   "kind": "n",
+   "stat": "Damage Penetrates 15% of Enemy Elemental Resistances while Shapeshifted"
+  },
+  {
+   "name": "Swift Claw",
+   "kind": "n",
+   "stat": "8% increased Skill Speed while Shapeshifted"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Area Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Area Damage"
+  },
+  {
+   "name": "Area Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Area Damage"
+  },
+  {
+   "name": "Impact Force",
+   "kind": "n",
+   "stat": "20% increased Stun Buildup"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Physical Damage",
+   "kind": "s",
+   "stat": "10% increased Physical Damage"
+  },
+  {
+   "name": "Physical Damage",
+   "kind": "s",
+   "stat": "10% increased Physical Damage"
+  },
+  {
+   "name": "Physical Damage",
+   "kind": "s",
+   "stat": "10% increased Physical Damage"
+  },
+  {
+   "name": "Battle Fever",
+   "kind": "n",
+   "stat": "4% increased Skill Speed"
+  },
+  {
+   "name": "Rage on Hit",
+   "kind": "s",
+   "stat": "Gain 1 Rage on Melee Hit"
+  },
+  {
+   "name": "Maximum Rage while Shapeshifted",
+   "kind": "s",
+   "stat": "+3 to maximum Rage while Shapeshifted"
+  },
+  {
+   "name": "Maximum Rage while Shapeshifted",
+   "kind": "s",
+   "stat": "+3 to maximum Rage while Shapeshifted"
+  },
+  {
+   "name": "Primal Rage",
+   "kind": "n",
+   "stat": "+12 to maximum Rage while Shapeshifted"
+  },
+  {
+   "name": "Jewel Socket",
+   "kind": "j"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Melee Damage",
+   "kind": "s",
+   "stat": "8% increased Melee Damage"
+  },
+  {
+   "name": "Melee Damage",
+   "kind": "s",
+   "stat": "10% increased Melee Damage"
+  },
+  {
+   "name": "Smash",
+   "kind": "n",
+   "stat": "20% increased Melee Damage"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Two Handed Damage",
+   "kind": "s",
+   "stat": "10% increased Damage with Two Handed Weapons"
+  },
+  {
+   "name": "Two Handed Damage",
+   "kind": "s",
+   "stat": "10% increased Damage with Two Handed Weapons"
+  },
+  {
+   "name": "Two Handed Damage",
+   "kind": "s",
+   "stat": "10% increased Damage with Two Handed Weapons"
+  },
+  {
+   "name": "Two Handed Damage",
+   "kind": "s",
+   "stat": "10% increased Damage with Two Handed Weapons"
+  },
+  {
+   "name": "Singular Purpose",
+   "kind": "n",
+   "stat": "5% reduced Attack Speed"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "15% increased Armour"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "15% increased Armour"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "15% increased Armour"
+  },
+  {
+   "name": "Polished Iron",
+   "kind": "n",
+   "stat": "25% increased Armour"
+  },
+  {
+   "name": "Life Regeneration",
+   "kind": "s",
+   "stat": "Regenerate 0.2% of maximum Life per second"
+  },
+  {
+   "name": "Resilient Soul",
+   "kind": "n",
+   "stat": "20% increased Life Regeneration rate"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Melee Damage",
+   "kind": "s",
+   "stat": "15% increased Melee Damage with Hits on targets within 2 metres"
+  },
+  {
+   "name": "Melee Damage",
+   "kind": "s",
+   "stat": "15% increased Melee Damage with Hits on targets within 2 metres"
+  },
+  {
+   "name": "In Your Face",
+   "kind": "n",
+   "stat": "40% increased Melee Damage with Hits on targets within 2 metres"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "12% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "12% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "12% increased Attack Damage"
+  },
+  {
+   "name": "Crushing Verdict",
+   "kind": "n",
+   "stat": "5% reduced Attack Speed"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "10% increased Armour"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "10% increased Armour"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "10% increased Armour"
+  },
+  {
+   "name": "Tempered Defences",
+   "kind": "n",
+   "stat": "25% increased Armour"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Maximum Rage",
+   "kind": "s",
+   "stat": "+2 to Maximum Rage"
+  },
+  {
+   "name": "Maximum Rage",
+   "kind": "s",
+   "stat": "+2 to Maximum Rage"
+  },
+  {
+   "name": "Maximum Rage",
+   "kind": "s",
+   "stat": "+2 to Maximum Rage"
+  },
+  {
+   "name": "Battle Trance",
+   "kind": "n",
+   "stat": "+8 to Maximum Rage"
+  }
+ ],
+ "classes": [
+  "Druid",
+  "Oracle",
+  "Shaman",
+  "Druide",
+  "Chaman",
+  "Druida",
+  "Oráculo",
+  "Chamán",
+  "Orakel",
+  "Schamane",
+  "Xamã",
+  "Друид",
+  "Оракул",
+  "Шаман"
+ ]
+}

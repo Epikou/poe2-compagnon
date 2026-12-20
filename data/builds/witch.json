@@ -1,0 +1,484 @@
+{
+ "name": "FASTEST 1.0 Infernalist SPD LEVELING 1-35-70+ Paths",
+ "author": "Mattjestic MultiGaming",
+ "source": "https://mobalytics.gg/poe-2/builds/god-slayer-minions-mattjestic",
+ "steps": [
+  {
+   "level": 2,
+   "skill": {
+    "us": "Skeletal Warrior + Contagion + Unearth + Flame Wall"
+   },
+   "detail": {
+    "us": "guide stage “(Witch Path) Act 1” · Contagion: Profanity I · Unearth: Prolonged Duration I · Flame Wall: Fortress I",
+    "es": "etapa de la guía «(Witch Path) Act 1» · Contagion: Profanity I · Unearth: Prolonged Duration I · Flame Wall: Fortress I",
+    "fr": "étape du guide « (Witch Path) Act 1 » · Contagion : Profanity I · Unearth : Prolonged Duration I · Flame Wall : Fortress I"
+   }
+  },
+  {
+   "level": 6,
+   "skill": {
+    "us": "Skeletal Arsonist"
+   },
+   "detail": {
+    "us": "guide stage “(Witch Path) Act 1” · Skeletal Arsonist (spirit): Multishot I, Magnified Area I",
+    "es": "etapa de la guía «(Witch Path) Act 1» · Skeletal Arsonist (espíritu): Multishot I, Magnified Area I",
+    "fr": "étape du guide « (Witch Path) Act 1 » · Skeletal Arsonist (esprit) : Multishot I, Magnified Area I"
+   }
+  },
+  {
+   "level": 10,
+   "skill": {
+    "us": "Raging Spirits"
+   },
+   "detail": {
+    "us": "guide stage “(Witch Path) Act 1” · Raging Spirits (spirit): Rapid Attacks I",
+    "es": "etapa de la guía «(Witch Path) Act 1» · Raging Spirits (espíritu): Rapid Attacks I",
+    "fr": "étape du guide « (Witch Path) Act 1 » · Raging Spirits (esprit) : Rapid Attacks I"
+   }
+  },
+  {
+   "level": 16,
+   "skill": {
+    "us": "Raise Shield + Pain Offering"
+   },
+   "detail": {
+    "us": "guide stage “Act 2-3 (infernalist)” · Pain Offering: Prolonged Duration I, Danse Macabre · Skeletal Warrior: Sacrificial Lamb I, Meat Shield I · Raging Spirits (spirit): Rapid Attacks I, Fire Attunement · Skeletal Arsonist (spirit): Multishot I, Magnified Area I, Fire Attunement · Unearth: Prolonged Duration I, Armour Break I · Flame Wall: Fortress I, Rapid Casting I",
+    "es": "etapa de la guía «Act 2-3 (infernalist)» · Pain Offering: Prolonged Duration I, Danse Macabre · Skeletal Warrior: Sacrificial Lamb I, Meat Shield I · Raging Spirits (espíritu): Rapid Attacks I, Fire Attunement · Skeletal Arsonist (espíritu): Multishot I, Magnified Area I, Fire Attunement · Unearth: Prolonged Duration I, Armour Break I · Flame Wall: Fortress I, Rapid Casting I",
+    "fr": "étape du guide « Act 2-3 (infernalist) » · Pain Offering : Prolonged Duration I, Danse Macabre · Skeletal Warrior : Sacrificial Lamb I, Meat Shield I · Raging Spirits (esprit) : Rapid Attacks I, Fire Attunement · Skeletal Arsonist (esprit) : Multishot I, Magnified Area I, Fire Attunement · Unearth : Prolonged Duration I, Armour Break I · Flame Wall : Fortress I, Rapid Casting I"
+   }
+  },
+  {
+   "level": 20,
+   "skill": {
+    "us": "Demon Magus"
+   },
+   "detail": {
+    "us": "guide stage “Act 2-3 (infernalist)” · Demon Magus (spirit): Contagion, Essence Drain",
+    "es": "etapa de la guía «Act 2-3 (infernalist)» · Demon Magus (espíritu): Contagion, Essence Drain",
+    "fr": "étape du guide « Act 2-3 (infernalist) » · Demon Magus (esprit) : Contagion, Essence Drain"
+   }
+  },
+  {
+   "level": 22,
+   "skill": {
+    "us": "Elemental Weakness"
+   },
+   "detail": {
+    "us": "guide stage “Act 2-3 (infernalist)” · Elemental Weakness: Focused Curse, Heightened Curse",
+    "es": "etapa de la guía «Act 2-3 (infernalist)» · Elemental Weakness: Focused Curse, Heightened Curse",
+    "fr": "étape du guide « Act 2-3 (infernalist) » · Elemental Weakness : Focused Curse, Heightened Curse"
+   }
+  },
+  {
+   "level": 40,
+   "skill": {
+    "us": "Spectre + Covenant of K'Tash"
+   },
+   "detail": {
+    "us": "guide stage “Act 3-5 & Early Mapping” · Spectre: Fire Attunement, Multishot I, Rapid Attacks II, Feeding Frenzy I · Covenant of K'Tash: Cooldown Recovery II, Magnified Area II, Prolonged Duration III · Demon Magus (spirit): Essence Drain, Contagion, Swift Affliction I · Skeletal Warrior: Meat Shield I, Sacrificial Lamb I · Raging Spirits (spirit): Feeding Frenzy II, Fire Attunement, Prolonged Duration II · Pain Offering: Prolonged Duration I, Danse Macabre, Sacrificial Offering",
+    "es": "etapa de la guía «Act 3-5 & Early Mapping» · Spectre: Fire Attunement, Multishot I, Rapid Attacks II, Feeding Frenzy I · Covenant of K'Tash: Cooldown Recovery II, Magnified Area II, Prolonged Duration III · Demon Magus (espíritu): Essence Drain, Contagion, Swift Affliction I · Skeletal Warrior: Meat Shield I, Sacrificial Lamb I · Raging Spirits (espíritu): Feeding Frenzy II, Fire Attunement, Prolonged Duration II · Pain Offering: Prolonged Duration I, Danse Macabre, Sacrificial Offering",
+    "fr": "étape du guide « Act 3-5 & Early Mapping » · Spectre : Fire Attunement, Multishot I, Rapid Attacks II, Feeding Frenzy I · Covenant of K'Tash : Cooldown Recovery II, Magnified Area II, Prolonged Duration III · Demon Magus (esprit) : Essence Drain, Contagion, Swift Affliction I · Skeletal Warrior : Meat Shield I, Sacrificial Lamb I · Raging Spirits (esprit) : Feeding Frenzy II, Fire Attunement, Prolonged Duration II · Pain Offering : Prolonged Duration I, Danse Macabre, Sacrificial Offering"
+   }
+  }
+ ],
+ "passives": [
+  {
+   "name": "Spell and Minion Damage",
+   "kind": "s",
+   "stat": "10% increased Spell Damage"
+  },
+  {
+   "name": "Spell and Minion Damage",
+   "kind": "s",
+   "stat": "10% increased Spell Damage"
+  },
+  {
+   "name": "Spell and Minion Damage",
+   "kind": "s",
+   "stat": "8% increased Spell Damage"
+  },
+  {
+   "name": "Spell and Minion Damage",
+   "kind": "s",
+   "stat": "8% increased Spell Damage"
+  },
+  {
+   "name": "Raw Destruction",
+   "kind": "n",
+   "stat": "16% increased Spell Damage"
+  },
+  {
+   "name": "Spell and Minion Damage",
+   "kind": "s",
+   "stat": "8% increased Spell Damage"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 10% increased Damage"
+  },
+  {
+   "name": "Power of the Dead",
+   "kind": "n",
+   "stat": "Minions deal 20% increased Damage"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 10% increased Damage"
+  },
+  {
+   "name": "Spell and Minion Damage",
+   "kind": "s",
+   "stat": "8% increased Spell Damage"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Spell and Minion Damage",
+   "kind": "s",
+   "stat": "10% increased Spell Damage"
+  },
+  {
+   "name": "Spell and Minion Damage",
+   "kind": "s",
+   "stat": "10% increased Spell Damage"
+  },
+  {
+   "name": "Emboldening Lead",
+   "kind": "n",
+   "stat": "Minions deal 30% increased Damage if you've Hit Recently"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Minion Revive Speed",
+   "kind": "s",
+   "stat": "Minions Revive 10% faster"
+  },
+  {
+   "name": "Minion Revive Speed",
+   "kind": "s",
+   "stat": "Minions Revive 10% faster"
+  },
+  {
+   "name": "Restless Dead",
+   "kind": "n",
+   "stat": "Minions Revive 25% faster"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 10% increased Damage"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 10% increased Damage"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 10% increased Damage"
+  },
+  {
+   "name": "Growing Swarm",
+   "kind": "n",
+   "stat": "Minions have 20% increased Area of Effect"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 10% increased Damage"
+  },
+  {
+   "name": "Minion Damage and Duration",
+   "kind": "s",
+   "stat": "Minions deal 6% increased Damage"
+  },
+  {
+   "name": "Expendable Army",
+   "kind": "n",
+   "stat": "Temporary Minion Skills have +2 to Limit of Minions summoned"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Minion Revive Speed",
+   "kind": "s",
+   "stat": "Minions Revive 10% faster"
+  },
+  {
+   "name": "Presence Area",
+   "kind": "s",
+   "stat": "15% increased Presence Area of Effect"
+  },
+  {
+   "name": "Presence Area",
+   "kind": "s",
+   "stat": "20% increased Presence Area of Effect"
+  },
+  {
+   "name": "Profane Commander",
+   "kind": "n",
+   "stat": "30% increased Presence Area of Effect"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Minion Life and Minion Revive Speed",
+   "kind": "s",
+   "stat": "Minions have 8% increased maximum Life"
+  },
+  {
+   "name": "Minion Revive Speed",
+   "kind": "s",
+   "stat": "Minions Revive 10% faster"
+  },
+  {
+   "name": "Gravedigger",
+   "kind": "n",
+   "stat": "Minions Revive 15% faster"
+  },
+  {
+   "name": "Minion Revive Speed",
+   "kind": "s",
+   "stat": "Minions Revive 10% faster"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 10% increased Damage"
+  },
+  {
+   "name": "Relentless Fallen",
+   "kind": "n",
+   "stat": "3% increased Movement Speed"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 10% increased Damage"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 10% increased Damage"
+  },
+  {
+   "name": "Minion Stun Buildup",
+   "kind": "s",
+   "stat": "Minions cause 15% increased Stun Buildup"
+  },
+  {
+   "name": "Armed Force",
+   "kind": "n",
+   "stat": "Minions deal 30% increased Physical Damage"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Sentinels",
+   "kind": "s",
+   "stat": "10% increased Damage"
+  },
+  {
+   "name": "Sentinels",
+   "kind": "s",
+   "stat": "10% increased Damage"
+  },
+  {
+   "name": "Sentinels",
+   "kind": "s",
+   "stat": "10% increased Damage"
+  },
+  {
+   "name": "Sentinels",
+   "kind": "s",
+   "stat": "10% increased Damage"
+  },
+  {
+   "name": "Bringer of Order",
+   "kind": "n",
+   "stat": "20% increased Damage"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 12% increased Damage"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 12% increased Damage"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 12% increased Damage"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 12% increased Damage"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 12% increased Damage"
+  },
+  {
+   "name": "Lord of Horrors",
+   "kind": "n",
+   "stat": "12% increased Reservation Efficiency of Minion Skills"
+  },
+  {
+   "name": "Minion Area",
+   "kind": "s",
+   "stat": "Minions have 8% increased Area of Effect"
+  },
+  {
+   "name": "Minion Area",
+   "kind": "s",
+   "stat": "Minions have 8% increased Area of Effect"
+  },
+  {
+   "name": "Minion Area",
+   "kind": "s",
+   "stat": "Minions have 8% increased Area of Effect"
+  },
+  {
+   "name": "Right Hand of Darkness",
+   "kind": "n",
+   "stat": "Spells Gain 5% of Damage as extra Chaos Damage"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 10% increased Damage"
+  },
+  {
+   "name": "Minion Life",
+   "kind": "s",
+   "stat": "Minions have 10% increased maximum Life"
+  },
+  {
+   "name": "Minion Damage",
+   "kind": "s",
+   "stat": "Minions deal 10% increased Damage"
+  },
+  {
+   "name": "Minion Attack and Cast Speed",
+   "kind": "s",
+   "stat": "Minions have 5% increased Attack and Cast Speed"
+  },
+  {
+   "name": "Minion Attack and Cast Speed",
+   "kind": "s",
+   "stat": "Minions have 5% increased Attack and Cast Speed"
+  }
+ ],
+ "classes": [
+  "Witch",
+  "Infernalist",
+  "Blood Mage",
+  "Lich",
+  "Abyssal Lich",
+  "Sorcière",
+  "Infernaliste",
+  "Mage de sang",
+  "Liche",
+  "Liche abyssale",
+  "Bruja",
+  "Infernalista",
+  "Maga de sangre",
+  "Liche abisal",
+  "Hexe",
+  "Infernalistin",
+  "Blutmagierin",
+  "Abgründiger Lich",
+  "Bruxa",
+  "Maga Sangrenta",
+  "Lich Abissal",
+  "Ведьма",
+  "Инферналист",
+  "Маг крови",
+  "Лич",
+  "Лич Бездны"
+ ]
+}

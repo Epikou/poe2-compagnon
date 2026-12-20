@@ -1,0 +1,392 @@
+{
+ "name": "[1.0] Shadow leveling Guide by Fubgun",
+ "author": "Fubgun",
+ "source": "https://mobalytics.gg/poe-2/builds/shadow-league-starter-leveling-guide",
+ "steps": [
+  {
+   "level": 2,
+   "skill": {
+    "us": "Shrapnel Trap + Viper Strike + Freezing Trap + Ethereal Knives + Frost Bomb + Shroud"
+   },
+   "detail": {
+    "us": "guide stage “lvl 1-5” · Viper Strike: Brutality I · Freezing Trap: Ice Bite I",
+    "es": "etapa de la guía «lvl 1-5» · Viper Strike: Brutality I · Freezing Trap: Ice Bite I",
+    "fr": "étape du guide « lvl 1-5 » · Viper Strike : Brutality I · Freezing Trap : Ice Bite I"
+   }
+  },
+  {
+   "level": 6,
+   "skill": {
+    "us": "Concussive Trap"
+   },
+   "detail": {
+    "us": "guide stage “lvl 6-14” · Concussive Trap: Concentrated Area, Elemental Armament I · Shrapnel Trap: Brutality I, Rearm I · Freezing Trap: Ice Bite I, Elemental Armament I",
+    "es": "etapa de la guía «lvl 6-14» · Concussive Trap: Concentrated Area, Elemental Armament I · Shrapnel Trap: Brutality I, Rearm I · Freezing Trap: Ice Bite I, Elemental Armament I",
+    "fr": "étape du guide « lvl 6-14 » · Concussive Trap : Concentrated Area, Elemental Armament I · Shrapnel Trap : Brutality I, Rearm I · Freezing Trap : Ice Bite I, Elemental Armament I"
+   }
+  },
+  {
+   "level": 10,
+   "skill": {
+    "us": "Herald of Ice"
+   },
+   "detail": {
+    "us": "guide stage “lvl 6-14” · Herald of Ice (spirit)",
+    "es": "etapa de la guía «lvl 6-14» · Herald of Ice (espíritu)",
+    "fr": "étape du guide « lvl 6-14 » · Herald of Ice (esprit)"
+   }
+  },
+  {
+   "level": 14,
+   "skill": {
+    "us": "Thunderstorm"
+   },
+   "detail": {
+    "us": "guide stage “lvl 6-14” · no support gem listed",
+    "es": "etapa de la guía «lvl 6-14» · sin gema de asistencia indicada",
+    "fr": "étape du guide « lvl 6-14 » · aucune gemme de soutien indiquée"
+   }
+  },
+  {
+   "level": 15,
+   "skill": {
+    "us": "Fire Trap"
+   },
+   "detail": {
+    "us": "guide stage “lvl 15-30” · Fire Trap: Wildfire, Elemental Armament II · Freezing Trap: Ice Bite I, Elemental Armament I, Magnified Area II · Concussive Trap: Concentrated Area, Elemental Armament II, Elemental Focus · Frost Bomb: Potent Exposure · Shroud: Rapid Attacks II · Herald of Ice (spirit): Magnified Area I, Elemental Armament I",
+    "es": "etapa de la guía «lvl 15-30» · Fire Trap: Wildfire, Elemental Armament II · Freezing Trap: Ice Bite I, Elemental Armament I, Magnified Area II · Concussive Trap: Concentrated Area, Elemental Armament II, Elemental Focus · Frost Bomb: Potent Exposure · Shroud: Rapid Attacks II · Herald of Ice (espíritu): Magnified Area I, Elemental Armament I",
+    "fr": "étape du guide « lvl 15-30 » · Fire Trap : Wildfire, Elemental Armament II · Freezing Trap : Ice Bite I, Elemental Armament I, Magnified Area II · Concussive Trap : Concentrated Area, Elemental Armament II, Elemental Focus · Frost Bomb : Potent Exposure · Shroud : Rapid Attacks II · Herald of Ice (esprit) : Magnified Area I, Elemental Armament I"
+   }
+  },
+  {
+   "level": 20,
+   "skill": {
+    "us": "Ascendancy: Expert Planning"
+   },
+   "detail": {
+    "us": "guide stage “lvl 1-5” · ascendancy order: Expert Planning",
+    "es": "etapa de la guía «lvl 1-5» · orden de ascendencia: Expert Planning",
+    "fr": "étape du guide « lvl 1-5 » · ordre d'ascendance : Expert Planning"
+   }
+  },
+  {
+   "level": 22,
+   "skill": {
+    "us": "Freezing Mark + Elemental Weakness"
+   },
+   "detail": {
+    "us": "guide stage “lvl 15-30” · Freezing Mark: Prolonged Duration I · Elemental Weakness: Prolonged Duration I",
+    "es": "etapa de la guía «lvl 15-30» · Freezing Mark: Prolonged Duration I · Elemental Weakness: Prolonged Duration I",
+    "fr": "étape du guide « lvl 15-30 » · Freezing Mark : Prolonged Duration I · Elemental Weakness : Prolonged Duration I"
+   }
+  },
+  {
+   "level": 31,
+   "skill": {
+    "us": "Scrap Collector + Dart Traps"
+   },
+   "detail": {
+    "us": "guide stage “lvl 31-51” · Scrap Collector (spirit): Harmonic Remnants II · Dart Traps: Living Lightning II, Chain II, Fork · Shrapnel Trap: Brutality II, Rearm I, Concentrated Area · Freezing Trap: Ice Bite II, Elemental Armament II, Deep Freeze · Elemental Weakness: Heightened Curse, Efficiency I · Freezing Mark: Prolonged Duration I, Eternal Mark · Fire Trap: Wildfire, Ignite II, Elemental Armament II",
+    "es": "etapa de la guía «lvl 31-51» · Scrap Collector (espíritu): Harmonic Remnants II · Dart Traps: Living Lightning II, Chain II, Fork · Shrapnel Trap: Brutality II, Rearm I, Concentrated Area · Freezing Trap: Ice Bite II, Elemental Armament II, Deep Freeze · Elemental Weakness: Heightened Curse, Efficiency I · Freezing Mark: Prolonged Duration I, Eternal Mark · Fire Trap: Wildfire, Ignite II, Elemental Armament II",
+    "fr": "étape du guide « lvl 31-51 » · Scrap Collector (esprit) : Harmonic Remnants II · Dart Traps : Living Lightning II, Chain II, Fork · Shrapnel Trap : Brutality II, Rearm I, Concentrated Area · Freezing Trap : Ice Bite II, Elemental Armament II, Deep Freeze · Elemental Weakness : Heightened Curse, Efficiency I · Freezing Mark : Prolonged Duration I, Eternal Mark · Fire Trap : Wildfire, Ignite II, Elemental Armament II"
+   }
+  },
+  {
+   "level": 37,
+   "skill": {
+    "us": "Ascendancy: Target: The Lord's Labyrinth"
+   },
+   "detail": {
+    "us": "guide stage “lvl 31-51” · ascendancy order: Expert Planning > Target: The Lord's Labyrinth",
+    "es": "etapa de la guía «lvl 31-51» · orden de ascendencia: Expert Planning > Target: The Lord's Labyrinth",
+    "fr": "étape du guide « lvl 31-51 » · ordre d'ascendance : Expert Planning > Target: The Lord's Labyrinth"
+   }
+  },
+  {
+   "level": 52,
+   "skill": {
+    "us": "Null Trap + Ascendancy: The Grand Heist"
+   },
+   "detail": {
+    "us": "guide stage “lvl 52+ concussive” · Null Trap: Chaos Attunement, Magnified Area II, Rearm II · Concussive Trap: Concentrated Area, Elemental Armament II, Elemental Focus, Cold Attunement · Elemental Weakness: Prolonged Duration I, Efficiency I · ascendancy order: Expert Planning > Target: The Lord's Labyrinth > The Grand Heist",
+    "es": "etapa de la guía «lvl 52+ concussive» · Null Trap: Chaos Attunement, Magnified Area II, Rearm II · Concussive Trap: Concentrated Area, Elemental Armament II, Elemental Focus, Cold Attunement · Elemental Weakness: Prolonged Duration I, Efficiency I · orden de ascendencia: Expert Planning > Target: The Lord's Labyrinth > The Grand Heist",
+    "fr": "étape du guide « lvl 52+ concussive » · Null Trap : Chaos Attunement, Magnified Area II, Rearm II · Concussive Trap : Concentrated Area, Elemental Armament II, Elemental Focus, Cold Attunement · Elemental Weakness : Prolonged Duration I, Efficiency I · ordre d'ascendance : Expert Planning > Target: The Lord's Labyrinth > The Grand Heist"
+   }
+  }
+ ],
+ "passives": [
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "8% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "8% increased Attack Damage"
+  },
+  {
+   "name": "Nimble Hands",
+   "kind": "n",
+   "stat": "8% increased Skill Speed"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Weak Points",
+   "kind": "n",
+   "stat": "16% increased Damage if your Hits have Extracted Impale in the past 8 seconds"
+  },
+  {
+   "name": "Skill Speed",
+   "kind": "s",
+   "stat": "3% increased Skill Speed"
+  },
+  {
+   "name": "Careful Planning",
+   "kind": "n",
+   "stat": "5% increased Skill Speed"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Killer Instinct",
+   "kind": "n",
+   "stat": "40% increased Attack Damage while on Full Life"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Hazard Area of Effect",
+   "kind": "s",
+   "stat": "6% increased Hazard Area of Effect"
+  },
+  {
+   "name": "Trap Cooldown Recovery Rate",
+   "kind": "s",
+   "stat": "10% increased Cooldown Recovery Rate for throwing Traps"
+  },
+  {
+   "name": "Trap Cooldown Recovery Rate",
+   "kind": "s",
+   "stat": "10% increased Cooldown Recovery Rate for throwing Traps"
+  },
+  {
+   "name": "Engineering Enigma",
+   "kind": "n",
+   "stat": "Skills which Throw Traps have +1 Cooldown Use"
+  },
+  {
+   "name": "Hazard Area of Effect and Trap Cooldown Recovery Rate",
+   "kind": "s",
+   "stat": "6% increased Cooldown Recovery Rate for throwing Traps"
+  },
+  {
+   "name": "Specialty Sapper",
+   "kind": "n",
+   "stat": "Electrocute you inflict with Hazards can be Consumed an additional time"
+  },
+  {
+   "name": "Surpassing Trap Rearm Chance",
+   "kind": "s",
+   "stat": "Traps have 5% Surpassing Chance to Rearm"
+  },
+  {
+   "name": "Catalytic Trigger",
+   "kind": "n",
+   "stat": "10% chance per Ailment on Enemies you kill to gain a Cooldown use of your Traps"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attack Area Damage and Area",
+   "kind": "s",
+   "stat": "6% increased Attack Area Damage"
+  },
+  {
+   "name": "Attack Area Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Area Damage"
+  },
+  {
+   "name": "Attack Area Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Area Damage"
+  },
+  {
+   "name": "Dizzying Sweep",
+   "kind": "n",
+   "stat": "20% increased Attack Area Damage"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attack Area",
+   "kind": "s",
+   "stat": "6% increased Area of Effect for Attacks"
+  },
+  {
+   "name": "Attack Area",
+   "kind": "s",
+   "stat": "6% increased Area of Effect for Attacks"
+  },
+  {
+   "name": "Frantic Reach",
+   "kind": "n",
+   "stat": "20% reduced Accuracy Rating"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Trap Damage",
+   "kind": "s",
+   "stat": "12% increased Trap Damage"
+  },
+  {
+   "name": "Surpassing Trap Rearm Chance",
+   "kind": "s",
+   "stat": "Traps have 5% Surpassing Chance to Rearm"
+  },
+  {
+   "name": "Surpassing Trap Rearm Chance",
+   "kind": "s",
+   "stat": "Traps have 5% Surpassing Chance to Rearm"
+  },
+  {
+   "name": "Devastating Devices",
+   "kind": "n",
+   "stat": "Traps Triggered by breaking Stealth gain bonuses based on order Triggered: First Trap: +10% Surpassing chance to Rearm Second Trap: +20% Surpassing chance to Rearm Third Trap: +40% Surpassing chance to Rearm"
+  },
+  {
+   "name": "Trap Cooldown Recovery Rate",
+   "kind": "s",
+   "stat": "10% increased Cooldown Recovery Rate for throwing Traps"
+  },
+  {
+   "name": "Trap Cooldown Recovery Rate",
+   "kind": "s",
+   "stat": "10% increased Cooldown Recovery Rate for throwing Traps"
+  },
+  {
+   "name": "Clever Construction",
+   "kind": "n",
+   "stat": "+1 to Level of all Trap Skills"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Impale Magnitude",
+   "kind": "s",
+   "stat": "12% increased Impale Magnitude"
+  },
+  {
+   "name": "Impale Magnitude",
+   "kind": "s",
+   "stat": "12% increased Impale Magnitude"
+  },
+  {
+   "name": "Maximum Impales",
+   "kind": "s",
+   "stat": "You can apply +2 Maximum Impales on targets"
+  },
+  {
+   "name": "Blighted Barbs",
+   "kind": "n",
+   "stat": "2% increased Magnitude of Curses you inflict on targets per Impale on them up to 20%"
+  }
+ ],
+ "classes": [
+  "Shadow",
+  "Assassin",
+  "Infiltrator",
+  "Ombre",
+  "Infiltrateur",
+  "Sombra",
+  "Asesino",
+  "Infiltrado",
+  "Schatten",
+  "Assassine",
+  "Spion",
+  "Assassino",
+  "Infiltrador",
+  "Тень",
+  "Убийца",
+  "Лазутчик"
+ ]
+}

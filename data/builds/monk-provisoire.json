@@ -1,0 +1,75 @@
+{
+ "name": "Monk — provisional plan",
+ "source": "hand-made",
+ "steps": [
+  {
+   "level": 6,
+   "skill": {
+    "us": "Tempest Bell"
+   },
+   "detail": {
+    "us": "needs a level 3 uncut skill gem · hit the bell to spread your damage",
+    "es": "requiere una gema de habilidad sin tallar de nivel 3 · golpea la campana para repartir el daño",
+    "fr": "demande une gemme de compétence brute de niveau 3 · frappe la cloche pour répandre tes dégâts"
+   }
+  },
+  {
+   "level": 12,
+   "skill": {
+    "us": "Herald of Ice"
+   },
+   "detail": {
+    "us": "spirit gem · once the King in the Mists has given you Spirit",
+    "es": "gema de espíritu · cuando el Rey en la Niebla te haya dado Espíritu",
+    "fr": "gemme d'esprit · une fois que le Roi dans les Brumes t'a donné de l'Esprit"
+   }
+  },
+  {
+   "level": 14,
+   "skill": {
+    "us": "Ice Strike"
+   },
+   "detail": {
+    "us": "needs a level 5 uncut skill gem · your new main attack",
+    "es": "requiere una gema de habilidad sin tallar de nivel 5 · tu nuevo ataque principal",
+    "fr": "demande une gemme de compétence brute de niveau 5 · ta nouvelle attaque principale"
+   }
+  },
+  {
+   "level": 22,
+   "skill": {
+    "us": "Wave of Frost"
+   },
+   "detail": {
+    "us": "needs a level 7 uncut skill gem · freezes packs before contact",
+    "es": "requiere una gema de habilidad sin tallar de nivel 7 · congela grupos antes del contacto",
+    "fr": "demande une gemme de compétence brute de niveau 7 · gèle les groupes avant le contact"
+   }
+  },
+  {
+   "level": 31,
+   "skill": {
+    "us": "Charged Staff"
+   },
+   "detail": {
+    "us": "needs a level 9 uncut skill gem",
+    "es": "requiere una gema de habilidad sin tallar de nivel 9",
+    "fr": "demande une gemme de compétence brute de niveau 9"
+   }
+  }
+ ],
+ "classes": [
+  "Monk",
+  "Invoker",
+  "Acolyte of Chayula",
+  "Moine",
+  "Invocateur",
+  "Invocatrice",
+  "Acolyte de Chayula",
+  "Monje",
+  "Invocador",
+  "Invocadora",
+  "Acólito de Chayula",
+  "Acólita de Chayula"
+ ]
+}

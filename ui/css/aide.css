@@ -1,0 +1,24 @@
+/*! Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE */
+/* Aide manette : un panneau comme les autres (theme, texture, cadre complet), avec les dessins des boutons. */
+body.aide .win{height:auto!important;width:max-content!important;max-height:none;min-width:0;cursor:grab}
+body.aide.line .win{box-shadow:var(--rings),0 0 0 1px var(--bord)}
+.help{position:relative;z-index:2;padding:.3em .7em;white-space:nowrap}
+.his{display:flex;align-items:center;gap:1.1em}
+body.aide:not(.line) .his{flex-direction:column;align-items:flex-start;gap:.35em}
+.hi,.hk{display:inline-flex;align-items:center}
+.hi{gap:.5em}.hk{gap:.22em}
+.hl{font-weight:600}
+.hl small{display:block;font-size:max(.8em,11px);line-height:1.3;font-weight:400;color:var(--dim)}
+.pl{font-style:normal;font-size:.8em;color:var(--dim)}
+.gl{flex:none;display:block;height:1.5em;width:calc(1.5em*var(--r));color:var(--text)}
+.gl.ico{height:1em;width:calc(1em*var(--r));color:var(--accent)}
+.gl.b-cross{color:#9db7ee}.gl.b-circle{color:#f08a8a}.gl.b-a{color:#8fd37a}.gl.b-b{color:#f08a8a}
+body.lightwin .gl.b-cross{color:#2d4f9e}body.lightwin .gl.b-circle,body.lightwin .gl.b-b{color:#a32626}body.lightwin .gl.b-a{color:#2c6b1b}
+.help .ttl{font:600 10.5px/13px var(--title);letter-spacing:.14em;text-transform:uppercase;font-variant-caps:normal;color:color-mix(in srgb,var(--accent) 88%,var(--text));margin-bottom:.3em}
+/* compact : le strict minimum, les dessins colles */
+body.aide.d-compact .help{padding:1px 3px}
+body.aide.d-compact .his{gap:.45em}
+body.aide.d-compact .hi{gap:.12em}
+body.aide.d-compact .gl{height:1.2em;width:calc(1.2em*var(--r))}
+body.aide.d-compact .gl.ico{height:.9em;width:calc(.9em*var(--r))}
+body.aide:not(.line):not(.d-compact) .help{padding:.3em .8em}

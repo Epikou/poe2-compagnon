@@ -1,0 +1,77 @@
+// Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
+// L'aide manette a l'ecran : un petit panneau qui suit la manette branchee et ce qu'elle commande.
+import { invoke, listen, inTauri } from './bridge.js';
+import { setLang } from './i18n.js';
+import { applyLook } from './look.js';
+import { isDrag } from './layout.js';
+import { helpHtml, padFamily, helpDens } from './pad.js';
+
+const B = document.body;
+const win = document.getElementById('win');
+const box = document.getElementById('help');
+const q = new URLSearchParams(location.search);
+let C = null;
+let H = { kind: q.get('kind') || 'none', ctx: q.get('ctx') || 'game' };
+
+function draw() {
+  if (!C) return;
+  setLang(C.lang);
+  const dens = helpDens(H.ctx, C);
+  const shown = dens === 'off' ? 'compact' : dens;
+  B.classList.toggle('line', C.hmode !== 'panel');
+  for (const d of ['compact', 'normal', 'full']) B.classList.toggle(`d-${d}`, d === shown);
+  const lk = applyLook(win, C);
+  B.classList.toggle('lightwin', lk.light);
+  win.classList.toggle('halo', C.alpha < 85 || lk.halo);
+  win.style.setProperty('--fs', `${C.hfs}px`);
+  win.style.setProperty('--alpha', C.alpha / 100);
+  box.innerHTML = helpHtml(H.ctx, padFamily(H.kind, C.hsym), shown);
+  fit();
+}
+let queued = false;
+function fit() {
+  if (queued || !C) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    const r = document.getElementById('desk').getBoundingClientRect();
+    invoke('fit_window', { width: Math.ceil(r.width), height: Math.ceil(r.height) });
+  });
+}
+new ResizeObserver(fit).observe(win);
+
+// Se deplace comme les autres panneaux ; le coin change la taille.
+let resize = null;
+win.addEventListener('pointerdown', (e) => {
+  if (!C || C.lock || e.button !== 0) return;
+  if (e.target.closest('.grip')) {
+    const from = { fs: C.hfs, w: win.getBoundingClientRect().width };
+    resize = (dx) => { C.hfs = Math.max(10, Math.min(34, Math.round(from.fs * (from.w + dx) / from.w))); draw(); };
+    invoke('drag_start', { mode: 'track' });
+    return;
+  }
+  const [x0, y0] = [e.screenX, e.screenY];
+  const stop = () => { window.removeEventListener('pointermove', go); window.removeEventListener('pointerup', stop); };
+  const go = (m) => { if (isDrag(m.screenX - x0, m.screenY - y0)) { stop(); invoke('drag_start', { mode: 'move' }); } };
+  window.addEventListener('pointermove', go);
+  window.addEventListener('pointerup', stop);
+});
+listen('drag', (e) => resize?.(e.payload.dx / (window.devicePixelRatio || 1)));
+listen('drag-end', async () => {
+  if (!resize) return;
+  resize = null;
+  const all = await invoke('get_settings');
+  invoke('save_settings', { settings: { ...all, hfs: C.hfs } });
+});
+document.addEventListener('contextmenu', (e) => { if (inTauri) e.preventDefault(); });
+
+listen('pad-help', (e) => { H = e.payload; draw(); });
+listen('settings-changed', (e) => { C = e.payload; draw(); });
+document.fonts?.addEventListener?.('loadingdone', fit);
+document.fonts?.load?.('12px "Fontin SC"').then((found) => B.classList.toggle('fontin', found.length > 0)).catch(() => {});
+(async () => {
+  C = await invoke('get_settings');
+  for (const k of ['hgame', 'hctl', 'hmode', 'hsym']) if (!inTauri && q.get(k)) C[k] = q.get(k);
+  H = (await invoke('pad_state')) || H;
+  draw();
+})();

@@ -1,0 +1,10 @@
+target/
+target-*/
+node_modules/
+dist/
+*.key
+.superpowers/
+.claude/
+publication/
+essais-voix/
+__pycache__/

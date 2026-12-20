@@ -1,0 +1,662 @@
+{
+ "act": 1,
+ "note": "Texte du compagnon, ecrit a partir du guide de campagne d'Exile-UI (MIT). A relire en jeu.",
+ "zones": {
+  "g1_1": {
+   "tips": [],
+   "chapter": {
+    "title": {
+     "fr": "La potence"
+    },
+    "short": {
+     "fr": "Tu as échappé à la corde, et la rivière t'a emporté loin des bourreaux."
+    },
+    "long": {
+     "fr": "Le comte Géonor règne sur Ogham et fait pendre ceux qui le gênent. Ton nom était sur la liste. Tu as échappé à la corde de justesse, et la rivière t'a emporté loin des bourreaux. Te voilà sur une berge inconnue, sans arme, sans rien. Plus haut sur la rive, il y a une palissade et un peu de lumière."
+    }
+   }
+  },
+  "g1_2": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Beira of the Rotten Pack, near the centre",
+      "es": "Beira de la Manada Podrida, hacia el centro",
+      "fr": "Beira de la Meute pourrie, vers le centre"
+     },
+     "reward": {
+      "us": "+10% cold resistance",
+      "es": "+10 % resist. al frío",
+      "fr": "+10 % résist. froid"
+     },
+     "detail": {
+      "us": "Optional boss on a ritual site: follow her singing. Use the head she drops.",
+      "es": "Jefa opcional en un lugar de ritual: sigue su canto. Usa la cabeza que suelta.",
+      "fr": "Boss facultatif sur un site de rituel : suis son chant. Utilise la tête qu'elle laisse."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Abandoned Stash at the Mysterious Campsite",
+      "es": "Alijo abandonado en el campamento misterioso",
+      "fr": "Cache abandonnée au Campement mystérieux"
+     },
+     "reward": {
+      "us": "uncut skill gem",
+      "es": "gema de habilidad en bruto",
+      "fr": "gemme d'aptitude brute"
+     },
+     "detail": {
+      "us": "A campfire with a wanted notice, right next to a checkpoint.",
+      "es": "Una hoguera con un aviso de búsqueda, junto a un punto de control.",
+      "fr": "Un feu de camp avec un avis de recherche, tout près d'un point de contrôle."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le campement"
+    },
+    "short": {
+     "fr": "Le camp t'a ouvert sa porte ; en échange, tu pars nettoyer les bois."
+    },
+    "long": {
+     "fr": "Derrière la palissade vivent ceux que le comte a chassés. Renly, le forgeron, tient le camp sans l'avoir voulu. Una parle aux esprits et veille sur les autres. Depuis qu'une ombre s'écoule du Manoir, les bêtes sont enragées et la nourriture manque. Ils t'ont ouvert leur porte. En échange, tu pars nettoyer les bois alentour."
+    }
+   }
+  },
+  "g1_3": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "The Devourer, at the bottom",
+      "es": "El Devorador, al fondo",
+      "fr": "Le Dévoreur, tout au fond"
+     },
+     "reward": {
+      "us": "uncut gem",
+      "es": "gema en bruto",
+      "fr": "gemme brute"
+     },
+     "detail": {
+      "us": "An optional boss at the end of the burrow.",
+      "es": "Un jefe opcional al final de la madriguera.",
+      "fr": "Un boss facultatif au bout de la tanière."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La tanière"
+    },
+    "short": {
+     "fr": "Renly t'a demandé de trouver le Dévoreur, qui creuse sous la Clairière."
+    },
+    "long": {
+     "fr": "Quelque chose creuse sous la Clairière. Les gens du camp l'appellent le Dévoreur. Il surgit du sol, frappe et disparaît, et plus personne n'ose sortir chercher à manger. Renly t'a demandé de le trouver. Sa tanière s'ouvre devant toi, un trou de boue qui s'enfonce sous la forêt."
+    }
+   }
+  },
+  "g1_4": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Witch Hut: Areagne and her cauldron",
+      "es": "Cabaña de la bruja: Areagne y su caldero",
+      "fr": "Cabane de la sorcière : Aréagne et son chaudron"
+     },
+     "reward": {
+      "us": "support gem + flasks",
+      "es": "gema de apoyo + frascos",
+      "fr": "gemme de soutien + flacons"
+     },
+     "detail": {
+      "us": "Off the main path. Kill the witch, then use the cauldron.",
+      "es": "Apartada del camino principal. Mata a la bruja y usa el caldero.",
+      "fr": "À l'écart du chemin principal. Tue la sorcière, puis utilise le chaudron."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "The Brambleghast, in its bramble arena",
+      "es": "El Brambleghast, en su arena de zarzas",
+      "fr": "Le Phantasmagoronce, dans son arène de ronces"
+     },
+     "reward": {
+      "us": "uncut skill gem",
+      "es": "gema de habilidad en bruto",
+      "fr": "gemme d'aptitude brute"
+     },
+     "detail": {
+      "us": "Optional boss, visible on the minimap. The arena closes behind you.",
+      "es": "Jefe opcional, visible en el minimapa. La arena se cierra tras de ti.",
+      "fr": "Boss facultatif, visible sur la mini-carte. L'arène se referme derrière toi."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La forêt malade"
+    },
+    "short": {
+     "fr": "Tu marches sur les traces du comte, revenu fou du Grelbois."
+    },
+    "long": {
+     "fr": "Una se souvient du jour où tout a changé. Le comte a mené ses hommes dans le Grelbois, et il en est revenu fou. Elle veut savoir ce qu'il y a trouvé. Elle rêve aussi de cet endroit : une ombre, des yeux bleus. Tu marches sur les traces du comte, entre des arbres qui ne poussent plus droit."
+    }
+   }
+  },
+  "g1_5": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "The three rune obelisks",
+      "es": "Los tres obeliscos rúnicos",
+      "fr": "Les trois obélisques runiques"
+     },
+     "reward": {
+      "us": "needed to go on",
+      "es": "necesarios para avanzar",
+      "fr": "nécessaires pour avancer"
+     },
+     "detail": {
+      "us": "Clear all three, then go back to see Renly at the camp.",
+      "es": "Limpia los tres y vuelve a ver a Renly al campamento.",
+      "fr": "Nettoie les trois, puis retourne voir Renly au campement."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La Vallée rouge"
+    },
+    "short": {
+     "fr": "Il faut de vieilles runes pour libérer l'ombre liée à l'arbre."
+    },
+    "long": {
+     "fr": "Au cœur du Grelbois, une ombre est liée à un arbre par des sceaux de runes. Elle supplie qu'on la libère. Pour briser ces sceaux, il faut des runes aussi vieilles qu'eux. Una sait où en chercher : la Vallée rouge, où les Ézomytes ont livré bataille autrefois. Renly forgera ce que tu rapporteras."
+    }
+   }
+  },
+  "g1_6": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Ervig, the Rotten Druid",
+      "es": "Ervig, el Druida Podrido",
+      "fr": "Ervig, le Druide pourri"
+     },
+     "reward": {
+      "us": "uncut support gem",
+      "es": "gema de apoyo en bruto",
+      "fr": "gemme de soutien brute"
+     },
+     "detail": {
+      "us": "An optional boss in his own arena.",
+      "es": "Un jefe opcional en su propia arena.",
+      "fr": "Un boss facultatif dans sa propre arène."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "L'homme de l'arbre"
+    },
+    "short": {
+     "fr": "Seule la bague d'un ancien comte peut guérir l'Encapuchonné."
+    },
+    "long": {
+     "fr": "L'ombre était un homme, blessé mais vivant. Le camp l'a recueilli, et on l'appelle l'Encapuchonné. Sa plaie ne se referme pas : Géonor l'a lié, et seule la main d'un comte peut défaire ce lien. Una connaît un vieux cimetière où reposent d'anciens comtes. L'un d'eux portait une bague. Le chemin passe par cette forêt, que les esprits du bois t'ont ouverte."
+    }
+   }
+  },
+  "g1_7": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Ancient Ruins: the sarcophagus",
+      "es": "Ruinas antiguas: el sarcófago",
+      "fr": "Vestige antique : le sarcophage"
+     },
+     "reward": {
+      "us": "a ring",
+      "es": "un anillo",
+      "fr": "un anneau"
+     },
+     "detail": {
+      "us": "Near a checkpoint, off the path to the two tombs.",
+      "es": "Cerca de un punto de control, fuera del camino de las dos tumbas.",
+      "fr": "Près d'un point de contrôle, hors du chemin des deux tombeaux."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le cimetière"
+    },
+    "short": {
+     "fr": "Tu cherches la bague d'un comte parmi les tombeaux de l'Empire éternel."
+    },
+    "long": {
+     "fr": "Avant les comtes, Ogham appartenait à l'Empire éternel. Il a laissé ici ses morts et ses tombeaux. Tu as traversé l'Enchevêtrement pour trouver la bague d'un comte, la seule chose qui puisse guérir l'Encapuchonné. Les allées sont silencieuses. Dans ce pays, le silence ne veut pas dire que les morts dorment."
+    }
+   }
+  },
+  "g1_8": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Forgotten Riches: hidden switch on a pillar",
+      "es": "Riquezas olvidadas: interruptor oculto en un pilar",
+      "fr": "Richesses oubliées : interrupteur caché sur un pilier"
+     },
+     "reward": {
+      "us": "gold and rare chests",
+      "es": "oro y cofres raros",
+      "fr": "or et coffres rares"
+     },
+     "detail": {
+      "us": "A large sarcophagus away from the boss, with a checkpoint nearby.",
+      "es": "Un gran sarcófago apartado del jefe, con un punto de control cerca.",
+      "fr": "Un grand sarcophage à l'écart du boss, avec un point de contrôle tout près."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Reset the zone to loot Forgotten Riches again",
+      "es": "Reinicia la zona para saquear las Riquezas otra vez",
+      "fr": "Refais la zone pour rouvrir les Richesses oubliées"
+     },
+     "reward": {
+      "us": "good zone for gold",
+      "es": "buena zona para oro",
+      "fr": "bonne zone pour l'or"
+     },
+     "detail": {
+      "us": "The gold piles and chests come back with every new instance.",
+      "es": "Los montones de oro y los cofres vuelven en cada instancia nueva.",
+      "fr": "Les tas d'or et les coffres reviennent à chaque nouvelle instance."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le Préteur"
+    },
+    "short": {
+     "fr": "Une moitié de la clé est restée auprès du Préteur, dans son mausolée."
+    },
+    "long": {
+     "fr": "Au cimetière, un homme nommé Lachlann cherche sa famille. Il accuse le préteur Draven de l'avoir enlevée et enfermée derrière une grille. La clé a été brisée en deux. Une moitié est restée auprès du Préteur, dans ce mausolée où ses soldats montent encore la garde, bien après la chute de leur empire."
+    }
+   }
+  },
+  "g1_9": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Embattled Trove, in a narrow corridor",
+      "es": "Tesoro asediado, en un pasillo estrecho",
+      "fr": "Trésor assiégé, dans un couloir étroit"
+     },
+     "reward": {
+      "us": "uncut support gem",
+      "es": "gema de apoyo en bruto",
+      "fr": "gemme de soutien brute"
+     },
+     "detail": {
+      "us": "A ghostly chest: opening it springs a dangerous ambush.",
+      "es": "Un cofre espectral: abrirlo desata una emboscada peligrosa.",
+      "fr": "Un coffre spectral : l'ouvrir déclenche une embuscade dangereuse."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La Consort"
+    },
+    "short": {
+     "fr": "Asinia, la compagne du Préteur, garde une moitié de la clé."
+    },
+    "long": {
+     "fr": "Lachlann parle d'Asinia avec dégoût. Elle était la compagne du préteur Draven, et il la tient pour une sorcière. Il dit qu'elle a maudit les tombes des clans pour que leurs morts ne trouvent jamais la paix. Elle garde une moitié de la clé. Son tombeau est devant toi, et la porte n'est pas scellée."
+    }
+   }
+  },
+  "g1_11": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "The Crowbell, in a pit",
+      "es": "El Crowbell, en un foso",
+      "fr": "Le Clochebeau, dans une fosse"
+     },
+     "reward": {
+      "us": "+2 weapon set points",
+      "es": "+2 ptos. conjunto de armas",
+      "fr": "+2 pts d'ensemble d'armes"
+     },
+     "detail": {
+      "us": "Optional boss behind a wooden swing gate. Use the book it drops.",
+      "es": "Jefe opcional tras un portón de madera. Usa el libro que suelta.",
+      "fr": "Boss facultatif derrière un portail en bois. Utilise le livre qu'il laisse."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Dryadic Ritual",
+      "es": "Ritual driádico",
+      "fr": "Rituel dryadique"
+     },
+     "reward": {
+      "us": "uncut support gem",
+      "es": "gema de apoyo en bruto",
+      "fr": "gemme de soutien brute"
+     },
+     "detail": {
+      "us": "Tree creatures summon a rare treant: kill it.",
+      "es": "Unas criaturas-árbol invocan un treant raro: mátalo.",
+      "fr": "Des créatures-arbres invoquent un tréant rare : tue-le."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Ritual site in the centre",
+      "es": "Lugar de ritual en el centro",
+      "fr": "Site de rituel au centre"
+     },
+     "reward": {
+      "us": "uncut skill gem",
+      "es": "gema de habilidad en bruto",
+      "fr": "gemme d'aptitude brute"
+     },
+     "detail": {
+      "us": "A large ritual altar, tied to the Freythorn quest.",
+      "es": "Un gran altar de ritual, ligado a la misión de Freythorn.",
+      "fr": "Un grand autel de rituel, lié à la quête de Freyépine."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Lots of monsters to kill here",
+      "es": "Muchos monstruos que matar aquí",
+      "fr": "Beaucoup de monstres à tuer ici"
+     },
+     "reward": {
+      "us": "good zone for XP",
+      "es": "buena zona de XP",
+      "fr": "bonne zone d'XP"
+     },
+     "detail": {
+      "us": "Watch out for poison and for charging rhoas.",
+      "es": "Cuidado con el veneno y las cargas de los rhoas.",
+      "fr": "Attention au poison et aux charges des rhoas."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La Graine"
+    },
+    "short": {
+     "fr": "La Graine de Corruption est au Manoir, et la route commence par ces bois."
+    },
+    "long": {
+     "fr": "La famille de Lachlann était morte depuis longtemps, et lui aussi. Il avait été comte d'Ogham. Sa bague a rompu le lien, et l'Encapuchonné a enfin parlé. Il gardait une Graine de Corruption, et Géonor la lui a volée. Tout le mal qui ronge ce pays vient d'elle. Elle est au Manoir. La route commence par ces bois, où le comte venait chasser."
+    }
+   }
+  },
+  "g1_12": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Break the 3 rituals, then kill the King in the Mists",
+      "es": "Rompe los 3 rituales y mata al Rey en la Niebla",
+      "fr": "Brise les 3 rituels, puis tue le Roi dans les Brumes"
+     },
+     "reward": {
+      "us": "+30 Spirit",
+      "es": "+30 de Espíritu",
+      "fr": "+30 d'Esprit"
+     },
+     "detail": {
+      "us": "Use the Gembloom Skull he drops. An uncut spirit gem comes with it.",
+      "es": "Usa el cráneo que suelta. Además, una gema de espíritu en bruto.",
+      "fr": "Utilise le Crâne florigemme qu'il laisse. Une gemme d'esprit brute en prime."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Go back to Finn after the boss",
+      "es": "Vuelve a ver a Finn tras el jefe",
+      "fr": "Retourne voir Finn après le boss"
+     },
+     "reward": {
+      "us": "a charm of your choice",
+      "es": "un amuleto a elegir",
+      "fr": "un charme au choix"
+     },
+     "detail": {
+      "us": "The sapphire charm helps against the cold of the act's final boss.",
+      "es": "El de zafiro ayuda contra el frío del jefe final del acto.",
+      "fr": "Le charme en saphir aide contre le froid du boss de fin d'acte."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les autels"
+    },
+    "short": {
+     "fr": "Finn te demande d'aller voir Freyépine, et d'y briser les autels."
+    },
+    "long": {
+     "fr": "Finn n'a pas de clan, mais il a des amis à Freyépine, un village bâti dans les arbres. Des étrangers s'y sont installés. Ils ont dressé des autels, et les habitants se sont mis à prier avec eux. Depuis, plus de nouvelles. Finn te demande d'aller voir, et de briser ces autels s'ils tiennent encore debout."
+    }
+   }
+  },
+  "g1_13_1": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Una's Lute, in Una's Hut",
+      "es": "El laúd de Una, en la cabaña de Una",
+      "fr": "Le Luth d'Una, dans la Cabane d'Una"
+     },
+     "reward": {
+      "us": "+2 weapon set points",
+      "es": "+2 ptos. conjunto de armas",
+      "fr": "+2 pts d'ensemble d'armes"
+     },
+     "detail": {
+      "us": "Bring it back to Una at the camp, then use the book she gives you.",
+      "es": "Llévaselo a Una al campamento y usa el libro que te da.",
+      "fr": "Rapporte-le à Una au campement, puis utilise le livre qu'elle te donne."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Crop Circle in the fields",
+      "es": "Círculo en los cultivos",
+      "fr": "Cercle de culture dans les champs"
+     },
+     "reward": {
+      "us": "uncut skill gem",
+      "es": "gema de habilidad en bruto",
+      "fr": "gemme d'aptitude brute"
+     },
+     "detail": {
+      "us": "Step into the circle: a dog pack attacks. Kill its rare leader.",
+      "es": "Entra en el círculo: ataca una jauría. Mata a su líder raro.",
+      "fr": "Entre dans le cercle : une meute de chiens attaque. Tue son chef rare."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les champs"
+    },
+    "short": {
+     "fr": "Una te demande de retrouver le luth que sa mère avait sculpté."
+    },
+    "long": {
+     "fr": "Ces champs nourrissaient tout le pays. Una a grandi ici. Son père a été arrêté par le comte pour une récolte en retard, et elle n'a jamais pu revenir. Elle te demande une seule chose : retrouver le luth que sa mère avait sculpté. La maison est quelque part entre les sillons, sur la route du village."
+    }
+   }
+  },
+  "g1_13_2": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Smithing Tools, in Renly's Workshop",
+      "es": "Herramientas de herrero, en el taller de Renly",
+      "fr": "Outils de forgeron, dans l'Atelier de Renly"
+     },
+     "reward": {
+      "us": "unlocks the salvage bench",
+      "es": "banco de reciclaje",
+      "fr": "établi de récupération"
+     },
+     "detail": {
+      "us": "Narrow entrance under an anvil sign. Bring them back to Renly.",
+      "es": "Entrada estrecha bajo un letrero de yunque. Llévaselas a Renly.",
+      "fr": "Entrée étroite sous une enseigne d'enclume. Rapporte-les à Renly."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Blacksmith's Chest, in the workshop",
+      "es": "Cofre del herrero, en el taller",
+      "fr": "Coffre du forgeron, dans l'atelier"
+     },
+     "reward": {
+      "us": "Artificer's Orb + rune",
+      "es": "Orbe de artífice + runa",
+      "fr": "Orbe d'artificier + rune"
+     },
+     "detail": {
+      "us": "Renly forges the blank rune for you back at the camp.",
+      "es": "Renly te forja la runa en blanco al volver al campamento.",
+      "fr": "Renly te forge la rune vierge une fois de retour au campement."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le village"
+    },
+    "short": {
+     "fr": "Renly est sans nouvelles du village d'Ogham ; tu vas voir."
+    },
+    "long": {
+     "fr": "Renly vient du village d'Ogham. Il y a laissé sa forge, ses outils et des gens qu'il aime. Depuis des semaines, personne n'en est arrivé, et aucun message non plus. Il t'a demandé d'aller voir s'ils ont besoin d'aide. De loin, déjà, l'air sent la cendre."
+    }
+   }
+  },
+  "g1_14": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "The Gallows, midway through",
+      "es": "Las horcas, a mitad de camino",
+      "fr": "Les Potences, à mi-parcours"
+     },
+     "reward": {
+      "us": "uncut support gem",
+      "es": "gema de apoyo en bruto",
+      "fr": "gemme de soutien brute"
+     },
+     "detail": {
+      "us": "Near a checkpoint: click the hanged man.",
+      "es": "Cerca de un punto de control: haz clic en el ahorcado.",
+      "fr": "Près d'un point de contrôle : clique sur le pendu."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les remparts"
+    },
+    "short": {
+     "fr": "Le village a brûlé sur ordre du comte : il faut le chasser."
+    },
+    "long": {
+     "fr": "Le village a brûlé sur ordre du comte. Leitis, qui a perdu son mari, t'a tout raconté. Géonor est rentré une nuit avec une chose vivante qu'il fallait nourrir. Les prisonniers creusent sous le Manoir, puis on les pend, puis on les lui donne. Renly n'aime pas cette idée, mais il l'a dite : il faut chasser le comte. Ses murs sont devant toi."
+    }
+   }
+  },
+  "g1_15": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Candlemass, on the first floor",
+      "es": "Candlemass, en el primer nivel",
+      "fr": "Moultecierge, au premier niveau"
+     },
+     "reward": {
+      "us": "+20 maximum life",
+      "es": "+20 de vida máxima",
+      "fr": "+20 de vie maximale"
+     },
+     "detail": {
+      "us": "Click the psalm to summon him, then use the essence he drops.",
+      "es": "Haz clic en el salmo para invocarlo y usa la esencia que suelta.",
+      "fr": "Clique sur le psaume pour l'invoquer, puis utilise l'essence qu'il laisse."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Raise your cold resistance before the last boss",
+      "es": "Sube tu resistencia al frío antes del último jefe",
+      "fr": "Monte ta résistance au froid avant le dernier boss"
+     },
+     "reward": {
+      "us": "easier final fight",
+      "es": "combate final más fácil",
+      "fr": "combat final plus facile"
+     },
+     "detail": {
+      "us": "His attacks are cold: a sapphire charm and resistance rings help.",
+      "es": "Sus ataques son de frío: amuleto de zafiro y anillos ayudan.",
+      "fr": "Ses attaques sont de froid : charme en saphir et anneaux de résistance aident."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le Manoir"
+    },
+    "short": {
+     "fr": "Géonor se terre dans sa demeure, mais le vrai danger est la Graine."
+    },
+    "long": {
+     "fr": "Les remparts sont derrière toi. Géonor se terre dans sa demeure, avec la comtesse Oriana, venue du désert, qui lui souffle ses peurs à l'oreille. L'Encapuchonné t'a prévenu : le danger n'est pas le comte, c'est la Graine. Là où elle prend racine, la vie se déforme. Et sous le Manoir, on creuse depuis longtemps."
+    }
+   }
+  }
+ }
+}

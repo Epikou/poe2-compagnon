@@ -1,0 +1,418 @@
+/*! Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE */
+/* La barre et le panneau. Jetons (thèmes, couleurs dérivées) : jetons.css ; charte : docs/design/charte.md. */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:transparent;color:#8a8a8a;overflow:hidden}
+
+/* ================= FENÊTRE ================= */
+/* la fenetre native epouse le compagnon : 4 px de marge pour le filet, rien de plus (aucune ombre portee : elle serait coupee) */
+#desk{position:absolute;left:0;top:0;padding:4px;width:max-content}
+.win,.win *{outline:none;-webkit-tap-highlight-color:transparent}
+.win{position:relative;flex:none;min-width:90px;min-height:14px;border-radius:var(--radius);box-shadow:var(--rings);
+  color:var(--text);font:var(--weight) var(--fs,15px)/1.3 var(--ui);font-variant-caps:var(--caps);font-variant-numeric:tabular-nums lining-nums;letter-spacing:var(--track);cursor:default;user-select:none}
+/* empilement du fond : couleur de fenetre, texture en tuile de 512 px (jamais etiree), lueur d'ambiance, puis voile + vignette + ombre interieure */
+.win .bgl{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,var(--bg1),var(--bg2));opacity:var(--alpha,1);overflow:hidden;isolation:isolate}
+.win .bgl::before{content:"";position:absolute;inset:0;background:var(--tex,none) 0 0/512px auto;opacity:var(--texo,1)}
+.win .bgl::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.42)),linear-gradient(var(--voile),var(--voile));
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.65),inset 0 1px 0 1px color-mix(in srgb,var(--accent) 10%,transparent),inset 0 0 22px rgba(0,0,0,.55)}
+.win[data-theme=sobre] .bgl::after{background:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.65)}
+/* fenetre claire choisie par l'utilisateur : la texture reste — en gris inverse, multipliee sur la teinte (un grain clair) —
+   sous le voile calcule par look.js ; pas de vignette ; le halo de lisibilite devient clair (jetons : --bg2 et --deep adoucis) */
+body.lightwin .win .bgl::before{filter:grayscale(1) invert(1);mix-blend-mode:multiply}
+body.lightwin .win .bgl::after{background:linear-gradient(var(--voile),var(--voile));box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+body.lightwin .sec .ic{filter:none}
+body.lightwin .win.halo .secs,body.lightwin .win.halo .notice{text-shadow:0 0 2px #fff,0 0 5px #fff,0 0 9px rgba(255,255,255,.85)}
+/* ambiance : une braise lente sous le voile, jamais au-dela de 0,35 ; coupee en compact */
+.win .amb{position:absolute;inset:0;opacity:0;background:radial-gradient(90% 70% at 50% 120%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 70%)}
+body.fx-ambient:not(.d-compact) .win:not([data-theme=sobre]) .amb{animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.1}50%{opacity:.35}}
+/* opacite reduite : le fond ne garantit plus le contraste, un halo sombre le rend (classe posee sous 85 %) */
+.win.halo .secs,.win.halo .notice{text-shadow:0 1px 1px #000,0 0 3px #000,0 0 7px rgba(0,0,0,.85)}
+.win.halo .sec.now{text-shadow:none}
+.win canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;pointer-events:none;opacity:.55}
+.clip{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.flash{position:absolute;inset:0;opacity:0}
+.flash.gold{background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:sweep .9s ease-out}
+.flash.red{background:radial-gradient(closest-side,transparent 30%,var(--bad));animation:fade 1.1s ease-out}
+.flash.soft{background:var(--accent);animation:fade2 .8s ease-out}
+@keyframes sweep{0%{opacity:.6;transform:translateX(-100%)}100%{opacity:.6;transform:translateX(100%)}}
+@keyframes fade{12%{opacity:.75}100%{opacity:0}}@keyframes fade2{12%{opacity:.22}100%{opacity:0}}
+.win.shake .secs{animation:shake .4s}
+@keyframes shake{20%{transform:translate(-4px,2px)}40%{transform:translate(4px,-2px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,-1px)}}
+
+/* ================= DENSITÉ : trois crans par panneau ================= */
+/* --lr : hauteur de ligne de la barre (x texte) ; --px : remplissage ; --gap : écart icône-texte ; --ic : icône ; --hw : languette ;
+   --smin/--smax : largeur d'une section de barre ; --pv : remplissage vertical du panneau ; --plh : interligne du panneau */
+/* (le cadre ornemental du panneau, plus bas, n'entre pas dans ces mesures : il se pose sur la marge du panneau) */
+body.d-compact{--lr:1.45;--px:.4em;--gap:.3em;--ic:.8em;--hw:8px;--smin:22px;--smax:11em;--pv:2px;--plh:1.2}
+body,body.d-normal{--lr:1.7;--px:.6em;--gap:.4em;--ic:.85em;--hw:10px;--smin:4em;--smax:18em;--pv:4px;--plh:1.3}
+body.d-full{--lr:2.65;--px:.7em;--gap:.45em;--ic:.9em;--hw:10px;--smin:6em;--smax:20em;--pv:6px;--plh:1.3}
+
+/* ================= SECTIONS (communes aux deux formats) ================= */
+.secs{position:relative;z-index:2;display:flex;height:100%;overflow:hidden;border-radius:inherit}
+.sec{position:relative;display:flex;align-items:center;gap:var(--gap);min-width:0;padding:0 var(--px);transition:background .4s}
+.sec .ic{flex:none;width:var(--ic);height:var(--ic);fill:var(--accent);filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+body.no-icons .sec:not(.ico) .ic{display:none}
+.sec .body{min-width:0;flex:1 1 auto}
+.sec b{font-weight:700;color:var(--accent)}
+/* le recit, en etendu : une citation, en Spectral italique */
+body:not(.line) .sec[data-sec=lore][data-d=full] small{font:italic 400 .95em/1.5 var(--recit);font-variant-caps:normal;color:color-mix(in srgb,var(--text) 86%,var(--accent))}
+.sec .dim{color:var(--dim);font-weight:400}
+.sec .perm{color:var(--c-perm);font-weight:700}.sec .pick{color:var(--c-pick);font-weight:700}.sec .skill{color:var(--c-skill);font-weight:700}
+.sec .more{flex:none;font-weight:700;font-size:.8em;color:var(--accent);font-variant-numeric:tabular-nums}
+.sec .more:empty{display:none}
+.sec small{display:block;font-size:max(.82em,11px);line-height:1.35;letter-spacing:0;color:var(--dim);font-weight:400}
+/* chiffres : largeur fixe, pour que rien ne tressaute quand une valeur change */
+.num,.lv,.pill,.delta,.due{font-variant-numeric:tabular-nums}
+/* couleurs de statut : avance, au niveau, retard — toujours avec un signe ou un chiffre */
+.sec .good{color:var(--good)}.sec .mid{color:var(--mid)}.sec .bad{color:var(--bad)}
+.sec[data-tone=good] .ic{fill:var(--good)}.sec[data-tone=mid] .ic{fill:var(--mid)}.sec[data-tone=bad] .ic{fill:var(--bad)}
+/* pastilles : pleine (bonus permanent, points, palier) ou creuse (à ramasser) */
+.pill{display:inline-flex;align-items:center;justify-content:center;height:1.5em;min-width:1.5em;padding:0 .42em;border-radius:99px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:.8em;line-height:1;vertical-align:.1em}
+.pill.hollow{background:none;color:var(--c-pick);box-shadow:inset 0 0 0 1px currentColor}
+.sec .lbl{font-weight:600}.sec .short{font-weight:700}
+.sec .dth{font-weight:700;color:var(--dim);white-space:nowrap}.sec .dth.bad{color:var(--bad)}
+.sec .dth.blink{animation:blink .5s ease-in-out}
+@keyframes blink{50%{opacity:.15}}
+body.fx-trans .sec.swap .body{animation:swap .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes swap{0%{opacity:0;transform:translateY(.6em);filter:blur(4px)}}
+/* surbrillances */
+.sec.hl{animation:hl var(--hl,1.6s) ease-out}
+@keyframes hl{0%,35%{background:var(--soft);box-shadow:inset 0 0 0 1px var(--accent)}100%{background:transparent;box-shadow:inset 0 0 0 1px transparent}}
+.sec.hl-bad{animation:hlbad 1.8s ease-out}
+@keyframes hlbad{0%,35%{background:color-mix(in srgb,var(--bad) 22%,transparent);box-shadow:inset 0 0 0 1px var(--bad)}100%{background:transparent}}
+.sec.now,.sec.now.open{background-color:var(--accent);color:var(--on-accent)}
+.sec.now b,.sec.now .skill{color:var(--on-accent)}.sec.now .ic{fill:var(--on-accent)}.sec.now .dim{color:var(--on-accent);opacity:.7}
+.sec.now .pill{background:var(--on-accent);color:var(--accent)}
+.sec.empty{display:none}
+body.off-zone [data-sec=zone],body.off-miss [data-sec=miss],body.off-build [data-sec=build],body.off-skills [data-sec=skills],body.off-pts [data-sec=pts],body.off-adv [data-sec=adv],body.off-time [data-sec=time],body.off-lore [data-sec=lore]{display:none}
+/* section réduite à son icône : rien à lire pour l'instant */
+.sec.ico .ic{opacity:.4}
+.sec.ico[data-sec=lore] .ic{opacity:.8}
+.sec.fresh .ic{opacity:1}
+.sec.fresh::after{content:"";position:absolute;left:calc(var(--px) + var(--ic) - 2px);top:calc(50% - var(--ic)*.75);width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px rgba(0,0,0,.7)}
+/* section dépliée (aperçu) ou épinglée (liseré) */
+.sec.open{background:var(--soft)}
+.sec.pin{box-shadow:inset 0 0 0 2px var(--accent)!important}
+/* zone */
+.lv{position:relative;flex:none;width:1.6em;height:1.6em;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 .9em/1 var(--title);font-variant-caps:normal;font-variant-numeric:lining-nums;letter-spacing:0;color:var(--accent);
+  border:1.5px solid var(--accent);background:radial-gradient(circle,var(--soft),transparent 70%);box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.5)}
+/* compact : le médaillon disparaît, le chiffre gras suffit */
+.sec[data-d=compact] .lv{width:auto;height:auto;min-width:1ch;border:0;border-radius:0;background:none;box-shadow:none;font:800 1em/1 var(--ui);font-variant-numeric:tabular-nums lining-nums}
+.sec .sk{font-family:"Segoe UI Symbol","Noto Sans Symbols2","Apple Symbols",sans-serif;font-weight:400;font-variant-caps:normal}
+.sec .arr{font-size:.8em}
+.lv.lvup{animation:lvpop .9s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lvpop{0%{transform:scale(.4)}55%{transform:scale(1.5);text-shadow:0 0 .8em var(--accent)}}
+/* reglage « point rouge » : sous-niveau, un point sur le niveau, qui pulse doucement */
+body.fx-pulse .sec.under .lv::after{content:"";position:absolute;right:-3px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 1px rgba(0,0,0,.7);animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.75)}}
+.zn{font-weight:700}
+.sec .xtra.zn{color:var(--text);font-weight:700}
+.zl{font-weight:700}.zl.dim{font-weight:400}
+.delta{display:inline-block;min-width:3ch;text-align:right;font-weight:700}
+.gauge{display:inline-flex;gap:2px;vertical-align:-.05em;margin:0 .15em}
+.gauge i{width:.42em;height:.72em;border-radius:1px;background:currentColor;opacity:.25}.gauge i.on{opacity:1}
+.stt{font-weight:600}
+.ztime{flex:none;margin-left:auto;padding-left:.6em;white-space:nowrap}
+.sec.mini .body{display:none}.sec.mini{justify-content:center}
+/* une astuce : la description se coupe (« … »), la recompense jamais */
+.tip{display:inline-flex;max-width:100%;min-width:0;gap:.3em}
+.tip .tx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tip .rw{flex:none;white-space:nowrap}
+body.line.scroll .tip{max-width:none}
+/* titre de section : capitales gravees (10,5 px fixes, 13 px de haut) et filet qui s'efface vers la droite */
+.sec .ttl,.sktown .ttl{display:flex;align-items:center;gap:.7em;height:13px;font:600 10.5px/13px var(--title);letter-spacing:.14em;text-transform:uppercase;font-variant-caps:normal;color:color-mix(in srgb,var(--accent) 88%,var(--text));white-space:nowrap;overflow:hidden}
+.sec .ttl span,.sktown .ttl span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sec .ttl::after,.sktown .ttl::after{content:"";flex:1;min-width:1em;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.sec .all{display:inline-block;margin-top:.15em;font-size:.85em;font-weight:600;color:var(--accent);cursor:pointer}
+.sec .all:hover{text-decoration:underline}
+
+/* ---- format LIGNE ---- */
+body.line .win{height:var(--lh,calc(var(--fs,15px)*var(--lr,1.7)));min-height:14px}
+body.line .secs{flex-direction:row;align-items:stretch}
+body.line .sec{flex:0 1 auto;min-width:var(--smin);max-width:var(--smax);white-space:nowrap}
+/* entre deux sections : un filet de 1 px qui s'efface en haut et en bas, et un losange a mi-hauteur. Cout en largeur : zero.
+   `.lead` (pose par le script) : premiere section visible d'une ligne — rien a separer. */
+body.line .sec:not(.lead){background-image:linear-gradient(transparent,var(--line) 25%,var(--line) 75%,transparent);background-size:1px 72%;background-position:0 50%;background-repeat:no-repeat}
+body.line .sec:not(.lead)::before{content:"";position:absolute;z-index:1;left:-2.5px;top:50%;width:5px;height:5px;margin-top:-2.5px;background:var(--bord);transform:rotate(45deg);box-shadow:0 0 0 1px rgba(0,0,0,.7);pointer-events:none}
+body.line .zn{letter-spacing:.005em}
+body.line .sec[data-sec=zone],body.line .sec[data-sec=time]{flex:none;min-width:0;max-width:none}
+/* quand la place manque, ordre de cession : récit, conseil, astuces, build, points ; zone et durée ne cèdent jamais */
+body.line .sec[data-sec=lore]{flex-shrink:5}body.line .sec[data-sec=adv]{flex-shrink:4}body.line .sec[data-sec=miss]{flex-shrink:3}body.line .sec[data-sec=build]{flex-shrink:2}body.line .sec[data-sec=pts]{flex-shrink:1}
+body.line .sec .body{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* option « défilement » : le texte trop long n'est pas coupé par « … », il défile (marquee.js) */
+body.line.scroll .sec .body,body.line.scroll .sec .l1,body.line.scroll .sec .l2{text-overflow:clip}
+body.line .sec.ico{flex:none;width:22px;min-width:22px;padding:0;justify-content:center}
+body.line .sec.ico .body,body.line .sec.ico .more{display:none}
+/* compact : l'horloge se passe d'icône */
+body.line .sec[data-sec=time][data-d=compact]:not(.ico) .ic{display:none}
+/* la place manque (repli calcule par foldPlan) : une section en rendu compact prend les mesures du cran compact... */
+body.line .sec[data-d=compact]{--smin:22px;--smax:11em;--px:.4em;--gap:.3em}
+/* ... puis se reduit a son icone, avec son compteur s'il y en a un ; la zone garde son medaillon de niveau */
+body.line .sec.ico.fold2 .ic{opacity:1}
+body.line .sec.ico .ptacts{display:none}
+body.line .sec.fold2[data-n]{width:33px;min-width:33px;justify-content:flex-start;padding-left:4px}
+body.line .sec.fold2[data-n]::after{content:attr(data-n);position:absolute;left:auto;right:2px;top:calc(50% - 1em);width:auto;min-width:11px;height:11px;padding:0 2px;border-radius:99px;background:var(--accent);color:var(--on-accent);box-shadow:0 0 0 1px rgba(0,0,0,.7);font:700 8.5px/11px var(--ui);text-align:center}
+body.line .sec[data-sec=zone].fold2{justify-content:center}
+body.line .sec[data-sec=zone].fold2 .body{display:none}
+/* étendu : deux lignes de texte par section */
+body.line .sec .l1,body.line .sec .l2{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body.line .sec .l1{line-height:1.25}
+body.line .sec .l2{font-size:.8em;line-height:1.25}
+body.line .sec[data-sec=adv][data-d=full] .body{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.92em;line-height:1.22}
+.sec[data-sec=lore]{cursor:pointer}
+
+/* ---- format PANNEAU ---- */
+body:not(.line) .win{width:var(--pw,420px);max-height:var(--ph,none);display:flex;flex-direction:column;padding:var(--cadre-pad,0px)}
+/* compact : chaque pixel compte — ni cadre ni marge */
+body:not(.line).d-compact .win{padding:0}
+body:not(.line).d-compact .win::after{display:none!important}
+/* cadre ornemental : masque a neuf tranches teinte par le metal derive de l'accent, pose par-dessus la marge (jamais sur une barre) */
+body:not(.line) .win:not([data-frame=none])::after{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;border-radius:inherit;background:var(--metal-grad);
+  -webkit-mask-box-image:var(--cadre) var(--cadre-slice) / var(--cadre-w) var(--cadre-rep);
+  mask-border:var(--cadre) var(--cadre-slice) / var(--cadre-w) var(--cadre-rep);
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.85)) drop-shadow(0 0 2px rgba(0,0,0,.6))}
+body:not(.line) .zn{font:700 1.2em/1.15 var(--title);letter-spacing:.02em;text-transform:uppercase;font-variant-caps:normal}
+body:not(.line) .sec[data-d=compact] .zn{font:700 1em/1.2 var(--ui);letter-spacing:.005em;text-transform:none}
+body:not(.line) .secs{flex:0 1 auto;min-height:0;height:auto;flex-direction:column;align-items:stretch;overflow-y:auto;scrollbar-width:none}
+body:not(.line) .sec{flex:none;align-items:flex-start;padding:var(--pv) .6em;line-height:var(--plh);cursor:default}
+/* entre deux groupes : un filet qui s'efface aux deux bouts (en etendu, les titres font la separation) */
+body:not(.line) .sec.gs::before{content:"";position:absolute;left:.6em;right:.6em;top:0;height:1px;background:linear-gradient(90deg,transparent,var(--line) 18%,var(--line) 82%,transparent)}
+body.pup:not(.line) .sec.gs::before{top:auto;bottom:0}
+body:not(.line).d-full .sec.gs::before,body.cols .sec.gs::before{display:none}
+/* etendu : un seul separateur orne, sous le bloc de zone, et un cul-de-lampe en bas du panneau */
+body:not(.line).d-full .win:not([data-theme=sobre]) .sec[data-sec=zone]{padding-bottom:calc(var(--pv) + var(--orn-sep-h,0px) + 12px)}
+body:not(.line).d-full .win:not([data-theme=sobre]) .sec[data-sec=zone]::after{content:"";position:absolute;left:50%;bottom:6px;width:150px;max-width:70%;height:var(--orn-sep-h);margin-left:max(-75px,-35%);
+  background:linear-gradient(90deg,var(--metal-lo),var(--metal-hi) 50%,var(--metal-lo));-webkit-mask:var(--orn-sep) center/contain no-repeat;mask:var(--orn-sep) center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(0,0,0,.8));pointer-events:none}
+body:not(.line).d-full .win:not([data-theme=sobre]) .secs::after,body.pup.d-full .win:not([data-theme=sobre]) .secs::before{content:"";flex:none;align-self:center;width:120px;height:28px;margin:8px auto 3px;
+  background:linear-gradient(90deg,var(--metal-lo),var(--metal) 50%,var(--metal-lo));-webkit-mask:var(--orn-fin) center/contain no-repeat;mask:var(--orn-fin) center/contain no-repeat;pointer-events:none}
+body.pup.d-full .win .secs::after{display:none!important}
+/* vers le haut : la zone est en bas, son separateur passe au-dessus d'elle (jamais deux ornements qui se touchent) */
+body.pup:not(.line).d-full .win:not([data-theme=sobre]) .sec[data-sec=zone]{padding-bottom:var(--pv);padding-top:calc(var(--pv) + var(--orn-sep-h,0px) + 12px)}
+body.pup:not(.line).d-full .win:not([data-theme=sobre]) .sec[data-sec=zone]::after{bottom:auto;top:6px}
+body.cols:not(.line).d-full .win:not([data-theme=sobre]) .secs::after,body.cols.pup.d-full .win:not([data-theme=sobre]) .secs::before{flex:0 0 100%;width:auto;margin:8px 0 3px}
+body.line .secs::after,body.line .secs::before{display:none!important}
+body:not(.line) .sec .ic{margin-top:calc((var(--plh)*1em - var(--ic))/2)}
+body:not(.line) .sec[data-d=full] .ic{margin-top:calc((.868em - var(--ic))/2)}
+body:not(.line) .sec[data-sec=zone]{align-items:center;padding-right:28px}
+body:not(.line) .sec[data-d=normal] .lv{width:1.4em;height:1.4em}
+body:not(.line) .sec[data-sec=zone][data-d=full]{align-items:flex-start}
+body:not(.line) .sec:not([data-d=full])[data-sec=pts]{align-items:center}
+body:not(.line) .sec:not([data-d=full])[data-sec=pts] .ic{margin-top:0}
+/* compact : une ligne par section — les pastilles, puis le texte principal tant qu'il y a de la place */
+body:not(.line) .sec[data-d=compact] .body,body:not(.line) .sec[data-sec=zone][data-d=normal] .body,body:not(.line) .sec[data-sec=zone] .l1{display:flex;align-items:baseline;gap:.4em;white-space:nowrap;overflow:hidden}
+body:not(.line) .sec[data-d=compact] .body>*,body:not(.line) .sec[data-sec=zone] .body>*,body:not(.line) .sec[data-sec=zone] .l1>*{flex:none}
+body:not(.line) .sec[data-d=compact] .pill{align-self:center}
+body:not(.line) .sec[data-d=compact] .ptok{width:1.2em;height:1.2em}
+body:not(.line) .sec .xtra,body:not(.line) .sec[data-sec=zone] .zn{flex:0 1 auto!important;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* normal et etendu : le nom de zone n'est jamais sacrifie — la duree passe sur une seconde ligne quand la place manque,
+   et un nom plus large que le panneau se met sur deux lignes */
+body:not(.line) .sec[data-sec=zone]:not([data-d=compact]) :is(.body,.l1){flex-wrap:wrap;white-space:normal;column-gap:.6em}
+body:not(.line) .sec[data-sec=zone] .zh{flex:0 1 auto!important;min-width:0;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;overflow-wrap:anywhere}
+body:not(.line) .sec[data-sec=zone] .ztime{padding-left:0}
+body:not(.line) .sec .xtra.tip{display:flex}
+.sec .xtra{color:var(--dim);font-weight:400}
+body:not(.line) .sec[data-sec=zone] .delta{min-width:0}
+/* normal : retour à la ligne, trois lignes au plus puis « … » */
+body:not(.line) .sec[data-d=normal]:not([data-sec=zone]):not([data-sec=miss]) .body{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+/* une astuce : la description sur trois lignes au plus ; la recompense, jamais coupee, la suit ou passe a la ligne */
+body:not(.line) .sec[data-d=normal] .item{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.35em}
+body:not(.line) .sec[data-d=normal] .item .tx{flex:0 1 auto;min-width:0;max-width:100%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+body:not(.line) .sec[data-d=normal] .item .rw{flex:none;max-width:100%}
+/* compact : la section depliee respire, son titre ne touche pas le bord */
+body:not(.line).d-compact .sec.open{padding-top:6px;padding-bottom:6px}
+body:not(.line) .sec[data-d=full] .item+.item{margin-top:.3em}
+body:not(.line) .sec[data-d=full] .l2{white-space:normal}
+body.no-details:not(.line) .sec small{display:none}
+/* deux colonnes dès que le panneau est assez large (classe posée par le script : panelCols) ; la zone garde toute la largeur */
+body.cols .secs{flex-direction:row;flex-wrap:wrap;align-content:flex-start}
+body.cols .sec{flex:1 1 17em;box-shadow:-1px -1px 0 var(--line)}
+body.cols .sec[data-sec=zone]{flex-basis:100%}
+/* annonce de niveau (panneau, si activée) */
+.toast{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;opacity:0;font:800 4.2em/1 var(--title);font-variant-caps:normal;color:var(--accent);text-shadow:0 2px 0 #000,0 0 .3em rgba(0,0,0,.9)}
+.toast.on{animation:toast 1.7s ease-out}
+@keyframes toast{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.05)}70%{opacity:1}100%{opacity:0;transform:scale(1.2)}}
+
+/* ouverture des réglages : languette au début de la ligne, roue au coin du panneau (au survol) */
+.handle{position:absolute;z-index:7;border:0;padding:0;cursor:pointer;color:var(--accent);background:none;display:grid;place-items:center;transition:background .15s,opacity .15s}
+.handle svg{fill:currentColor;display:block}
+body.line .handle{left:0;top:0;bottom:0;width:calc(var(--hw) + 1px);background:var(--soft);border-right:1px solid var(--line);border-radius:var(--radius) 0 0 var(--radius)}
+body.line .handle .gear{display:none}body.line .handle .dots{width:3px;height:12px;max-height:70%}
+body.line .handle:hover,body.line .handle.open{background:var(--accent);color:var(--on-accent)}
+body.line .secs{padding-left:var(--hw)}
+/* la roue : 22 px, posee a l'interieur du cadre (jamais a cheval sur le bord) */
+body:not(.line) .handle{z-index:9;top:calc(var(--cadre-pad,0px) + 3px);right:calc(var(--cadre-pad,0px) + 3px);width:22px;height:22px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 1px #000,0 0 0 2px var(--bord);opacity:0}
+body:not(.line).d-compact .handle{top:3px;right:3px}
+/* sous un cadre a grands coins, la roue sort de l'ecoincon */
+body:not(.line):not(.d-compact) .win:is([data-frame=gothique],[data-frame=volute],[data-frame=fer-forge]) .handle{right:40px;top:calc(var(--cadre-pad,0px) - 1px)}
+body:not(.line) .handle .dots{display:none}body:not(.line) .handle .gear{width:13px;height:13px}
+body:not(.line) .win:hover .handle{opacity:1;transition-delay:.15s}
+body:not(.line) .handle.open,body:not(.line) .handle.dot{opacity:1}
+body:not(.line) .handle:hover,body:not(.line) .handle.open{background:var(--accent);color:var(--on-accent)}
+/* poignées */
+.grip{position:absolute;z-index:6}
+.sec>.grip{top:0;bottom:0;right:-4px;width:8px;cursor:ew-resize}
+body:not(.line) .sec>.grip{display:none}
+.win>.grip.e{top:0;bottom:8px;right:-4px;width:8px;cursor:ew-resize}
+.win>.grip.s{left:0;right:8px;bottom:-4px;height:8px;cursor:ns-resize}
+.win>.grip.se{right:-5px;bottom:-5px;width:13px;height:13px;cursor:nwse-resize}
+body.locked .grip{display:none}
+body:not(.locked) .sec[draggable=true]{cursor:grab}
+.over-l{box-shadow:inset 3px 0 0 var(--accent)}.over-r{box-shadow:inset -3px 0 0 var(--accent)}.over-t{box-shadow:inset 0 3px 0 var(--accent)}.over-b{box-shadow:inset 0 -3px 0 var(--accent)}
+body.line .win{width:max-content}
+body.moving,body.moving *{cursor:grabbing!important}
+.win.moving{box-shadow:0 0 0 1px #000,0 0 0 3px var(--accent)}
+/* messages : journal introuvable, langue du jeu non geree */
+.notice{display:none;position:relative;z-index:2;height:100%;align-items:center;padding:0 .9em 0 calc(var(--hw) + .8em);white-space:nowrap;color:var(--mid);font-weight:600}
+.win.msg .notice{display:flex}.win.msg .secs{display:none}
+body:not(.line) .win.msg .notice{white-space:normal;padding:.8em 1.2em .8em .9em}
+.warn{position:absolute;z-index:4;right:5px;top:50%;translate:0 -50%;width:.95em;height:.95em;fill:var(--mid);opacity:.85}
+body:not(.line) .warn{top:4px;right:18px;translate:none}
+.warn[hidden]{display:none}
+/* point discret : une mise a jour est disponible */
+.handle.dot::after{content:"";position:absolute;top:2px;right:2px;width:5px;height:5px;border-radius:50%;background:var(--bad)}
+body.browser{background:#050505}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body.fx-none *{animation:none!important;transition:none!important}
+
+/* ================= PANNEAU : poignée fine au survol (plus de barre de titre) et sens d'empilement ================= */
+/* un bandeau de 6 px en surimpression : il ne prend aucune hauteur ; tout le panneau se déplace en glissant, comme la barre */
+.pbar{display:none}
+body:not(.line) .pbar{display:flex;position:absolute;z-index:9;left:15%;right:15%;top:-3px;height:6px;align-items:center;justify-content:center;border-radius:3px;background:var(--accent);color:var(--on-accent);cursor:grab;opacity:0;transition:opacity .15s}
+body:not(.line) .pbar svg{flex:none;fill:currentColor;height:4px}
+.pbar .pt{display:none}
+/* sous un cadre a grands coins : le bandeau devient un titre grave entre deux filets, qui tient le contenu hors des ecoincons */
+body:not(.line):not(.d-compact) .win:is([data-frame=gothique],[data-frame=volute],[data-frame=fer-forge]) .pbar{position:relative;left:auto;right:auto;top:auto;bottom:auto;flex:none;height:20px;margin:0 34px 1px;gap:.8em;border-radius:0;background:none;opacity:1;
+  color:color-mix(in srgb,var(--accent) 88%,var(--text));font:600 10.5px/1 var(--title);letter-spacing:.16em;text-transform:uppercase;font-variant-caps:normal;white-space:nowrap}
+body:not(.line):not(.d-compact) .win:is([data-frame=gothique],[data-frame=volute],[data-frame=fer-forge]) .pbar svg{display:none}
+body:not(.line):not(.d-compact) .win:is([data-frame=gothique],[data-frame=volute],[data-frame=fer-forge]) .pbar .pt{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+body:not(.line):not(.d-compact) .win:is([data-frame=gothique],[data-frame=volute],[data-frame=fer-forge]) .pbar::before,
+body:not(.line):not(.d-compact) .win:is([data-frame=gothique],[data-frame=volute],[data-frame=fer-forge]) .pbar::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--bord))}
+body:not(.line):not(.d-compact) .win:is([data-frame=gothique],[data-frame=volute],[data-frame=fer-forge]) .pbar::after{transform:scaleX(-1)}
+body:not(.line) .win:hover .pbar{opacity:.85;transition-delay:.15s}
+body.locked .pbar{display:none!important}
+/* vers le haut : tout part du bas — la premiere section, les suivantes au-dessus ; la poignee et la roue passent en bas */
+body.pup .win{flex-direction:column-reverse}
+body.pup .secs{flex-direction:column-reverse}
+body.pup .pbar{top:auto;bottom:-3px;order:9}
+/* ... et le bas du panneau garde la meme reserve (en etendu, le cul-de-lampe la tient deja) */
+body:not(.line).d-normal .win:is([data-frame=gothique],[data-frame=volute],[data-frame=fer-forge]){padding-bottom:calc(var(--cadre-pad) + 12px)}
+body.pup:not(.line).d-normal .win:is([data-frame=gothique],[data-frame=volute],[data-frame=fer-forge]){padding-bottom:var(--cadre-pad)}
+body.pup:not(.line).d-normal .win:is([data-frame=gothique],[data-frame=volute],[data-frame=fer-forge]) .secs{padding-bottom:12px}
+body.pup:not(.line) .handle{top:auto;bottom:calc(var(--cadre-pad,0px) + 3px)}
+body.pup:not(.line).d-compact .handle{top:auto;bottom:3px}
+body.pup:not(.line):not(.d-compact) .win:is([data-frame=gothique],[data-frame=volute],[data-frame=fer-forge]) .handle{top:auto;bottom:calc(var(--cadre-pad,0px) - 1px)}
+body.pup .warn{top:auto;bottom:4px}
+body.cols.pup .secs{flex-direction:row;flex-wrap:wrap-reverse}
+
+/* ================= LIGNE sur plusieurs lignes ================= */
+body.line.multi .win{height:auto}
+body.line.multi .secs{flex-wrap:wrap;height:auto;align-content:flex-start}
+body.line.multi .sec{height:var(--lh,calc(var(--fs,15px)*var(--lr,1.7)));box-shadow:0 1px 0 var(--line)}
+/* vers le haut : la premiere ligne est celle du bas, les suivantes montent */
+body.line.multi.rup .secs{flex-wrap:wrap-reverse}
+body.line.multi.rup .sec{box-shadow:0 -1px 0 var(--line)}
+/* barre elargie a la main ou sur plusieurs lignes : les largeurs sont calculees (rowLayout), plus de plafond par section */
+body.line.wide .sec:not(.ico),body.line.multi .sec:not(.ico){max-width:none;min-width:0}
+/* mesure des largeurs naturelles, le temps d'un calcul */
+body.measure .win{width:max-content!important}
+body.measure .secs{flex-wrap:nowrap!important}
+body.measure .sec{flex:none!important}
+body.measure .sec:not(.ico):not([data-sec=zone]):not([data-sec=time]){min-width:var(--smin)!important}
+body.measure:not(.free) .sec:not(.ico):not([data-sec=zone]):not([data-sec=time]){max-width:var(--smax)!important}
+/* `free` : le texte entier, sans plafond (une regle a part : le plafond ci-dessus l'emportait par sa specificite) */
+body.measure.free .sec:not(.ico){max-width:none!important}
+body.measure.free .tip{max-width:none}
+
+/* points passifs : combien sont a placer, et le bouton « c'est place » */
+.sec .due{display:inline-block;padding:.05em .5em;border-radius:99px;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:.82em;vertical-align:.06em}
+.ptok{flex:none;display:inline-grid;place-items:center;width:1.3em;height:1.3em;padding:0;border-radius:2px;border:1px solid var(--bord);background:none;color:var(--dim);font-family:inherit;font-size:1em;font-weight:700;line-height:1;cursor:pointer}
+.ptok:hover{color:var(--on-accent);background:var(--accent);border-color:var(--accent)}
+body.locked .ptok{pointer-events:auto}
+.ptacts{flex:none;display:flex;gap:.2em;margin-left:auto}
+.ptacts:empty{display:none}
+/* tout le format ligne se deplace en glissant */
+body.line:not(.locked) .secs{cursor:grab}
+/* tutoriel : la languette des reglages se signale */
+.handle.show{background:var(--accent)!important;color:var(--on-accent)!important;opacity:1!important;animation:showme 1s ease-in-out infinite alternate}
+@keyframes showme{to{box-shadow:0 0 0 3px var(--accent)}}
+
+/* Reglages, onglet Panneaux : le panneau que l'on regle se signale — un liseré a l'accent qui bat doucement deux secondes,
+   puis reste legerement marque. Tout est dessine vers l'interieur : la fenetre ne change pas de taille. */
+body.pfocus .win::before{content:"";position:absolute;inset:0;z-index:10;pointer-events:none;border-radius:inherit;--hl:color-mix(in oklab,var(--accent) 55%,white);
+  background:color-mix(in srgb,var(--hl) 13%,transparent);
+  box-shadow:0 0 0 3px var(--hl),inset 0 0 0 2px var(--hl),inset 0 0 26px 2px color-mix(in srgb,var(--hl) 70%,transparent);opacity:.45;animation:pfocus 2s ease-in-out}
+body.pfocus.lightwin .win::before{--hl:color-mix(in oklab,var(--accent) 70%,black)}
+/* sans animations : seulement la marque */
+body.fx-none.pfocus .win::before{animation:none}
+@media (prefers-reduced-motion:reduce){body.pfocus .win::before{animation:none}}
+@keyframes pfocus{0%{opacity:0}14%,64%{opacity:1}39%{opacity:.3}100%{opacity:.45}}
+
+/* Bouton lecture / pause du recit : visible seulement si une lecture existe */
+.vplay{display:none;flex:none;width:1.35em;height:1.35em;margin-left:.45em;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:50%;cursor:pointer;vertical-align:middle;position:relative;box-sizing:border-box}
+body.hasvoice .vplay{display:inline-block}
+.vplay::before{content:"";position:absolute;left:50%;top:50%;transform:translate(-35%,-50%);border-style:solid;border-width:.3em 0 .3em .48em;border-color:transparent transparent transparent var(--accent)}
+body.vplaying .vplay::before{transform:translate(-50%,-50%);width:.42em;height:.56em;border-width:0 .14em;border-color:transparent var(--accent)}
+.vplay:hover{background:color-mix(in srgb,var(--accent) 22%,transparent)}
+body.line .vplay{width:1.1em;height:1.1em;margin-left:.35em;font-size:.9em}
+
+/* palier de build : coche et retour, dessines en CSS */
+
+/* boutons dessines en CSS : fait, retour, pas reussi */
+[data-act=step-done]::before,[data-act=asc-done]::before,[data-act=quest-done]::before{content:"✓"}
+[data-act=step-undo]::before,[data-act=asc-undo]::before,[data-act=quest-undo]::before{content:"↶"}
+[data-act=asc-no]::before{content:"✕"}
+.sec .body .ptok{margin-left:.4em;vertical-align:middle}
+.sec .take{color:var(--c-skill);font-weight:600}
+.keyst{display:inline-block;padding:.05em .5em;border-radius:99px;box-shadow:inset 0 0 0 1px var(--accent);color:var(--accent);font-weight:700;font-size:.8em;vertical-align:.06em}
+.sec .asc.on{font-weight:600}
+body.line .sec .asc{display:inline}
+/* en ville, une barre porte la liste des competences sous sa ligne (au-dessus si elle s'ouvre vers le haut) */
+.sktown{display:none}
+body.line .win.town{height:auto;display:flex;flex-direction:column}body.line.lup .win.town{flex-direction:column-reverse}
+body.line:not(.multi) .win.town .secs{height:var(--lh,calc(var(--fs,15px)*var(--lr,1.7)))}
+body.line .win.town .secs{flex:none}
+body.line .win.town .sktown{display:block;position:relative;z-index:2;box-sizing:border-box;width:0;min-width:max(100%,20em);padding:.4em .7em .45em calc(var(--hw) + .7em);border-top:1px solid var(--line);font-size:var(--fs,15px);line-height:1.3}
+body.line.wide .win.town .sktown{min-width:100%}
+/* hors de la ville : les premieres competences sur une ligne, le compteur toujours entier */
+.sks{display:inline-flex;max-width:100%;min-width:0;gap:.5em;align-items:baseline;vertical-align:bottom;white-space:nowrap}
+.sks .tx{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sks .n{flex:none;font-size:.85em;color:var(--accent)}
+.sktown .sklist{margin-top:0}.sktown .item{margin-top:.15em}.sktown .skill{color:var(--c-skill);font-weight:700}body .sec .sklist small{display:block!important}.sktown small{font-size:.85em;margin-left:.5em;color:var(--dim)}
+body:not(.line) .sec[data-d=compact]:has(.sklist){height:auto;max-height:none}body:not(.line) .sec[data-d=compact] .body:has(.sklist){flex-wrap:wrap;height:auto;max-height:none;white-space:normal}body:not(.line) .sec[data-d=compact] .sklist{flex:0 0 100%}
+.sklist{margin-top:.4em}.sklist .ttl{margin-bottom:.15em}
+body:not(.line) .sec[data-d=full] .ski+.ski{margin-top:.2em}
+body:not(.line) .sec[data-sec=pts][data-d=normal] .body:has(.asc){-webkit-line-clamp:8}
+body.line.lup .win.town .sktown{border-top:0;border-bottom:1px solid var(--line)}
+/* rien d'autre dans la barre : l'encart seul, a la largeur de son texte */
+body.line .win.solo .secs{display:none}body.line .win.solo .sktown{width:auto;min-width:16em;border:0}
+body:not(.line) .sec[data-sec=skills][data-d] .body{display:block;-webkit-line-clamp:none;overflow:visible}body:not(.line) .sec[data-sec=skills] .sklist{margin-top:0}
+
+/* ---- couleurs par element ----
+   L'accent reste aux cadres, a la poignee et aux filets (--line, --metal, --bord sont calcules sur la fenetre, donc avec lui).
+   Dans le contenu, « l'accent » est la couleur des titres ; niveau, lecture, compteurs et duree ont la leur. */
+.sec,.sktown,.clip,.toast{--accent:var(--k-title,var(--t-accent));--on-accent:var(--k-title-on,#0c0b09);--soft:color-mix(in srgb,var(--accent) 14%,transparent)}
+body:not(.gamecolors) :is([data-theme=reliquaire],[data-theme=givre]) :is(.sec,.sktown),body.lightwin:not(.gamecolors) :is(.sec,.sktown){--c-perm:var(--accent)}
+body:not(.gamecolors) :is([data-theme=reliquaire],[data-theme=vaal]) :is(.sec,.sktown),body.lightwin:not(.gamecolors) :is(.sec,.sktown){--c-skill:var(--accent)}
+.sec .lv{--accent:var(--k-level,var(--t-accent));--soft:color-mix(in srgb,var(--accent) 14%,transparent)}
+.sec .more,.sks .n,.sec.fold2[data-n]::after{--accent:var(--k-more,var(--t-accent))}
+.sec .vplay{--accent:var(--k-play,var(--t-accent))}
+[data-ktime] :is(.sec[data-sec=time],.ztime){--accent:var(--k-time);--dim:var(--k-time);color:var(--k-time)}
+
+/* « c'est fait » en vert, « revenir » en rouge, quels que soient les reglages */
+.ptok[data-act$=-done]{color:var(--good);border-color:color-mix(in srgb,var(--good) 60%,transparent)}
+.ptok[data-act$=-undo]{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 60%,transparent)}
+.ptok[data-act$=-done]:hover{background:var(--good);border-color:var(--good);color:#0c0b09}
+.ptok[data-act$=-undo]:hover{background:var(--bad);border-color:var(--bad);color:#0c0b09}
+.sec.now .ptok{background:var(--win)}
+body.lightwin .ptok:is([data-act$=-done],[data-act$=-undo]):hover{color:#fff}
+
+/* manette : le bouton allume se voit de loin */
+.win .padcur{position:relative;z-index:12;opacity:1!important;color:var(--on-accent)!important;background:var(--accent)!important;border-color:var(--accent)!important;outline:2px solid var(--text)!important;outline-offset:1px;box-shadow:0 0 0 4px #000,0 0 12px 5px var(--accent)!important}
+.win .handle.padcur{position:absolute}
+.win a.all.padcur{padding:0 .5em;border-radius:3px}
+.win .vplay.padcur::before{border-left-color:var(--on-accent)}
+
+/* panneau entierement vide : il s'efface, sauf quand les reglages le designent */
+body.blank:not(.pfocus) #desk>*{display:none}

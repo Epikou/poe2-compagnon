@@ -1,0 +1,1095 @@
+{
+ "source": "Exile-UI (Lailloken), licence MIT",
+ "zones": [
+  {
+   "id": "g1_1",
+   "act": 1,
+   "order": 1,
+   "town": false,
+   "names": {
+    "us": "The Riverbank",
+    "fr": "La Bordure de la rivière"
+   },
+   "level": 1
+  },
+  {
+   "id": "g1_town",
+   "act": 1,
+   "order": 2,
+   "town": true,
+   "names": {
+    "us": "Clearfell Encampment",
+    "fr": "Campement de la Clairière"
+   }
+  },
+  {
+   "id": "g1_2",
+   "act": 1,
+   "order": 3,
+   "town": false,
+   "names": {
+    "us": "Clearfell",
+    "fr": "La Clairière"
+   },
+   "level": 2
+  },
+  {
+   "id": "g1_3",
+   "act": 1,
+   "order": 4,
+   "town": false,
+   "names": {
+    "us": "Mud Burrow",
+    "fr": "La Tanière boueuse"
+   },
+   "level": 3
+  },
+  {
+   "id": "g1_4",
+   "act": 1,
+   "order": 5,
+   "town": false,
+   "names": {
+    "us": "Grelwood",
+    "fr": "Grelbois"
+   },
+   "level": 4
+  },
+  {
+   "id": "g1_5",
+   "act": 1,
+   "order": 6,
+   "town": false,
+   "names": {
+    "us": "Red Vale",
+    "fr": "La Vallée rouge"
+   },
+   "level": 5
+  },
+  {
+   "id": "g1_6",
+   "act": 1,
+   "order": 7,
+   "town": false,
+   "names": {
+    "us": "Grim Tangle",
+    "fr": "L'Enchevêtrement sinistre"
+   },
+   "level": 6
+  },
+  {
+   "id": "g1_7",
+   "act": 1,
+   "order": 8,
+   "town": false,
+   "names": {
+    "us": "Cemetery of Eternals",
+    "fr": "Cimetière des Éternels"
+   },
+   "level": 7
+  },
+  {
+   "id": "g1_8",
+   "act": 1,
+   "order": 9,
+   "town": false,
+   "names": {
+    "us": "Mausoleum of Praetor",
+    "fr": "Mausolée du Préteur"
+   },
+   "level": 9
+  },
+  {
+   "id": "g1_9",
+   "act": 1,
+   "order": 10,
+   "town": false,
+   "names": {
+    "us": "Tomb of Consort",
+    "fr": "Tombeau de la Consort"
+   },
+   "level": 8
+  },
+  {
+   "id": "g1_10",
+   "act": 1,
+   "order": 11,
+   "town": false,
+   "names": {
+    "us": "Root Hollow",
+    "fr": "Gouffre enraciné"
+   }
+  },
+  {
+   "id": "g1_11",
+   "act": 1,
+   "order": 12,
+   "town": false,
+   "names": {
+    "us": "Hunting Grounds",
+    "fr": "Terrains de chasse"
+   },
+   "level": 10
+  },
+  {
+   "id": "g1_12",
+   "act": 1,
+   "order": 13,
+   "town": false,
+   "names": {
+    "us": "Freythorn",
+    "fr": "Freyépine"
+   },
+   "level": 11
+  },
+  {
+   "id": "g1_13_1",
+   "act": 1,
+   "order": 14,
+   "town": false,
+   "names": {
+    "us": "Ogham Farmlands",
+    "fr": "Terres arables d'Ogham"
+   },
+   "level": 12
+  },
+  {
+   "id": "g1_13_2",
+   "act": 1,
+   "order": 15,
+   "town": false,
+   "names": {
+    "us": "Ogham Village",
+    "fr": "Village d'Ogham"
+   },
+   "level": 13
+  },
+  {
+   "id": "g1_14",
+   "act": 1,
+   "order": 16,
+   "town": false,
+   "names": {
+    "us": "Manor Ramparts",
+    "fr": "Les Remparts du Manoir"
+   },
+   "level": 14
+  },
+  {
+   "id": "g1_15",
+   "act": 1,
+   "order": 17,
+   "town": false,
+   "names": {
+    "us": "Ogham Manor",
+    "fr": "Manoir d'Ogham"
+   },
+   "level": 15
+  },
+  {
+   "id": "g2_1",
+   "act": 2,
+   "order": 18,
+   "town": false,
+   "names": {
+    "us": "Vastiri Outskirts",
+    "fr": "Abords de la Vastiri"
+   },
+   "level": 16
+  },
+  {
+   "id": "g2_town",
+   "act": 2,
+   "order": 19,
+   "town": true,
+   "names": {
+    "us": "Ardura Caravan",
+    "fr": "La Caravane des Arduras"
+   }
+  },
+  {
+   "id": "g2_10_1",
+   "act": 2,
+   "order": 20,
+   "town": false,
+   "names": {
+    "us": "Mawdun Quarry",
+    "fr": "Carrière de Mawdun"
+   },
+   "level": 17
+  },
+  {
+   "id": "g2_10_2",
+   "act": 2,
+   "order": 21,
+   "town": false,
+   "names": {
+    "us": "Mawdun Mine",
+    "fr": "Mine de Mawdun"
+   },
+   "level": 18
+  },
+  {
+   "id": "g2_3a",
+   "act": 2,
+   "order": 22,
+   "town": false,
+   "names": {
+    "us": "Halani Gates (blocked)",
+    "fr": "Les Portes d'Halani"
+   }
+  },
+  {
+   "id": "g2_2",
+   "act": 2,
+   "order": 23,
+   "town": false,
+   "names": {
+    "us": "Traitor's Passage",
+    "fr": "Le Passage de la traîtresse"
+   },
+   "level": 19
+  },
+  {
+   "id": "g2_3",
+   "act": 2,
+   "order": 24,
+   "town": false,
+   "names": {
+    "us": "Halani Gates",
+    "fr": "Les Portes d'Halani"
+   },
+   "level": 20
+  },
+  {
+   "id": "g2_5_1",
+   "act": 2,
+   "order": 25,
+   "town": false,
+   "names": {
+    "us": "Mastodon Badlands",
+    "fr": "Terres ravagées des Mastodontes"
+   },
+   "level": 21
+  },
+  {
+   "id": "g2_5_2",
+   "act": 2,
+   "order": 26,
+   "town": false,
+   "names": {
+    "us": "Bone Pits",
+    "fr": "Les Fosses à ossements"
+   },
+   "level": 22
+  },
+  {
+   "id": "g2_4_1",
+   "act": 2,
+   "order": 27,
+   "town": false,
+   "names": {
+    "us": "Keth",
+    "fr": "Keth"
+   },
+   "level": 23
+  },
+  {
+   "id": "g2_4_2",
+   "act": 2,
+   "order": 28,
+   "town": false,
+   "names": {
+    "us": "Lost City",
+    "fr": "La Cité perdue"
+   },
+   "level": 24
+  },
+  {
+   "id": "g2_4_3",
+   "act": 2,
+   "order": 29,
+   "town": false,
+   "names": {
+    "us": "Buried Shrines",
+    "fr": "Sanctuaires enfouis"
+   },
+   "level": 25
+  },
+  {
+   "id": "g2_6",
+   "act": 2,
+   "order": 30,
+   "town": false,
+   "names": {
+    "us": "Valley of the Titans",
+    "fr": "Vallée des Titans"
+   },
+   "level": 26
+  },
+  {
+   "id": "g2_7",
+   "act": 2,
+   "order": 31,
+   "town": false,
+   "names": {
+    "us": "Titan Grotto",
+    "fr": "La Grotte des Titans"
+   },
+   "level": 27
+  },
+  {
+   "id": "g2_8",
+   "act": 2,
+   "order": 32,
+   "town": false,
+   "names": {
+    "us": "Deshar",
+    "fr": "Deshar"
+   },
+   "level": 28
+  },
+  {
+   "id": "g2_9_1",
+   "act": 2,
+   "order": 33,
+   "town": false,
+   "names": {
+    "us": "Path of Mourning",
+    "fr": "Le Sentier du deuil"
+   },
+   "level": 29
+  },
+  {
+   "id": "g2_9_2",
+   "act": 2,
+   "order": 34,
+   "town": false,
+   "names": {
+    "us": "Spires of Deshar",
+    "fr": "Les Cimes de Deshar"
+   },
+   "level": 30
+  },
+  {
+   "id": "g2_12",
+   "act": 2,
+   "order": 35,
+   "town": false,
+   "names": {
+    "us": "The Dreadnought",
+    "fr": "Cuirassé"
+   },
+   "level": 31
+  },
+  {
+   "id": "g2_13",
+   "act": 2,
+   "order": 36,
+   "town": false,
+   "names": {
+    "us": "Trial of Sekhemas",
+    "fr": "L'Épreuve des Sekhemas"
+   }
+  },
+  {
+   "id": "expeditionsubarea_kalguur_act2",
+   "act": 2,
+   "order": 37,
+   "town": false,
+   "names": {
+    "us": "Skull of the Titan",
+    "fr": "Crâne du Titan"
+   }
+  },
+  {
+   "id": "g3_1",
+   "act": 3,
+   "order": 38,
+   "town": false,
+   "names": {
+    "us": "Sandswept Marsh",
+    "fr": "Le Marécage ensablé"
+   },
+   "level": 33
+  },
+  {
+   "id": "g3_town",
+   "act": 3,
+   "order": 39,
+   "town": true,
+   "names": {
+    "us": "Ziggurat Encampment",
+    "fr": "Campement de la Ziggourat"
+   }
+  },
+  {
+   "id": "g3_3",
+   "act": 3,
+   "order": 40,
+   "town": false,
+   "names": {
+    "us": "Jungle Ruins",
+    "fr": "Ruines de la jungle"
+   },
+   "level": 34
+  },
+  {
+   "id": "g3_4",
+   "act": 3,
+   "order": 41,
+   "town": false,
+   "names": {
+    "us": "Venom Crypts",
+    "fr": "Les Cryptes du Venin"
+   },
+   "level": 34
+  },
+  {
+   "id": "g3_2_1",
+   "act": 3,
+   "order": 42,
+   "town": false,
+   "names": {
+    "us": "Infested Barrens",
+    "fr": "Landes infestées"
+   },
+   "level": 35
+  },
+  {
+   "id": "g3_5",
+   "act": 3,
+   "order": 43,
+   "town": false,
+   "names": {
+    "us": "Chimeral Wetlands",
+    "fr": "Les Marécages des Chimérals"
+   },
+   "level": 36
+  },
+  {
+   "id": "g3_10_airlock",
+   "act": 3,
+   "order": 44,
+   "town": false,
+   "names": {
+    "us": "Temple of Chaos",
+    "fr": "Le Temple de Chaos"
+   }
+  },
+  {
+   "id": "g3_6_1",
+   "act": 3,
+   "order": 45,
+   "town": false,
+   "names": {
+    "us": "Jiquani's Machinarium",
+    "fr": "Machinarium de Jiquani"
+   },
+   "level": 37
+  },
+  {
+   "id": "g3_6_2",
+   "act": 3,
+   "order": 46,
+   "town": false,
+   "names": {
+    "us": "Jiquani's Sanctum",
+    "fr": "Sanctuaire de Jiquani"
+   },
+   "level": 38
+  },
+  {
+   "id": "g3_2_2",
+   "act": 3,
+   "order": 47,
+   "town": false,
+   "names": {
+    "us": "Matlan Waterways",
+    "fr": "L'Aqueduc de Matlan"
+   },
+   "level": 39
+  },
+  {
+   "id": "g3_7",
+   "act": 3,
+   "order": 48,
+   "town": false,
+   "names": {
+    "us": "Azak Bog",
+    "fr": "Le Marais des Azaks"
+   },
+   "level": 40
+  },
+  {
+   "id": "g3_8",
+   "act": 3,
+   "order": 49,
+   "town": false,
+   "names": {
+    "us": "Drowned City",
+    "fr": "La Cité engloutie"
+   },
+   "level": 40
+  },
+  {
+   "id": "g3_9",
+   "act": 3,
+   "order": 50,
+   "town": false,
+   "names": {
+    "us": "Molten Vault",
+    "fr": "La Chambre forte magmatique"
+   },
+   "level": 41
+  },
+  {
+   "id": "g3_11",
+   "act": 3,
+   "order": 51,
+   "town": false,
+   "names": {
+    "us": "Apex of Filth",
+    "fr": "Apex des immondices"
+   },
+   "level": 41
+  },
+  {
+   "id": "g3_12",
+   "act": 3,
+   "order": 52,
+   "town": false,
+   "names": {
+    "us": "Temple of Kopec",
+    "fr": "Temple de Kopec"
+   },
+   "level": 42
+  },
+  {
+   "id": "g3_14",
+   "act": 3,
+   "order": 53,
+   "town": false,
+   "names": {
+    "us": "Utzaal",
+    "fr": "Utzaal"
+   },
+   "level": 43
+  },
+  {
+   "id": "g3_16",
+   "act": 3,
+   "order": 54,
+   "town": false,
+   "names": {
+    "us": "Aggorat",
+    "fr": "L'Aggorat"
+   },
+   "level": 44
+  },
+  {
+   "id": "g3_17",
+   "act": 3,
+   "order": 55,
+   "town": false,
+   "names": {
+    "us": "Black Chambers",
+    "fr": "Les Chambres noires"
+   },
+   "level": 45
+  },
+  {
+   "id": "expeditionsubarea_kalguur_act3",
+   "act": 3,
+   "order": 56,
+   "town": false,
+   "names": {
+    "us": "Mystic Refuge",
+    "fr": "Refuge mystique"
+   }
+  },
+  {
+   "id": "g4_town",
+   "act": 4,
+   "order": 57,
+   "town": true,
+   "names": {
+    "us": "Kingsmarch",
+    "fr": "Marcheroi"
+   }
+  },
+  {
+   "id": "g4_1_1",
+   "act": 4,
+   "order": 58,
+   "town": false,
+   "names": {
+    "us": "Isle of Kin",
+    "fr": "L'Île de la Marmaille"
+   },
+   "level": 46
+  },
+  {
+   "id": "g4_1_2",
+   "act": 4,
+   "order": 59,
+   "town": false,
+   "names": {
+    "us": "Volcanic Warrens",
+    "fr": "Les Terriers volcaniques"
+   },
+   "level": 47
+  },
+  {
+   "id": "g4_2_1",
+   "act": 4,
+   "order": 60,
+   "town": false,
+   "names": {
+    "us": "Kedge Bay",
+    "fr": "La Baie des Ancres"
+   },
+   "level": 47
+  },
+  {
+   "id": "g4_2_2",
+   "act": 4,
+   "order": 61,
+   "town": false,
+   "names": {
+    "us": "Journey's End",
+    "fr": "La Fin du voyage"
+   },
+   "level": 48
+  },
+  {
+   "id": "g4_3_1",
+   "act": 4,
+   "order": 62,
+   "town": false,
+   "names": {
+    "us": "Whakapanu Island",
+    "fr": "L'Île de Whakapanu"
+   },
+   "level": 48
+  },
+  {
+   "id": "g4_3_2",
+   "act": 4,
+   "order": 63,
+   "town": false,
+   "names": {
+    "us": "Singing Caverns",
+    "fr": "Les Cavernes chantonnantes"
+   },
+   "level": 49
+  },
+  {
+   "id": "g4_4_1",
+   "act": 4,
+   "order": 64,
+   "town": false,
+   "names": {
+    "us": "Eye of Hinekora",
+    "fr": "Œil d'Hinekora"
+   },
+   "level": 51
+  },
+  {
+   "id": "g4_4_2",
+   "act": 4,
+   "order": 65,
+   "town": false,
+   "names": {
+    "us": "Halls of the Dead",
+    "fr": "Les Couloirs des morts"
+   },
+   "level": 52
+  },
+  {
+   "id": "g4_4_3",
+   "act": 4,
+   "order": 66,
+   "town": false,
+   "names": {
+    "us": "Trial of the Ancestors",
+    "fr": "L'Épreuve des Ancêtres"
+   }
+  },
+  {
+   "id": "g4_5_1",
+   "act": 4,
+   "order": 67,
+   "town": false,
+   "names": {
+    "us": "Abandoned Prison",
+    "fr": "La Prison abandonnée"
+   },
+   "level": 49
+  },
+  {
+   "id": "g4_5_2",
+   "act": 4,
+   "order": 68,
+   "town": false,
+   "names": {
+    "us": "Solitary Confinement",
+    "fr": "Le Mitard"
+   },
+   "level": 50
+  },
+  {
+   "id": "g4_7",
+   "act": 4,
+   "order": 69,
+   "town": false,
+   "names": {
+    "us": "Shrike Island",
+    "fr": "L'Île des Pies-grièches"
+   },
+   "level": 50
+  },
+  {
+   "id": "g4_13",
+   "act": 4,
+   "order": 70,
+   "town": false,
+   "names": {
+    "us": "Plunder's Point",
+    "fr": "Pointe du pillage"
+   },
+   "level": 53
+  },
+  {
+   "id": "g4_8a",
+   "act": 4,
+   "order": 71,
+   "town": false,
+   "names": {
+    "us": "Arastas",
+    "fr": "Arastas"
+   }
+  },
+  {
+   "id": "g4_8b",
+   "act": 4,
+   "order": 72,
+   "town": false,
+   "names": {
+    "us": "Arastas (hostile)",
+    "fr": "Arastas"
+   },
+   "level": 52
+  },
+  {
+   "id": "g4_10",
+   "act": 4,
+   "order": 73,
+   "town": false,
+   "names": {
+    "us": "The Excavation",
+    "fr": "L'Excavation"
+   },
+   "level": 52
+  },
+  {
+   "id": "g4_11_1a",
+   "act": 4,
+   "order": 74,
+   "town": false,
+   "names": {
+    "us": "Ngakanu",
+    "fr": "Ngakanu"
+   }
+  },
+  {
+   "id": "g4_11_1b",
+   "act": 4,
+   "order": 75,
+   "town": false,
+   "names": {
+    "us": "Ngakanu (hostile)",
+    "fr": "Ngakanu"
+   },
+   "level": 53
+  },
+  {
+   "id": "g4_11_2",
+   "act": 4,
+   "order": 76,
+   "town": false,
+   "names": {
+    "us": "Heart of the Tribe",
+    "fr": "Cœur de la Tribu"
+   },
+   "level": 53
+  },
+  {
+   "id": "g5_1",
+   "act": 5,
+   "order": 77,
+   "town": false,
+   "names": {
+    "us": "Oriath Harbor"
+   },
+   "level": 54
+  },
+  {
+   "id": "g5_town",
+   "act": 5,
+   "order": 78,
+   "town": true,
+   "names": {
+    "us": "The Hideaway"
+   }
+  },
+  {
+   "id": "g5_2",
+   "act": 5,
+   "order": 79,
+   "town": false,
+   "names": {
+    "us": "Slums of Theopolis"
+   },
+   "level": 54
+  },
+  {
+   "id": "g5_3_1",
+   "act": 5,
+   "order": 80,
+   "town": false,
+   "names": {
+    "us": "The Cisterns"
+   },
+   "level": 55
+  },
+  {
+   "id": "g5_4",
+   "act": 5,
+   "order": 81,
+   "town": false,
+   "names": {
+    "us": "Den of Pleasure"
+   },
+   "level": 59
+  },
+  {
+   "id": "g5_5",
+   "act": 5,
+   "order": 82,
+   "town": false,
+   "names": {
+    "us": "Plaza of Patrons"
+   },
+   "level": 55
+  },
+  {
+   "id": "g5_6",
+   "act": 5,
+   "order": 83,
+   "town": false,
+   "names": {
+    "us": "Grand Arena"
+   },
+   "level": 56
+  },
+  {
+   "id": "g5_7",
+   "act": 5,
+   "order": 84,
+   "town": false,
+   "names": {
+    "us": "Eternal Pantheon"
+   },
+   "level": 56
+  },
+  {
+   "id": "g5_8_1",
+   "act": 5,
+   "order": 85,
+   "town": false,
+   "names": {
+    "us": "Hallowed Tombs"
+   },
+   "level": 56
+  },
+  {
+   "id": "g5_8_2",
+   "act": 5,
+   "order": 86,
+   "town": false,
+   "names": {
+    "us": "Blighted Crypt"
+   },
+   "level": 58
+  },
+  {
+   "id": "g5_9",
+   "act": 5,
+   "order": 87,
+   "town": false,
+   "names": {
+    "us": "Gardens of Cecilia"
+   },
+   "level": 57
+  },
+  {
+   "id": "g5_10",
+   "act": 5,
+   "order": 88,
+   "town": false,
+   "names": {
+    "us": "Fallen Estates"
+   },
+   "level": 57
+  },
+  {
+   "id": "g5_11",
+   "act": 5,
+   "order": 89,
+   "town": false,
+   "names": {
+    "us": "Estate of the High..."
+   },
+   "level": 58
+  },
+  {
+   "id": "g5_12",
+   "act": 5,
+   "order": 90,
+   "town": false,
+   "names": {
+    "us": "The Undercroft"
+   },
+   "level": 58
+  },
+  {
+   "id": "g5_13",
+   "act": 5,
+   "order": 91,
+   "town": false,
+   "names": {
+    "us": "Cradle of the Nine"
+   },
+   "level": 59
+  },
+  {
+   "id": "g5_14",
+   "act": 5,
+   "order": 92,
+   "town": false,
+   "names": {
+    "us": "Procession Hall"
+   },
+   "level": 59
+  },
+  {
+   "id": "g5_15",
+   "act": 5,
+   "order": 93,
+   "town": false,
+   "names": {
+    "us": "Noble Terraces"
+   },
+   "level": 60
+  },
+  {
+   "id": "g5_16",
+   "act": 5,
+   "order": 94,
+   "town": false,
+   "names": {
+    "us": "Square of the Savior"
+   },
+   "level": 60
+  },
+  {
+   "id": "g6_town",
+   "act": 6,
+   "order": 95,
+   "town": true,
+   "names": {
+    "us": "All That Remains"
+   }
+  },
+  {
+   "id": "g6_1",
+   "act": 6,
+   "order": 96,
+   "town": false,
+   "names": {
+    "us": "Corrupted Expanse"
+   },
+   "level": 61
+  },
+  {
+   "id": "g6_2",
+   "act": 6,
+   "order": 97,
+   "town": false,
+   "names": {
+    "us": "Asala's Dream"
+   },
+   "level": 61
+  },
+  {
+   "id": "g6_3",
+   "act": 6,
+   "order": 98,
+   "town": false,
+   "names": {
+    "us": "Doryani's Dream"
+   },
+   "level": 61
+  },
+  {
+   "id": "g6_4",
+   "act": 6,
+   "order": 99,
+   "town": false,
+   "names": {
+    "us": "Tavakai's Dream"
+   },
+   "level": 61
+  },
+  {
+   "id": "g6_5",
+   "act": 6,
+   "order": 100,
+   "town": false,
+   "names": {
+    "us": "Oriana's Dream"
+   },
+   "level": 63
+  },
+  {
+   "id": "g6_6_1",
+   "act": 6,
+   "order": 101,
+   "town": false,
+   "names": {
+    "us": "Domain of the Beast"
+   },
+   "level": 64
+  },
+  {
+   "id": "g6_6_2",
+   "act": 6,
+   "order": 102,
+   "town": false,
+   "names": {
+    "us": "Nexus of Nightmare"
+   },
+   "level": 64
+  },
+  {
+   "id": "g_endgame_town",
+   "act": 7,
+   "order": 103,
+   "town": true,
+   "names": {
+    "us": "Ziggurat Refuge"
+   }
+  }
+ ]
+}

@@ -1,0 +1,117 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Compagnon POE2",
+  "version": "0.1.3",
+  "identifier": "app.compagnon.poe2",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "overlay",
+        "create": false,
+        "url": "overlay.html",
+        "title": "Compagnon POE2",
+        "dragDropEnabled": false,
+        "width": 600,
+        "height": 36,
+        "x": 60,
+        "y": 60,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "visible": false,
+        "focusable": false,
+        "focus": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+      },
+      {
+        "label": "popup",
+        "create": false,
+        "url": "popup.html",
+        "title": "Compagnon POE2",
+        "dragDropEnabled": false,
+        "width": 320,
+        "height": 200,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "focus": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+      },
+      {
+        "label": "aide",
+        "create": false,
+        "url": "aide.html",
+        "title": "Compagnon POE2",
+        "dragDropEnabled": false,
+        "width": 320,
+        "height": 60,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "focusable": false,
+        "focus": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+      },
+      {
+        "label": "choix",
+        "create": false,
+        "url": "choix.html",
+        "title": "Compagnon POE2",
+        "dragDropEnabled": false,
+        "width": 320,
+        "height": 60,
+        "visible": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "focus": false,
+        "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../data": "data",
+      "../LICENSE": "LICENSE"
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDkwRjQzMDQ3MjVCMUI2RTgKUldUb3RyRWxSekQwa0g4RVJSUGpaYkxvVjZjSnl5cFFIbnRuRGtUOWd3Tjk0MDFhcmtRWXgyOFoK",
+      "endpoints": [
+        "https://github.com/Epikou/poe2-compagnon/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

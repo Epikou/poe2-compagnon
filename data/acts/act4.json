@@ -1,0 +1,666 @@
+{
+ "act": 4,
+ "note": "Récits du compagnon (docs/histoire/recits-actes-1-a-4.md). Français seulement pour l'instant.",
+ "zones": {
+  "g4_1_1": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Fossilised Formation",
+      "es": "Formación fosilizada",
+      "fr": "Formation fossilisée"
+     },
+     "reward": {
+      "us": "Lesser Jeweller's Orb",
+      "es": "Orbe de joyero menor",
+      "fr": "Orbe de joaillier mineur"
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Flayed Sailor, on the shore",
+      "es": "Marinero desollado, en la orilla",
+      "fr": "Marin écorché, sur le rivage"
+     },
+     "reward": {
+      "us": "Torn Map Piece",
+      "es": "trozo de mapa rasgado",
+      "fr": "Morceau de Carte déchirée"
+     },
+     "detail": {
+      "us": "One of the 4 pieces that open Plunder's Point.",
+      "es": "Uno de los 4 trozos que abren la Punta del saqueo.",
+      "fr": "L'un des 4 morceaux qui ouvrent la Pointe du pillage."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Beast Pen: the rare beast",
+      "es": "Corral de la Bestia: la bestia rara",
+      "fr": "Enclos de la Bête : la bête rare"
+     },
+     "reward": {
+      "us": "uncut support gem",
+      "es": "gema de apoyo en bruto",
+      "fr": "gemme de soutien brute"
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La Marmaille"
+    },
+    "short": {
+     "fr": "Une arme capable de tuer la Bête est brisée en morceaux dans cet archipel."
+    },
+    "long": {
+     "fr": "Doryani t'a suivi dans le présent, et il a trouvé sa cité en ruine. Il connaît une arme capable de tuer la Bête, brisée en morceaux dans cet archipel. La capitaine Makoru t'y conduit. Sur cette île vit la Marmaille, des êtres devenus enragés. Ils arrachent du soufre à la montagne pour un tyran qui, dit-on, ne cesse de grandir."
+    }
+   }
+  },
+  "g4_1_2": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Volcanic nest: two rare golems",
+      "es": "Nido volcánico: dos gólems raros",
+      "fr": "Nid volcanique : deux golems rares"
+     },
+     "reward": {
+      "us": "two rings",
+      "es": "dos anillos",
+      "fr": "deux anneaux"
+     },
+     "detail": {
+      "us": "Each one drops a magic or rare ring.",
+      "es": "Cada uno suelta un anillo mágico o raro.",
+      "fr": "Chacun laisse un anneau magique ou rare."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le volcan"
+    },
+    "short": {
+     "fr": "Si un morceau de l'arme est ici, le maître de la Marmaille le garde."
+    },
+    "long": {
+     "fr": "Les galeries s'enfoncent dans la montagne, et la Marmaille y creuse sans repos. Quelque chose les excite, là-dessous. Ils craignent leur maître autant qu'ils le servent. Si un morceau de l'arme se trouve sur cette île, il est auprès de lui. Il faut descendre jusqu'à lui."
+    }
+   }
+  },
+  "g4_2_1": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Dead Man's Chest",
+      "es": "Cofre del hombre muerto",
+      "fr": "Coffre de l'homme mort"
+     },
+     "reward": {
+      "us": "Torn Map Piece",
+      "es": "trozo de mapa rasgado",
+      "fr": "Morceau de Carte déchirée"
+     },
+     "detail": {
+      "us": "One of the 4 pieces that open Plunder's Point.",
+      "es": "Uno de los 4 trozos que abren la Punta del saqueo.",
+      "fr": "L'un des 4 morceaux qui ouvrent la Pointe du pillage."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Abandoned ship: the chest",
+      "es": "Barco abandonado: el cofre",
+      "fr": "Navire abandonné : le coffre"
+     },
+     "reward": {
+      "us": "Lesser Jeweller's Orb",
+      "es": "Orbe de joyero menor",
+      "fr": "Orbe de joaillier mineur"
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La brume"
+    },
+    "short": {
+     "fr": "Une île cachée dans la brume attire les navires sur ses récifs."
+    },
+    "long": {
+     "fr": "Les Karuis racontent qu'une île se cache dans la brume. Elle attire les navires sur ses récifs, et leurs équipages ne rentrent pas. Makoru a accepté de t'y mener, mais elle t'a prévenu : le navire pourrait ne jamais repartir. Des épaves couvrent la côte. Dans le brouillard, des voix appellent."
+    }
+   }
+  },
+  "g4_2_2": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "The Dark Mists quest",
+      "es": "La misión Las Brumas oscuras",
+      "fr": "La quête Les Brumes obscures"
+     },
+     "reward": {
+      "us": "+2 weapon set points",
+      "es": "+2 ptos. conjunto de armas",
+      "fr": "+2 pts d'ensemble d'armes"
+     },
+     "detail": {
+      "us": "After Hartlin: Verisium spikes from Dannig, then the Karui totems. Use the tome.",
+      "es": "Tras Hartlin: clavos de Verisium con Dannig y los tótems. Usa el tomo.",
+      "fr": "Après Hartlin : clous en Vérisium chez Dannig, puis les totems karuis. Utilise le tome."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La fin du voyage"
+    },
+    "short": {
+     "fr": "Tu as suivi la côte d'épave en épave ; quelqu'un vit ici."
+    },
+    "long": {
+     "fr": "Tu as suivi la côte, d'épave en épave. Les voix se taisent quand on s'en approche et reprennent derrière toi. La brume montre des choses qui ne sont pas là. Pourtant, quelqu'un vit ici : il y a des traces, et elles sont récentes. Les cartes des marins s'arrêtent à cet endroit."
+    }
+   }
+  },
+  "g4_3_1": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "The Great White One, at the shark pit",
+      "es": "El Gran Blanco, en el foso de tiburones",
+      "fr": "Le Grand Blanc, à la fosse aux requins"
+     },
+     "reward": {
+      "us": "defence bonus of your choice",
+      "es": "bono de defensa a elegir",
+      "fr": "bonus de défense au choix"
+     },
+     "detail": {
+      "us": "Bring the Shark Fin to Kaimana (Ngakanu, or Kingsmarch at the end of the act).",
+      "es": "Lleva la aleta a Kaimana (Ngakanu, o Kingsmarch al final del acto).",
+      "fr": "Porte l'Aileron de requin à Kaimana (Ngakanu, ou Marcheroi en fin d'acte)."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Petrified Pirate",
+      "es": "Pirata petrificado",
+      "fr": "Pirate pétrifié"
+     },
+     "reward": {
+      "us": "Torn Map Piece",
+      "es": "trozo de mapa rasgado",
+      "fr": "Morceau de Carte déchirée"
+     },
+     "detail": {
+      "us": "One of the 4 pieces that open Plunder's Point.",
+      "es": "Uno de los 4 trozos que abren la Punta del saqueo.",
+      "fr": "L'un des 4 morceaux qui ouvrent la Pointe du pillage."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Crabshell Cavern: the rare crab",
+      "es": "Caverna de cangrejos: el cangrejo raro",
+      "fr": "Caverne aux crabes : le crabe rare"
+     },
+     "reward": {
+      "us": "uncut support gem",
+      "es": "gema de apoyo en bruto",
+      "fr": "gemme de soutien brute"
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le paradis"
+    },
+    "short": {
+     "fr": "Des colons karuis se sont installés sur cette île, puis ont disparu."
+    },
+    "long": {
+     "fr": "Le sable est clair, l'eau est tiède, et rien ne semble menacer personne. Des colons karuis sont venus s'installer ici. Ils ont disparu. Kanu hausse les épaules. Rhodri, lui, parle d'une sirène dans les grottes, et il ne plaisante qu'à moitié. Les plages sont belles, et il n'y a personne pour en profiter."
+    }
+   }
+  },
+  "g4_3_2": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Beckoning Clam",
+      "es": "Almeja tentadora",
+      "fr": "Palourde tentatrice"
+     },
+     "reward": {
+      "us": "rare amulet",
+      "es": "amuleto raro",
+      "fr": "amulette rare"
+     },
+     "detail": {
+      "us": "Click it, survive the ambush, click again. Bring the pearl to Rog.",
+      "es": "Haz clic, sobrevive a la emboscada y repite. Lleva la perla a Rog.",
+      "fr": "Clique, survis à l'embuscade, reclique. Porte la perle à Rog."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Shoreline Hideout",
+      "es": "Guarida costera",
+      "fr": "Repaire littoral"
+     },
+     "reward": {
+      "us": "your hideout",
+      "es": "tu guarida",
+      "fr": "ton repaire"
+     },
+     "detail": {
+      "us": "A quest from Ange, once the zone's boss is dead.",
+      "es": "Una misión de Ange, una vez muerto el jefe de la zona.",
+      "fr": "Une quête d'Ange, une fois le boss de la zone vaincu."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le chant"
+    },
+    "short": {
+     "fr": "Un chant très doux monte des grottes, et les colons l'ont suivi."
+    },
+    "long": {
+     "fr": "On l'entend depuis la plage : un chant, très doux, qui monte des grottes. Les colons l'ont entendu aussi. Ils l'ont suivi, et ils sont entrés. Tu sais ce qui leur est arrivé, ou tu le devines. Le plus inquiétant, c'est que tu as envie de t'approcher quand même."
+    }
+   }
+  },
+  "g4_4_1": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "The Silent Hall: pay your respects",
+      "es": "La Sala silenciosa: presenta tus respetos",
+      "fr": "La Salle silencieuse : recueille-toi"
+     },
+     "reward": {
+      "us": "+5% maximum mana",
+      "es": "+5 % de maná máximo",
+      "fr": "+5 % de mana maximal"
+     },
+     "detail": {
+      "us": "Near a checkpoint towards the end of the zone, after the tests.",
+      "es": "Cerca de un punto de control hacia el final, tras las pruebas.",
+      "fr": "Près d'un point de contrôle vers la fin de la zone, après les épreuves."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le lieu sacré"
+    },
+    "short": {
+     "fr": "Matiki t'a conduit au domaine d'Hinekora, la Mère de la Mort."
+    },
+    "long": {
+     "fr": "Matiki, un ancien de la tribu de Tukohama, te doit sa liberté. Pour te remercier, il t'a conduit là où l'on ne mène pas les étrangers. Ici commence le domaine d'Hinekora, la Mère de la Mort. Makoru n'en revient pas. Elle-même n'a plus le droit d'y mettre les pieds. Ce qu'on attend de toi, c'est du courage."
+    }
+   }
+  },
+  "g4_4_2": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Tawhoa's, Tasalio's and Ngamahu's Tests",
+      "es": "Pruebas de Tawhoa, Tasalio y Ngamahu",
+      "fr": "Épreuves de Tawhoa, de Tasalio et de Ngamahu"
+     },
+     "reward": {
+      "us": "3 permanent tattoos",
+      "es": "3 tatuajes permanentes",
+      "fr": "3 tatouages permanents"
+     },
+     "detail": {
+      "us": "Off the main path. Each: +5 attribute or +5% resistance. Final choice.",
+      "es": "Fuera del camino. Cada uno: +5 atributo o +5 % resistencia. Definitivo.",
+      "fr": "Hors du chemin. Chacun : +5 d'attribut ou +5 % de résistance. Choix définitif."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Yama the White's Silver Coin",
+      "es": "La moneda de plata de Yama el Blanco",
+      "fr": "La Pièce d'argent de Yama le Blanc"
+     },
+     "reward": {
+      "us": "Trial of the Ancestors",
+      "es": "Prueba de los Ancestros",
+      "fr": "Épreuve des Ancêtres"
+     },
+     "detail": {
+      "us": "Pick it up after the boss: it gets you into the trial (+2 points there).",
+      "es": "Recógela tras el jefe: te abre la prueba (+2 puntos allí).",
+      "fr": "Ramasse-la après le boss : elle t'ouvre l'épreuve (+2 points à la clé)."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les ancêtres"
+    },
+    "short": {
+     "fr": "Ton esprit est descendu chez les ancêtres des Karuis, qui t'observent."
+    },
+    "long": {
+     "fr": "Hinekora a jugé que tu pouvais entrer. Ton corps est resté là-haut, et ton esprit est descendu. Les Karuis ne quittent pas tout à fait les leurs : leurs morts demeurent ici et conseillent les vivants. Ils ne parlent qu'à ceux qui en sont dignes. Pour l'instant, ils t'observent."
+    }
+   }
+  },
+  "g4_4_3": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Finish the trial, all the way to the top",
+      "es": "Termina la prueba hasta la cima",
+      "fr": "Termine l'épreuve jusqu'au sommet"
+     },
+     "reward": {
+      "us": "+2 weapon set points",
+      "es": "+2 ptos. conjunto de armas",
+      "fr": "+2 pts d'ensemble d'armes"
+     },
+     "detail": {
+      "us": "Talk at the top once it is done, then use the Tattoo of Hinekora.",
+      "es": "Habla en la cima al terminar y usa el Tatuaje de Hinekora.",
+      "fr": "Parle au sommet une fois l'épreuve finie, puis utilise le Tatouage d'Hinekora."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "L'arène"
+    },
+    "short": {
+     "fr": "Yama le Blanc est vaincu ; l'arène des ancêtres t'est ouverte."
+    },
+    "long": {
+     "fr": "Yama le Blanc gardait le passage, et tu l'as vaincu sous les yeux des morts. L'arène des ancêtres t'est ouverte. Navali, qui parle pour Hinekora, attend au sommet. La Mère de la Mort voit plus loin que les vivants. Elle parle peu, et ses mots ne s'éclairent souvent qu'une fois qu'il est trop tard."
+    }
+   }
+  },
+  "g4_5_1": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Goddess of Justice, in the chapel",
+      "es": "Diosa de la Justicia, en la capilla",
+      "fr": "Déesse de la Justice, dans la chapelle"
+     },
+     "reward": {
+      "us": "+30% flask recovery",
+      "es": "+30 % recup. de frascos",
+      "fr": "+30 % récup. des flacons"
+     },
+     "detail": {
+      "us": "Life or mana, your choice. Clear the room first. You can come back to swap.",
+      "es": "Vida o maná, a elegir. Limpia antes la sala. Puedes volver a cambiar.",
+      "fr": "Vie ou mana au choix. Nettoie d'abord la salle. Tu peux revenir changer."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "The Armoury: pull the nearby lever",
+      "es": "La Armería: tira de la palanca cercana",
+      "fr": "L'Armurerie : tire le levier voisin"
+     },
+     "reward": {
+      "us": "a room full of gear",
+      "es": "sala llena de equipo",
+      "fr": "salle pleine d'équipement"
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La prison"
+    },
+    "short": {
+     "fr": "L'Empire éternel enfermait ici ceux qu'il voulait oublier."
+    },
+    "long": {
+     "fr": "L'Empire éternel enfermait ici ceux qu'il voulait oublier. Puis le Cataclysme a détruit l'Empire, et personne n'est venu ouvrir les portes. C'était il y a trois cents ans. Les marins jurent qu'on entend encore des chaînes, et parfois un rugissement. Les cages sont au niveau de la mer. À marée haute, elles se remplissaient."
+    }
+   }
+  },
+  "g4_5_2": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "The Prisoner regenerates: use the ballista",
+      "es": "El Prisionero se regenera: usa la balista",
+      "fr": "Le Prisonnier se régénère : utilise la baliste"
+     },
+     "reward": {
+      "us": "stops his regeneration",
+      "es": "detiene su regeneración",
+      "fr": "stoppe sa régénération"
+     },
+     "detail": {
+      "us": "On the edge of the arena. Each shot also gives him new attacks.",
+      "es": "Al borde de la arena. Cada disparo también le da ataques nuevos.",
+      "fr": "Au bord de l'arène. Chaque tir lui donne aussi de nouvelles attaques."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Tout en bas"
+    },
+    "short": {
+     "fr": "Au plus profond de l'île, quelque chose est encore enfermé."
+    },
+    "long": {
+     "fr": "Les cages du haut étaient pour les hommes. Le Mitard a été bâti pour autre chose. On l'a creusé au plus profond de l'île, avec des murs plus épais et des portes faites pour ne jamais se rouvrir. Les rugissements viennent de là. Trois cents ans ont passé, et quelque chose y est encore enfermé."
+    }
+   }
+  },
+  "g4_7": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Corpse Nest",
+      "es": "Nido de cadáveres",
+      "fr": "Nid de cadavres"
+     },
+     "reward": {
+      "us": "Torn Map Piece",
+      "es": "trozo de mapa rasgado",
+      "fr": "Morceau de Carte déchirée"
+     },
+     "detail": {
+      "us": "Once you have all 4 pieces, hand them in at Kingsmarch.",
+      "es": "Con los 4 trozos reunidos, entrégalos en Kingsmarch.",
+      "fr": "Une fois les 4 morceaux réunis, rapporte-les à Marcheroi."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les oiseaux"
+    },
+    "short": {
+     "fr": "Les jeunes Karuis venaient ici voler un œuf pour devenir adultes."
+    },
+    "long": {
+     "fr": "Autrefois, les jeunes Karuis venaient ici voler un œuf. On rentrait avec, et on était adulte. Puis les oiseaux ont changé. Ils sont devenus plus grands, et féroces, et le jeu est devenu mortel. Kanu est parti trop jeune pour passer l'épreuve. Aujourd'hui, c'est toi qui montes vers les nids."
+    }
+   }
+  },
+  "g4_13": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Expedition: place the explosives",
+      "es": "Expedición: coloca los explosivos",
+      "fr": "Expédition : pose les explosifs"
+     },
+     "reward": {
+      "us": "XP and loot",
+      "es": "XP y botín",
+      "fr": "XP et butin"
+     },
+     "detail": {
+      "us": "Put them around the best spots, detonate, then kill what comes out.",
+      "es": "Ponlos en los mejores puntos, detona y mata lo que salga.",
+      "fr": "Place-les autour des meilleurs emplacements, fais sauter, puis tue ce qui sort."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le trésor"
+    },
+    "short": {
+     "fr": "Quatre morceaux de carte désignent cette pointe de terre : il faut creuser."
+    },
+    "long": {
+     "fr": "Quatre morceaux de carte, ramassés d'île en île. Rhodri les a déchiffrés, et ils désignent cette pointe de terre. Dannig est venu avec ses explosifs, ce qui en dit long sur ses méthodes. Il n'est pas question de sauver le monde, aujourd'hui. Juste de creuser."
+    }
+   }
+  },
+  "g4_8b": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Morning Bell, in the town square",
+      "es": "Campana de la mañana, en la plaza",
+      "fr": "Cloche du matin, sur la place"
+     },
+     "reward": {
+      "us": "3 Regal Orbs",
+      "es": "3 Orbes regios",
+      "fr": "3 Orbes royaux"
+     },
+     "detail": {
+      "us": "One of the golden bells: click it.",
+      "es": "Una de las campanas doradas: haz clic en ella.",
+      "fr": "L'une des cloches dorées : clique dessus."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Evening Bell, on the cliffside",
+      "es": "Campana de la tarde, en el acantilado",
+      "fr": "Cloche du soir, sur la falaise"
+     },
+     "reward": {
+      "us": "3 Exalted Orbs",
+      "es": "3 Orbes exaltados",
+      "fr": "3 Orbes exaltés"
+     },
+     "detail": {
+      "us": "The other golden bell.",
+      "es": "La otra campana dorada.",
+      "fr": "L'autre cloche dorée."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "L'Utopie"
+    },
+    "short": {
+     "fr": "L'écriture des Précurseurs parle d'une forge ; Kanu la croit à Arastas."
+    },
+    "long": {
+     "fr": "Les morceaux de l'arme portent une écriture, celle des Précurseurs. Elle parle d'une forge. Kanu croit savoir où : Arastas, l'île de l'Ordre du Crépuscule. Ces gens promettent un monde sans dieux et sans Corruption. Makoru les accuse de voler les enfants des autres. Kanu dit qu'ils l'ont bien accueilli. Tous deux disent peut-être vrai."
+    }
+   }
+  },
+  "g4_10": {
+   "tips": [],
+   "chapter": {
+    "title": {
+     "fr": "Les fouilles"
+    },
+    "short": {
+     "fr": "L'accueil était un piège ; l'Ordre cherche aussi la forge des Précurseurs."
+    },
+    "long": {
+     "fr": "L'accueil était un piège. Le missionnaire Lorandis voulait les morceaux de l'arme, et l'Ordre a tenté de te les prendre par la force. Tu as tenu, et Torvian est mort. Le chantier est ouvert devant toi. L'Ordre creuse ici depuis longtemps, et il cherche la même chose que toi : la forge des Précurseurs."
+    }
+   }
+  },
+  "g4_11_1b": {
+   "tips": [],
+   "chapter": {
+    "title": {
+     "fr": "La fièvre"
+    },
+    "short": {
+     "fr": "Tavakai s'est emparé de l'arme ; Rhodri te demande de ramener sa capitaine."
+    },
+    "long": {
+     "fr": "L'arme est reforgée, et tu ne l'as plus. Tavakai, le chef de la tribu de Tukohama, s'en est emparé pour sauver les siens. Il est rentré chez lui avec sa fille, Makoru. Mais l'arme répand la Corruption. Ceux qui vivent près d'elle perdent la raison. Rhodri a pris la barre. Il t'a demandé de ramener sa capitaine."
+    }
+   }
+  },
+  "g4_11_2": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "The Meeting House",
+      "es": "La Casa de reuniones",
+      "fr": "La Maison d'assemblée"
+     },
+     "reward": {
+      "us": "a room lined with chests",
+      "es": "sala rodeada de cofres",
+      "fr": "salle bordée de coffres"
+     },
+     "detail": {
+      "us": "Loot it before the act's final boss.",
+      "es": "Saquéala antes del jefe final del acto.",
+      "fr": "À fouiller avant le boss de fin d'acte."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le chef"
+    },
+    "short": {
+     "fr": "Kaimana t'a supplié d'arrêter Tavakai, retranché ici avec l'arme et sa fille."
+    },
+    "long": {
+     "fr": "Le village t'a attaqué sans te reconnaître. Kaimana, la guérisseuse, est l'une des rares à avoir gardé sa tête. Elle t'a supplié d'arrêter Tavakai. Il s'est retranché ici, avec l'arme et sa fille. Ce n'est pas un ennemi. C'est un père qui voulait protéger son peuple, et qui n'entend plus personne."
+    }
+   }
+  }
+ }
+}

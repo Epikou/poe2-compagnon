@@ -1,0 +1,12 @@
+{
+ "Duelist": "duelist.json",
+ "Sorceress": "sorceress.json",
+ "Shadow": "shadow.json",
+ "Ranger": "ranger.json",
+ "Witch": "witch.json",
+ "Monk": "monk.json",
+ "Huntress": "huntress.json",
+ "Druid": "druid.json",
+ "Warrior": "warrior.json",
+ "Mercenary": "mercenary.json"
+}

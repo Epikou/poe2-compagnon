@@ -1,0 +1,937 @@
+{
+ "gems": {
+  "alchemist's boon": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "ancestral cry": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "ancestral warrior totem": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "arc": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "archmage": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "arctic armour": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "arctic howl": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "armour breaker": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "armour piercing rounds": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "artillery ballista": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "attrition": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "ball lightning": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "barkskin": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "barrage": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "barrier invocation": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "berserk": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "blasphemy": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "blink": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "blood hunt": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "bloodhound's mark": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "bone cage": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "bone offering": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "boneshatter": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "bonestorm": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "briarpatch": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "cast on critical": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "cast on dodge": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "cast on elemental ailment": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "cast on minion death": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "charge infusion": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "charged staff": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "cluster grenade": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "combat frenzy": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "comet": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "contagion": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "convalescence": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "cross slash": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "cull the weak": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "dark effigy": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "defiance banner": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "despair": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "detonate dead": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "detonating arrow": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "devour": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "disengage": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "dread banner": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "earthquake": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "earthshatter": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "electrocuting arrow": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "elemental conflux": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "elemental invocation": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "elemental sundering": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "elemental weakness": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "ember fusillade": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "emergency reload": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "enfeeble": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "entangle": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "escape shot": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "essence drain": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "eternal rage": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "explosive grenade": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "explosive shot": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "explosive spear": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "eye of winter": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "falling thunder": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "fangs of frost": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "feral invocation": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "ferocious roar": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "fireball": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "firestorm": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "flame breath": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "flame wall": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "flameblast": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "flash grenade": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "flicker strike": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "forge hammer": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "fortifying cry": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "fragmentation rounds": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "freezing mark": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "freezing salvo": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "frost bomb": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "frost darts": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "frost wall": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "frostbolt": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "frozen locus": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "furious slam": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "fury of the mountain": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "galvanic shards": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "gas arrow": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "gas grenade": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "gathering storm": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "ghost dance": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "glacial bolt": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "glacial cascade": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "glacial lance": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "grim feast": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "hailstorm rounds": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "hammer of the gods": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "hand of chayula": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "herald of ash": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "herald of blood": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "herald of ice": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "herald of plague": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "herald of thunder": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "hexblast": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "high velocity rounds": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "ice nova": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "ice shards": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "ice shot": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "ice strike": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "ice-tipped arrows": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "incendiary shot": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "incinerate": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "infernal cry": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "iron ward": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "killing palm": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "leap slam": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "lightning arrow": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "lightning conduit": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "lightning rod": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "lightning spear": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "lightning warp": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "lingering illusion": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "living bomb": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "lunar assault": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "lunar blessing": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "magma barrier": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "magnetic salvo": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "mana remnants": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "mana tempest": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "mantra of destruction": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "mirage archer": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "molten blast": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "mortar cannon": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "oil barrage": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "oil grenade": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "orb of storms": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "overwhelming presence": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "pain offering": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "perfect strike": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "permafrost bolts": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "plague bearer": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "plasma blast": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "poisonburst arrow": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "pounce": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "primal strikes": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "profane ritual": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "raging spirits": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "rain of arrows": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "raise zombie": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "rake": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "rampage": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "rapid assault": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "rapid shot": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "ravenous swarm": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "reaper's invocation": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "resonating shield": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "rhoa mount": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "rolling magma": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "rolling slam": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "sacrifice": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "scavenged plating": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "seismic cry": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "shard scavenger": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "shattering palm": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "shield charge": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "shield wall": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "shockburst rounds": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "shockchain arrow": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "shockwave totem": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "siege ballista": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "siege cascade": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "siphon elements": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "siphoning strike": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "skeletal arsonist": {
+   "gemLevel": 3,
+   "spirit": true
+  },
+  "skeletal brute": {
+   "gemLevel": 13,
+   "spirit": true
+  },
+  "skeletal cleric": {
+   "gemLevel": 13,
+   "spirit": true
+  },
+  "skeletal frost mage": {
+   "gemLevel": 5,
+   "spirit": true
+  },
+  "skeletal reaver": {
+   "gemLevel": 9,
+   "spirit": true
+  },
+  "skeletal sniper": {
+   "gemLevel": 1,
+   "spirit": true
+  },
+  "skeletal storm mage": {
+   "gemLevel": 11,
+   "spirit": true
+  },
+  "snap": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "snipe": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "sniper's mark": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "soul offering": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "spark": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "spear of solaris": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "spearfield": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "spell totem": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "spiral volley": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "staggering palm": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "stampede": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "storm lance": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "storm wave": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "stormblast bolts": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "stormcaller arrow": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "sunder": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "supercharged slam": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "tame beast": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "tempest bell": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "tempest flurry": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "temporal chains": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "thrashing vines": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "thunderous leap": {
+   "gemLevel": 9,
+   "spirit": false
+  },
+  "thunderstorm": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "time of need": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "tornado": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "tornado shot": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "toxic domain": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "toxic growth": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "trail of caltrops": {
+   "gemLevel": 8,
+   "spirit": true
+  },
+  "trinity": {
+   "gemLevel": 14,
+   "spirit": true
+  },
+  "twister": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "unearth": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "vaulting impact": {
+   "gemLevel": 5,
+   "spirit": false
+  },
+  "vine arrow": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "volcanic fissure": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "volcano": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "voltaic grenade": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "voltaic mark": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "vulnerability": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "walking calamity": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "war banner": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "wave of frost": {
+   "gemLevel": 7,
+   "spirit": false
+  },
+  "whirling assault": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "whirling slash": {
+   "gemLevel": 1,
+   "spirit": false
+  },
+  "whirlwind lance": {
+   "gemLevel": 11,
+   "spirit": false
+  },
+  "wind blast": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "wind dancer": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "wind serpent's fury": {
+   "gemLevel": 13,
+   "spirit": false
+  },
+  "wing blast": {
+   "gemLevel": 3,
+   "spirit": false
+  },
+  "withering presence": {
+   "gemLevel": 4,
+   "spirit": true
+  },
+  "wolf pack": {
+   "gemLevel": 8,
+   "spirit": true
+  }
+ },
+ "source": "Exile-UI (Lailloken), licence MIT"
+}

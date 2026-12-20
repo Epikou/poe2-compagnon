@@ -1,0 +1,722 @@
+{
+ "act": 3,
+ "note": "Récits du compagnon (docs/histoire/recits-actes-1-a-4.md). Français seulement pour l'instant.",
+ "zones": {
+  "g3_1": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Orok Campfire: the basket",
+      "es": "Campamento orok: la cesta",
+      "fr": "Campement orok : le panier"
+     },
+     "reward": {
+      "us": "Lesser Jeweller's Orb",
+      "es": "Orbe de joyero menor",
+      "fr": "Orbe de joaillier mineur"
+     },
+     "detail": {
+      "us": "In the vegetated part. Kill the rare Oroks, then search the basket.",
+      "es": "En la parte con vegetación. Mata a los oroks raros y abre la cesta.",
+      "fr": "Dans la partie boisée. Tue les Oroks rares, puis fouille le panier."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Rootdredge, in the sandy marsh",
+      "es": "Rootdredge, en la parte arenosa",
+      "fr": "Fangeracine, dans la partie sablonneuse"
+     },
+     "reward": {
+      "us": "uncut skill gem (lvl 9)",
+      "es": "gema de habilidad (niv. 9)",
+      "fr": "gemme d'aptitude (niv. 9)"
+     },
+     "detail": {
+      "us": "An optional boss, in the same area as the Hanging Tree.",
+      "es": "Un jefe opcional, en la misma parte que el Árbol de los ahorcados.",
+      "fr": "Un boss facultatif, du même côté que l'Arbre des pendus."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Hanging Tree: search the corpse",
+      "es": "Árbol de los ahorcados: registra el cadáver",
+      "fr": "Arbre des pendus : fouille le cadavre"
+     },
+     "reward": {
+      "us": "a ring",
+      "es": "un anillo",
+      "fr": "un anneau"
+     },
+     "detail": {
+      "us": "Zombies ambush you there.",
+      "es": "Allí te emboscan unos zombis.",
+      "fr": "Des zombies t'y tendent une embuscade."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le marécage"
+    },
+    "short": {
+     "fr": "L'Encapuchonné a besoin du savoir des Vaal ; Utzaal est au-delà du marais."
+    },
+    "long": {
+     "fr": "Jamanra est mort de la main d'Asala, mais Oriana a fui avec la Bête. Ce soir-là, l'Encapuchonné t'a avoué la vérité. Il est un dieu, et c'est lui qui a créé la Bête. Pour la vaincre, il lui faut le savoir des Vaal, un peuple disparu qui maîtrisait la Corruption. Leur dernière cité, Utzaal, se trouve au-delà de ce marais."
+    }
+   }
+  },
+  "g3_3": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Mighty Silverfist, in the ruins",
+      "es": "Mighty Silverfist, en las ruinas",
+      "fr": "Poing d'argent, le Puissant, dans les ruines"
+     },
+     "reward": {
+      "us": "+2 weapon set points",
+      "es": "+2 ptos. conjunto de armas",
+      "fr": "+2 pts d'ensemble d'armes"
+     },
+     "detail": {
+      "us": "An optional boss, and a very dangerous one. Take your time.",
+      "es": "Un jefe opcional y muy peligroso. Tómate tu tiempo.",
+      "fr": "Un boss facultatif, et très dangereux. Prends ton temps."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Don't walk past the Venom Crypts",
+      "es": "No pases de largo las Criptas del Veneno",
+      "fr": "Ne passe pas à côté des Cryptes du Venin"
+     },
+     "reward": {
+      "us": "permanent bonus",
+      "es": "bono permanente",
+      "fr": "bonus permanent"
+     },
+     "detail": {
+      "us": "An optional side zone. Its entrance is near the waypoint.",
+      "es": "Zona secundaria opcional. Su entrada está junto al punto de ruta.",
+      "fr": "Zone annexe facultative. Son entrée est près du point de passage."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Troubled Camp: a hidden vendor",
+      "es": "Campamento agitado: una vendedora oculta",
+      "fr": "Camp agité : une marchande cachée"
+     },
+     "reward": {
+      "us": "guaranteed rare gloves",
+      "es": "guantes raros garantizados",
+      "fr": "gants rares garantis"
+     },
+     "detail": {
+      "us": "She sells armour, restocked at each level up. The gloves are in the chest.",
+      "es": "Vende armaduras y se renueva cada nivel. Los guantes, en el cofre.",
+      "fr": "Elle vend des armures, stock renouvelé à chaque niveau. Les gants sont dans le coffre."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "L'aqueduc"
+    },
+    "short": {
+     "fr": "Pour vider le lac qui noie Utzaal, il faut retrouver les anciens canaux."
+    },
+    "long": {
+     "fr": "Utzaal est là, au fond d'un lac empoisonné. Seule une ziggourat dépasse, et des chasseurs de reliques y ont planté leur camp. Alva, qui connaît les Vaal mieux que personne, rêve de voir la cité. Pour vider le lac, il faut retrouver les anciens canaux. Servi, la guide, t'a prévenu : la jungle appartient aux Orok."
+    }
+   }
+  },
+  "g3_4": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Corpse-snake Venom, deep in the crypts",
+      "es": "Veneno de serpiente, al fondo de las criptas",
+      "fr": "Venin corphidien, au fond des cryptes"
+     },
+     "reward": {
+      "us": "a permanent draught",
+      "es": "un brebaje permanente",
+      "fr": "un antivenin permanent"
+     },
+     "detail": {
+      "us": "Give it to Servi: stun, ailments or mana regen. Choose carefully.",
+      "es": "Dáselo a Servi: aturdimiento, alteraciones o regen. de maná. Elige bien.",
+      "fr": "Donne-le à Servi : étourdissement, altérations ou régén. de mana. Choisis bien."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les Cryptes"
+    },
+    "short": {
+     "fr": "Servi veut savoir d'où vient le venin des Orok."
+    },
+    "long": {
+     "fr": "Les Orok empoisonnent leurs armes, et les chasseurs du camp en meurent. Servi veut savoir d'où vient ce venin. Elle pense qu'on le tire de ces cryptes, où la tribu vénère un serpent à trois têtes. Rapporte-lui de quoi l'étudier. Elle n'a pas dit ce qu'elle comptait en faire."
+    }
+   }
+  },
+  "g3_2_1": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Troubled Camp: a hidden weapon vendor",
+      "es": "Campamento agitado: un vendedor de armas oculto",
+      "fr": "Camp agité : un marchand d'armes caché"
+     },
+     "reward": {
+      "us": "guaranteed rare boots",
+      "es": "botas raras garantizadas",
+      "fr": "bottes rares garanties"
+     },
+     "detail": {
+      "us": "The boots are in the camp's chest.",
+      "es": "Las botas están en el cofre del campamento.",
+      "fr": "Les bottes sont dans le coffre du camp."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les landes"
+    },
+    "short": {
+     "fr": "Il faut un grand Noyau d'âme pour rallumer l'autel des canaux."
+    },
+    "long": {
+     "fr": "L'entrée des canaux est noyée, et l'autel qui la commande est éteint. Il lui faut un grand Noyau d'âme. Alva a expliqué ce que c'est : un cristal rouge, rempli de la vie de gens sacrifiés. Il en reste peut-être un dans une ruine oubliée, de l'autre côté de ces landes. Des guerriers y vivent en essaim, comme des insectes."
+    }
+   }
+  },
+  "g3_5": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Xyclucian, the Chimera",
+      "es": "Xyclucian, la Quimera",
+      "fr": "Xyclucian, la Chimère"
+     },
+     "reward": {
+      "us": "2nd Ascendancy trial",
+      "es": "2.ª prueba de Ascendencia",
+      "fr": "2e épreuve d'Ascendance"
+     },
+     "detail": {
+      "us": "Its Inscribed Ultimatum opens the trial in the Temple of Chaos.",
+      "es": "Su Ultimátum grabado abre la prueba del Templo del Caos.",
+      "fr": "Son Ultimatum gravé ouvre l'épreuve du Temple de Chaos."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Toxic Bloom: the rare monster",
+      "es": "Floración tóxica: el monstruo raro",
+      "fr": "Floraison toxique : le monstre rare"
+     },
+     "reward": {
+      "us": "magic amulet",
+      "es": "amuleto mágico",
+      "fr": "amulette magique"
+     },
+     "detail": {
+      "us": "A behemoth among the poison flowers.",
+      "es": "Un coloso entre las flores venenosas.",
+      "fr": "Un colosse au milieu des fleurs empoisonnées."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Ravaged Camp: the chests",
+      "es": "Campamento arrasado: los cofres",
+      "fr": "Camp ravagé : les coffres"
+     },
+     "reward": {
+      "us": "guaranteed rare armour",
+      "es": "armadura rara garantizada",
+      "fr": "armure rare garantie"
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les marécages"
+    },
+    "short": {
+     "fr": "La ruine que tu cherches est derrière ces marécages."
+    },
+    "long": {
+     "fr": "Les landes sont passées. La ruine que tu cherches est derrière ces marécages, et le camp n'en sait pas davantage. Ceux qui sont partis la voir ne sont jamais revenus le raconter. L'eau est basse, les traces sont fraîches, et ce qui les a laissées n'appartient à aucune espèce connue."
+    }
+   }
+  },
+  "g3_10_airlock": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "The Trial of Chaos",
+      "es": "La Prueba del Caos",
+      "fr": "L'Épreuve de Chaos"
+     },
+     "reward": {
+      "us": "Ascendancy points",
+      "es": "puntos de Ascendencia",
+      "fr": "points d'Ascendance"
+     },
+     "detail": {
+      "us": "You need Xyclucian's Chimeral Inscribed Ultimatum to enter.",
+      "es": "Necesitas el Ultimátum grabado quimérico de Xyclucian.",
+      "fr": "Il te faut l'Ultimatum gravé chiméral de Xyclucian pour entrer."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "L'épreuve"
+    },
+    "short": {
+     "fr": "Un ultimatum gravé dans la pierre ouvre ce temple ; rien ne t'oblige à entrer."
+    },
+    "long": {
+     "fr": "La Chimère portait un ultimatum gravé dans la pierre. Il ouvre ce temple. On n'y cherche ni les Vaal ni la Bête. On y vient se mesurer à des règles qui changent à chaque salle, devant un maître qui regarde. Rien ne t'oblige à entrer. C'est justement ce qui rend l'offre inquiétante."
+    }
+   }
+  },
+  "g3_6_1": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Blackjaw, behind a sealed door",
+      "es": "Blackjaw, tras una puerta sellada",
+      "fr": "Mâchenoire, derrière une porte scellée"
+     },
+     "reward": {
+      "us": "+10% fire resistance",
+      "es": "+10 % resist. al fuego",
+      "fr": "+10 % résist. feu"
+     },
+     "detail": {
+      "us": "Open the door with a Small Soul Core. Use the Flame Core he drops.",
+      "es": "Abre la puerta con un núcleo de alma pequeño. Usa el núcleo que suelta.",
+      "fr": "Ouvre la porte avec un Petit Noyau d'âme. Utilise le Noyau de flammes qu'il laisse."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Unmarked treasure vaults",
+      "es": "Cámaras del tesoro sin marcar",
+      "fr": "Salles au trésor non indiquées"
+     },
+     "reward": {
+      "us": "gold and chests",
+      "es": "oro y cofres",
+      "fr": "or et coffres"
+     },
+     "detail": {
+      "us": "Their doors are also powered with a Small Soul Core.",
+      "es": "Sus puertas también se abren con un núcleo de alma pequeño.",
+      "fr": "Leurs portes s'ouvrent elles aussi avec un Petit Noyau d'âme."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La machine"
+    },
+    "short": {
+     "fr": "Voici l'atelier de Jiquani, l'architecte des Vaal, que personne n'a pillé."
+    },
+    "long": {
+     "fr": "La Chimère gardait cette porte, et tu l'as vaincue. Voici l'atelier de Jiquani, l'architecte des Vaal. Personne ne l'a pillé. Alva en a la voix qui tremble. Les portes s'ouvrent avec de petits Noyaux d'âme, et des hommes de pierre attendent dans les couloirs. Ils ont l'air d'être restés à leur poste."
+    }
+   }
+  },
+  "g3_6_2": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Paquate's Mechanism, by the entrance",
+      "es": "Mecanismo de Paquate, junto a la entrada",
+      "fr": "Mécanisme de Paquate, près de l'entrée"
+     },
+     "reward": {
+      "us": "corrupts an item",
+      "es": "corrompe un objeto",
+      "fr": "corrompt un objet"
+     },
+     "detail": {
+      "us": "Works like a Vaal Orb: the result is random and cannot be undone.",
+      "es": "Como un Orbe vaal: el resultado es imprevisible y definitivo.",
+      "fr": "Comme un Orbe vaal : le résultat est imprévisible et définitif."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le Noyau"
+    },
+    "short": {
+     "fr": "Le grand Noyau d'âme est plus bas, dans le sanctuaire."
+    },
+    "long": {
+     "fr": "Les hommes de pierre étaient des ouvriers. Les Vaal les faisaient marcher avec la vie de leurs propres citoyens. C'est ainsi que leur empire a commencé à se vider. Le grand Noyau d'âme est plus bas, dans le sanctuaire. Sans lui, le lac restera plein. Une chose aussi précieuse n'a pas été laissée sans gardien."
+    }
+   }
+  },
+  "g3_2_2": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Narag's Hut, halfway through",
+      "es": "Cabaña de Narag, a mitad de camino",
+      "fr": "Cabane de Narag, à mi-parcours"
+     },
+     "reward": {
+      "us": "rare weapon",
+      "es": "arma rara",
+      "fr": "arme rare"
+     },
+     "detail": {
+      "us": "Down a jungle path under an arch of skulls.",
+      "es": "Al final de un sendero de jungla, bajo un arco de cráneos.",
+      "fr": "Au bout d'un sentier de jungle, sous une arche de crânes."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les canaux"
+    },
+    "short": {
+     "fr": "L'entrée est sortie de l'eau ; il faut ouvrir les canaux un par un."
+    },
+    "long": {
+     "fr": "L'autel a pris le grand Noyau d'âme, et l'entrée est sortie de l'eau. Les Vaal avaient détourné un fleuve entier pour irriguer leurs terres. Alva ne comprend pas une chose : pourquoi bâtir un système capable de noyer sa propre cité ? Les commandes sont tout au bout. Il faudra ouvrir les canaux un par un."
+    }
+   }
+  },
+  "g3_7": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Ignagduk, the Bog Witch",
+      "es": "Ignagduk, la Bruja de la Ciénaga",
+      "fr": "Ignagduk, la Sorcière de la Tourbière"
+     },
+     "reward": {
+      "us": "+30 Spirit",
+      "es": "+30 de Espíritu",
+      "fr": "+30 d'Esprit"
+     },
+     "detail": {
+      "us": "Optional boss. Use the skull she drops. An uncut spirit gem comes with it.",
+      "es": "Jefa opcional. Usa el cráneo que suelta. Además, gema de espíritu.",
+      "fr": "Boss facultatif. Utilise le crâne qu'elle laisse. Gemme d'esprit brute en prime."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Go back to Servi after the boss",
+      "es": "Vuelve a ver a Servi tras la jefa",
+      "fr": "Retourne voir Servi après le boss"
+     },
+     "reward": {
+      "us": "a charm",
+      "es": "un amuleto",
+      "fr": "un charme"
+     },
+     "detail": {
+      "us": "Reward of the Tribal Vengeance quest.",
+      "es": "Recompensa de la misión Venganza tribal.",
+      "fr": "Récompense de la quête Vengeance tribale."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La reine des marais"
+    },
+    "short": {
+     "fr": "Servi veut la mort d'Ignagduk, la reine-sorcière des Azaks."
+    },
+    "long": {
+     "fr": "Servi parle rarement d'elle-même. Cette fois, elle t'a parlé d'Ignagduk, la reine-sorcière des Azaks. Des enfants ont été enlevés, et aucun n'est rentré. Servi ne demande pas une enquête ni des excuses. Elle veut la mort de cette femme. La tourbière commence ici."
+    }
+   }
+  },
+  "g3_8": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Hidden cellars and houses",
+      "es": "Sótanos y casas ocultos",
+      "fr": "Caves et maisons cachées"
+     },
+     "reward": {
+      "us": "gold and chests",
+      "es": "oro y cofres",
+      "fr": "or et coffres"
+     },
+     "detail": {
+      "us": "Secret rooms full of monsters, gold piles and chests.",
+      "es": "Salas secretas llenas de monstruos, montones de oro y cofres.",
+      "fr": "Des pièces secrètes pleines de monstres, de tas d'or et de coffres."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La cité engloutie"
+    },
+    "short": {
+     "fr": "Le lac s'est vidé ; il manque une idole pour ouvrir le temple du soleil."
+    },
+    "long": {
+     "fr": "Le lac s'est vidé. Pour la première fois depuis près de deux mille ans, Utzaal revoit le jour. Oswald n'en revient pas, Servi y voit un mauvais présage. Sous la ziggourat, un temple du soleil cache un appareil qui pourrait servir contre la Bête. Sa porte est scellée, et il manque la clé : une petite idole, perdue dans la cité."
+    }
+   }
+  },
+  "g3_9": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Mektul, the Forgemaster",
+      "es": "Mektul, el Maestro de la forja",
+      "fr": "Mektul, le Maître de la forge"
+     },
+     "reward": {
+      "us": "unlocks the reforging bench",
+      "es": "banco de reforja",
+      "fr": "établi de reforge"
+     },
+     "detail": {
+      "us": "Talk to Oswald afterwards. An uncut skill gem (lvl 10) comes with it.",
+      "es": "Habla después con Oswald. Además, gema de habilidad (niv. 10).",
+      "fr": "Parle ensuite à Oswald. Une gemme d'aptitude brute (niv. 10) en prime."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "La forge d'or"
+    },
+    "short": {
+     "fr": "Oswald t'a parlé de bâtiments où les Vaal gardaient leurs trésors."
+    },
+    "long": {
+     "fr": "Oswald ne croit pas aux légendes, mais il croit à l'or. Il t'a parlé de bâtiments ornés de statues de singes, où les Vaal gardaient leurs trésors. En voici un. L'eau a envahi le reste de la cité. Ici, la chaleur te prend au visage, comme si les fours n'avaient jamais refroidi."
+    }
+   }
+  },
+  "g3_11": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Cauldron: blue, green and red mushrooms",
+      "es": "Caldero: setas azul, verde y roja",
+      "fr": "Chaudron : champignons bleu, vert et rouge"
+     },
+     "reward": {
+      "us": "quality flasks",
+      "es": "frascos de calidad",
+      "fr": "flacons de qualité"
+     },
+     "detail": {
+      "us": "All three mushrooms grow in the zone. Drop them in the cauldron.",
+      "es": "Las tres setas crecen en la zona. Échalas al caldero.",
+      "fr": "Les trois champignons poussent dans la zone. Dépose-les dans le chaudron."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "A hidden vendor by the cauldron",
+      "es": "Una vendedora oculta junto al caldero",
+      "fr": "Une vendeuse cachée près du chaudron"
+     },
+     "reward": {
+      "us": "jewellery, caster gear",
+      "es": "joyería, equipo de mago",
+      "fr": "bijoux, objets de lanceur"
+     },
+     "detail": {
+      "us": "The crone is friendly: check her stock before the boss.",
+      "es": "La anciana es amistosa: mira lo que vende antes de la jefa.",
+      "fr": "La vieille est amicale : regarde son stock avant le boss."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Les bas-fonds"
+    },
+    "short": {
+     "fr": "L'idole a dû couler jusqu'à ces égouts."
+    },
+    "long": {
+     "fr": "Tu as traversé le quartier des temples sans trouver l'idole. Tout ce que le lac contenait a fini par couler vers le bas, dans ces égouts. La clé du temple doit y être aussi. Deux mille ans de boue, de restes et de Corruption se sont accumulés ici. Quelque chose s'en nourrit."
+    }
+   }
+  },
+  "g3_12": {
+   "tips": [],
+   "chapter": {
+    "title": {
+     "fr": "Le soleil enfermé"
+    },
+    "short": {
+     "fr": "L'idole a ouvert la porte ; l'appareil est au sommet du temple."
+    },
+    "long": {
+     "fr": "Alva a posé l'idole, et la porte s'est ouverte. Une chaleur est sortie du noir. Personne n'est entré ici depuis la chute des Vaal, et pourtant quelque chose brûle encore. L'appareil est au sommet. Alva attend dehors, le temps que tu rendes l'endroit sûr. Ce temple était celui du soleil. Il l'a peut-être gardé."
+    }
+   }
+  },
+  "g3_14": {
+   "tips": [
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Sacrificial Heart, from Vaal Goliaths",
+      "es": "Corazón sacrificial, de los Goliats vaal",
+      "fr": "Cœur sacrificiel, sur les Goliaths vaal"
+     },
+     "reward": {
+      "us": "for the Aggorat altar",
+      "es": "para el altar de Aggorat",
+      "fr": "pour l'autel de l'Aggorat"
+     },
+     "detail": {
+      "us": "Kill Goliaths until it drops. Worth +2 weapon set points in the next zone.",
+      "es": "Mata Goliats hasta que caiga. Vale +2 puntos en la zona siguiente.",
+      "fr": "Tue des Goliaths jusqu'à ce qu'il tombe. Il vaut +2 points dans la zone suivante."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "Peculiar Fortunes: golden idols",
+      "es": "Fortunas peculiares: ídolos dorados",
+      "fr": "Fortunes singulières : des idoles dorées"
+     },
+     "reward": {
+      "us": "good zone for gold",
+      "es": "buena zona para oro",
+      "fr": "bonne zone pour l'or"
+     },
+     "detail": {
+      "us": "Sell the idols to Oswald: roughly 500 to 3000 gold each.",
+      "es": "Vende los ídolos a Oswald: unas 500 a 3000 de oro cada uno.",
+      "fr": "Revends les idoles à Oswald : environ 500 à 3000 pièces d'or chacune."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le passé"
+    },
+    "short": {
+     "fr": "Un portail s'est ouvert sur Utzaal telle qu'elle était, vivante."
+    },
+    "long": {
+     "fr": "L'appareil demandait du sang vaal. Alva a découvert que le sien convenait. Un portail s'est ouvert sur Utzaal telle qu'elle était, vivante, puissante, peu avant sa fin. Là-bas, des savants connaissent la Bête, et on peut encore les interroger. Servi voulait qu'on referme ce passage. Les Vaal, eux, n'attendent pas de visiteurs."
+    }
+   }
+  },
+  "g3_16": {
+   "tips": [
+    {
+     "kind": "perm",
+     "text": {
+      "us": "Sacrificial altar: place the Sacrificial Heart",
+      "es": "Altar de sacrificio: coloca el Corazón sacrificial",
+      "fr": "Autel sacrificiel : pose le Cœur sacrificiel"
+     },
+     "reward": {
+      "us": "+2 weapon set points",
+      "es": "+2 ptos. conjunto de armas",
+      "fr": "+2 pts d'ensemble d'armes"
+     },
+     "detail": {
+      "us": "Place the heart, then stab it with the dagger. The heart drops in Utzaal.",
+      "es": "Coloca el corazón y clava la daga. El corazón sale en Utzaal.",
+      "fr": "Pose le cœur, puis plante la dague. Le cœur se trouve à Utzaal."
+     }
+    },
+    {
+     "kind": "pick",
+     "text": {
+      "us": "More golden idols here",
+      "es": "Más ídolos dorados aquí",
+      "fr": "D'autres idoles dorées ici"
+     },
+     "reward": {
+      "us": "gold from Oswald",
+      "es": "oro con Oswald",
+      "fr": "de l'or chez Oswald"
+     },
+     "detail": {
+      "us": "Same Peculiar Fortunes as in Utzaal.",
+      "es": "Las mismas Fortunas peculiares que en Utzaal.",
+      "fr": "Les mêmes Fortunes singulières qu'à Utzaal."
+     }
+    }
+   ],
+   "chapter": {
+    "title": {
+     "fr": "Le cœur du pouvoir"
+    },
+    "short": {
+     "fr": "Les Vaal ont pris Alva ; ta seule piste est l'Aggorat."
+    },
+    "long": {
+     "fr": "Les Vaal ont pris Alva. La Vipère Napuatzi l'a livrée à Doryani, le thaumaturge de la reine, et l'a payé de sa vie. Ta seule piste est l'Aggorat, le cœur de la cité. C'est là que l'on sacrifie. Alva a passé sa vie à étudier ce peuple. Elle est maintenant entre ses mains."
+    }
+   }
+  },
+  "g3_17": {
+   "tips": [],
+   "chapter": {
+    "title": {
+     "fr": "Le thaumaturge"
+    },
+    "short": {
+     "fr": "Il faut libérer Alva et prendre Doryani vivant."
+    },
+    "long": {
+     "fr": "Doryani travaille ici, sous l'Aggorat. Aucun homme n'en sait plus que lui sur la Bête, et il tient Alva. Il faut la libérer, et le prendre vivant, car l'Encapuchonné a besoin de ce qu'il sait. Dehors, la cité suit son cours. Elle ignore que ses jours sont comptés. Toi, tu le sais."
+    }
+   }
+  }
+ }
+}

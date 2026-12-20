@@ -1,0 +1,132 @@
+{
+ "name": "[0.5.5] Grenades Gemling League Starter (Level 1 to Endgame)",
+ "author": "DEADRABB1T",
+ "source": "https://mobalytics.gg/poe-2/builds/deadrabbit-grenades-gemling-league-starter",
+ "steps": [
+  {
+   "level": 2,
+   "skill": {
+    "us": "Explosive Grenade + Frost Bomb"
+   },
+   "detail": {
+    "us": "guide stage “ACT 1” · Explosive Grenade: Multishot I, Elemental Armament I",
+    "es": "etapa de la guía «ACT 1» · Explosive Grenade: Multishot I, Elemental Armament I",
+    "fr": "étape du guide « ACT 1 » · Explosive Grenade : Multishot I, Elemental Armament I"
+   }
+  },
+  {
+   "level": 6,
+   "skill": {
+    "us": "Flash Grenade + Pounce"
+   },
+   "detail": {
+    "us": "guide stage “ACT 1” · Flash Grenade: Multishot I",
+    "es": "etapa de la guía «ACT 1» · Flash Grenade: Multishot I",
+    "fr": "étape du guide « ACT 1 » · Flash Grenade : Multishot I"
+   }
+  },
+  {
+   "level": 10,
+   "skill": {
+    "us": "Herald of Ash"
+   },
+   "detail": {
+    "us": "guide stage “ACT 1” · Herald of Ash (spirit): Magnified Area I, Swift Affliction I",
+    "es": "etapa de la guía «ACT 1» · Herald of Ash (espíritu): Magnified Area I, Swift Affliction I",
+    "fr": "étape du guide « ACT 1 » · Herald of Ash (esprit) : Magnified Area I, Swift Affliction I"
+   }
+  },
+  {
+   "level": 14,
+   "skill": {
+    "us": "Gas Grenade"
+   },
+   "detail": {
+    "us": "guide stage “ACT 1” · Gas Grenade: Multishot I, Elemental Armament I",
+    "es": "etapa de la guía «ACT 1» · Gas Grenade: Multishot I, Elemental Armament I",
+    "fr": "étape du guide « ACT 1 » · Gas Grenade : Multishot I, Elemental Armament I"
+   }
+  },
+  {
+   "level": 16,
+   "skill": {
+    "us": "Explosive Grenade + Flash Grenade + Gas Grenade"
+   },
+   "detail": {
+    "us": "guide stage “ACT 2” · Explosive Grenade: Multishot II, Elemental Armament II · Flash Grenade: Multishot II · Gas Grenade: Multishot II, Elemental Armament II · Pounce: Mark For Death, Mark Of Siphoning",
+    "es": "etapa de la guía «ACT 2» · Explosive Grenade: Multishot II, Elemental Armament II · Flash Grenade: Multishot II · Gas Grenade: Multishot II, Elemental Armament II · Pounce: Mark For Death, Mark Of Siphoning",
+    "fr": "étape du guide « ACT 2 » · Explosive Grenade : Multishot II, Elemental Armament II · Flash Grenade : Multishot II · Gas Grenade : Multishot II, Elemental Armament II · Pounce : Mark For Death, Mark Of Siphoning"
+   }
+  },
+  {
+   "level": 20,
+   "skill": {
+    "us": "Virtuous Barrier + Ascendancy: Essence of Virtue"
+   },
+   "detail": {
+    "us": "guide stage “ACT 2” · Virtuous Barrier (spirit) · ascendancy order: Essence of Virtue",
+    "es": "etapa de la guía «ACT 2» · Virtuous Barrier (espíritu) · orden de ascendencia: Essence of Virtue",
+    "fr": "étape du guide « ACT 2 » · Virtuous Barrier (esprit) · ordre d'ascendance : Essence of Virtue"
+   }
+  },
+  {
+   "level": 32,
+   "skill": {
+    "us": "Oil Grenade + Attrition"
+   },
+   "detail": {
+    "us": "guide stage “ACT 3/4” · Oil Grenade: Potent Exposure, Persistent Ground I · Attrition (spirit) · Explosive Grenade: Multishot II, Elemental Armament II, Fire Attunement · Gas Grenade: Multishot II, Elemental Armament II, Deliberation · Flash Grenade: Multishot II, Stun I",
+    "es": "etapa de la guía «ACT 3/4» · Oil Grenade: Potent Exposure, Persistent Ground I · Attrition (espíritu) · Explosive Grenade: Multishot II, Elemental Armament II, Fire Attunement · Gas Grenade: Multishot II, Elemental Armament II, Deliberation · Flash Grenade: Multishot II, Stun I",
+    "fr": "étape du guide « ACT 3/4 » · Oil Grenade : Potent Exposure, Persistent Ground I · Attrition (esprit) · Explosive Grenade : Multishot II, Elemental Armament II, Fire Attunement · Gas Grenade : Multishot II, Elemental Armament II, Deliberation · Flash Grenade : Multishot II, Stun I"
+   }
+  },
+  {
+   "level": 37,
+   "skill": {
+    "us": "Ascendancy: Implanted Gems"
+   },
+   "detail": {
+    "us": "guide stage “ACT 3/4” · ascendancy order: Essence of Virtue > Implanted Gems",
+    "es": "etapa de la guía «ACT 3/4» · orden de ascendencia: Essence of Virtue > Implanted Gems",
+    "fr": "étape du guide « ACT 3/4 » · ordre d'ascendance : Essence of Virtue > Implanted Gems"
+   }
+  },
+  {
+   "level": 54,
+   "skill": {
+    "us": "Cluster Grenade"
+   },
+   "detail": {
+    "us": "guide stage “Interludes” · Cluster Grenade: Multishot II, Cooldown Recovery II, Deliberation, Short Fuse I · Explosive Grenade: Multishot II, Elemental Armament II, Fire Attunement, Deliberation · Oil Grenade: Potent Exposure, Persistent Ground I, Ignite II · Flash Grenade: Multishot II, Stun II",
+    "es": "etapa de la guía «Interludes» · Cluster Grenade: Multishot II, Cooldown Recovery II, Deliberation, Short Fuse I · Explosive Grenade: Multishot II, Elemental Armament II, Fire Attunement, Deliberation · Oil Grenade: Potent Exposure, Persistent Ground I, Ignite II · Flash Grenade: Multishot II, Stun II",
+    "fr": "étape du guide « Interludes » · Cluster Grenade : Multishot II, Cooldown Recovery II, Deliberation, Short Fuse I · Explosive Grenade : Multishot II, Elemental Armament II, Fire Attunement, Deliberation · Oil Grenade : Potent Exposure, Persistent Ground I, Ignite II · Flash Grenade : Multishot II, Stun II"
+   }
+  }
+ ],
+ "classes": [
+  "Mercenary",
+  "Tactician",
+  "Witchhunter",
+  "Gemling Legionnaire",
+  "Mercenaire",
+  "Tacticien",
+  "Chasseur de sorcières",
+  "Légionnaire Serti",
+  "Mercenario",
+  "Estratega",
+  "Cazador de brujas",
+  "Legionario gemita",
+  "Söldner",
+  "Taktiker",
+  "Hexenjäger",
+  "Gemmling-Legionär",
+  "Mercenário",
+  "Estrategista",
+  "Caçador de Bruxas",
+  "Legionário Gemante",
+  "Наёмник",
+  "Тактик",
+  "Охотник на ведьм",
+  "Легионер каменитов"
+ ]
+}

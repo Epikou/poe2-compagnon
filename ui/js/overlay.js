@@ -1,0 +1,654 @@
+// Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
+// La barre (ou le panneau) : affichage, alertes, manipulation.
+import { invoke, listen, inTauri, devBar } from './bridge.js';
+import { setLang, t } from './i18n.js';
+import { viewModel, render, secHtml, townSkills, peekTarget, fitTips, tipHtml, tipActs, timeMerged, ptActsHtml, PEEK_DEFAULT, SECTIONS } from './sections.js';
+import { trigger } from './alerts.js';
+import { startFx } from './fx.js';
+import { applyLook } from './look.js';
+import { clampSize, rowsWidth, rowsWant, rowLayout, foldPlan, barLimit, stackClasses, isDrag, lineHeight, densOf, panelCols, expandStep, popUp, DENS } from './layout.js';
+import { startMarquee } from './marquee.js';
+import { view, store } from './panels.js';
+import { tellNews, speak, speaks, loadVoice, stopVoice, hasStory, hostVoice } from './voice.js';
+import { broadcast } from './bridge.js';
+import { padFlat, padStart, padNext, padKeep, padIndex } from './pad.js';
+
+// Numero du panneau que cette fenetre affiche : 0 = le principal.
+const PANEL = Number(window.__PANEL__ ?? new URLSearchParams(location.search).get('panel') ?? 0) || 0;
+let ALL = null; // tous les reglages ; C n'en est que la vue de ce panneau
+
+const B = document.body;
+const win = document.getElementById('win');
+const secs = document.getElementById('secs');
+const handle = document.getElementById('handle');
+const pbar = document.getElementById('pbar');
+const ptitle = pbar.querySelector('.pt');
+const sec = (n) => secs.querySelector(`[data-sec=${n}]`);
+const RESIZABLE = ['zone', 'miss', 'build', 'pts', 'adv', 'lore'];
+
+let C = null; // reglages
+let snap = null; // dernier etat recu
+let vm = null;
+let hiddenTips = 0;
+let nowUntil = 0; // fin de la mise en avant du palier atteint
+let popup = null; // 'menu' | 'story' | 'bubble' | 'tuto' | null
+let ex = { sec: null, pinned: false, auto: false }; // section depliee (voir expandStep) ; jamais enregistre
+let fresh = false; // un chapitre du recit vient d'arriver et n'a pas encore ete lu
+const dens = () => densOf(C?.dens);
+
+const fx = startFx(document.getElementById('fx'), () => C || { fx: false });
+
+// ---------- reglages ----------
+let saveTimer;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => invoke('save_settings', { settings: store(ALL, PANEL, C) }), 150);
+}
+
+function apply() {
+  setLang(C.lang);
+  const line = C.mode === 'line';
+  B.classList.toggle('line', line);
+  const stack = stackClasses(C);
+  for (const k in stack) B.classList.toggle(k, stack[k]);
+  for (const d of DENS) B.classList.toggle(`d-${d}`, d === dens());
+  B.classList.toggle('lup', popUp(C));
+  B.classList.toggle('scroll', !!C.scroll);
+  B.classList.toggle('cols', !line && panelCols(C.pw, C.fs) > 1);
+  pbar.title = t('d.grip');
+  // Theme, texture, cadre, ornements, couleurs de l'utilisateur : tout vient de look.js (charte graphique).
+  const lk = applyLook(win, C);
+  // Fond trop transparent, ou teinte de ton moyen sur laquelle aucun texte n'atteint 7:1 : un halo rend la lisibilite.
+  win.classList.toggle('halo', C.alpha < 85 || lk.halo);
+  for (const k in C.secs) B.classList.toggle(`off-${k}`, !C.secs[k]);
+  C.order.forEach((n) => { const e = sec(n); if (e) secs.appendChild(e); });
+  const st = win.style;
+  st.setProperty('--fs', `${C.fs}px`);
+  st.setProperty('--lh', `${lineHeight(C.fs, dens())}px`);
+  st.setProperty('--alpha', C.alpha / 100);
+  st.setProperty('--pw', `${C.pw}px`);
+  st.setProperty('--ph', C.ph ? `${C.ph}px` : 'none');
+  B.classList.toggle('no-icons', !C.icons);
+  B.classList.toggle('no-details', !C.details);
+  B.classList.toggle('gamecolors', !!C.gamecolors);
+  B.classList.toggle('locked', !!C.lock);
+  B.classList.toggle('lightwin', lk.light);
+  B.classList.toggle('fx-none', !C.fx);
+  B.classList.toggle('fx-ambient', C.fx && C.ambient);
+  B.classList.toggle('fx-trans', C.fx && C.trans);
+  B.classList.toggle('fx-pulse', C.fx && C.pulse);
+  foldSig = '';
+  sec('zone').classList.toggle('mini', line && C.w.zone > 0 && C.w.zone < C.fs * 4.2);
+  handle.title = t('handle.title');
+  draw();
+  fx.init();
+}
+
+function draw() {
+  if (!C || !snap) return;
+  vm = viewModel(snap, C, { fresh });
+  if (ex.sec && (vm.message || (sec(ex.sec).classList.contains('empty') && !(ex.sec === 'skills' && townSkills(vm, C))) || C.secs[ex.sec] === false)) ex = { sec: null, pinned: false, auto: false };
+  planFold();
+  userWidths(true);
+  hiddenTips = render(win, vm, C, { now: Date.now() < nowUntil, open: ex.sec, pinned: ex.pinned, fold });
+  // Sous un cadre a grands coins, le bandeau du panneau porte un titre : l'acte en cours, sinon le nom du compagnon.
+  // Un panneau dont toutes les sections sont vides s'efface (il revient des qu'il a quelque chose a dire).
+  // Le panneau principal ne s'efface que si ses contenus sont regles pour un autre endroit (ville ou map).
+  const blank = (PANEL !== 0 || vm.someAway) && !vm.message && !win.classList.contains('town') && !SECTIONS.some((n) => C.secs[n] !== false && !sec(n).classList.contains('empty'));
+  if (B.classList.contains('blank') !== blank) { B.classList.toggle('blank', blank); fit(); }
+  ptitle.textContent = vm.zone?.act != null ? t('pbar.act', { act: vm.zone.act }) : t('pbar.title');
+  layoutRows();
+  markLeads();
+  resetMarquee();
+  padReport();
+}
+
+/** Barre : la premiere section visible de chaque ligne ne porte pas de separateur (rien a separer a sa gauche). */
+function markLeads() {
+  const all = [...secs.querySelectorAll('.sec')];
+  if (C.mode !== 'line') { for (const e of all) e.classList.remove('lead'); return; }
+  const rows = new Map();
+  for (const e of all) {
+    if (e.offsetParent === null) { e.classList.remove('lead'); continue; }
+    const top = e.offsetTop;
+    if (!rows.has(top) || e.offsetLeft < rows.get(top).offsetLeft) rows.set(top, e);
+  }
+  const leads = new Set(rows.values());
+  for (const e of all) e.classList.toggle('lead', leads.has(e));
+}
+
+// ---------- barre : largeur, repli, partage de la place ----------
+const RIGID = ['zone', 'time'];
+/** Ordre de cession quand la place manque : le recit d'abord, le niveau et la zone en dernier. */
+const CEDE = ['lore', 'adv', 'miss', 'build', 'pts', 'time', 'zone'];
+let fold = {}; // repli de chaque section (1 = rendu compact, 2 = icone), calcule par foldPlan
+let foldSig = ''; // ce dont le repli depend : tant que rien n'a change, on ne remesure pas
+let foldMin = 0; // largeur de la barre quand tout est replie (0 : elle tient dans la largeur voulue)
+let tight = false; // barre a largeur automatique, bridee par la largeur de l'ecran
+
+/** La barre ne depasse jamais la largeur disponible de l'ecran, moins une marge. */
+const screenMax = () => barLimit(window.screen?.availWidth);
+const shownSecs = () => [...secs.querySelectorAll('.sec')].filter((e) => e.offsetParent !== null);
+/** Ce que la fenetre ajoute autour des sections : languette et remplissage. */
+function chromeWidth() {
+  const cs = getComputedStyle(secs);
+  return Math.ceil(parseFloat(cs.paddingLeft || 0) + parseFloat(cs.paddingRight || 0) + win.getBoundingClientRect().width - secs.getBoundingClientRect().width);
+}
+/** Largeurs reglees a la main (poignee d'une section) : posees, sauf sur une section repliee. */
+function userWidths(on) {
+  const line = C.mode === 'line';
+  for (const n of RESIZABLE) {
+    const e = sec(n);
+    const w = on && line && !fold[n] && C.w[n];
+    e.style.flex = w ? 'none' : '';
+    e.style.width = w ? `${w}px` : '';
+    e.style.maxWidth = w ? 'none' : '';
+  }
+}
+/**
+ * Mesure les sections visibles, hors de toute contrainte : `nat` largeur naturelle (plafonnee par section),
+ * `min` plancher lisible (l'icone et cinq cadratins de texte ; une section rigide ou reduite ne cede rien), `wants` texte entier.
+ */
+function measure(shown, free = false) {
+  B.classList.add('measure');
+  const nat = shown.map((e) => Math.ceil(e.getBoundingClientRect().width) + 1);
+  const min = shown.map((e, i) => {
+    const body = e.querySelector('.body').getBoundingClientRect().width;
+    const soft = !RIGID.includes(e.dataset.sec) && e.dataset.d !== 'compact' && !e.classList.contains('ico');
+    // une astuce garde toujours sa recompense entiere : le plancher la compte, avec un peu de description
+    const rw = e.querySelector('.tip .rw')?.getBoundingClientRect().width || 0;
+    return soft ? Math.min(nat[i], Math.ceil(nat[i] - body + Math.min(body, Math.max(C.fs * 5, rw + C.fs * 3.5)))) : nat[i];
+  });
+  let wants = nat;
+  if (free) { B.classList.add('free'); wants = shown.map((e) => Math.ceil(e.getBoundingClientRect().width) + 1); }
+  B.classList.remove('measure', 'free');
+  return { nat, min, wants };
+}
+
+/**
+ * Decide du repli de la barre (regle : foldPlan) : quand la largeur voulue — celle reglee a la main, ou a defaut celle de l'ecran —
+ * ne suffit plus, les sections passent en rendu compact puis se reduisent a leur icone, la zone en dernier.
+ * Les mesures se font sur la page, le temps d'un calcul ; rien n'est remesure tant que ni le contenu ni la place ne changent.
+ */
+function planFold() {
+  const line = C.mode === 'line';
+  if (!line || vm.message) { fold = {}; foldSig = ''; foldMin = 0; tight = false; return; }
+  const limit = screenMax();
+  const now = Date.now() < nowUntil;
+  const sig = JSON.stringify([limit, C.lw, C.rows, C.fs, dens(), C.icons, C.w, C.secs, C.order, C.lang, C.theme, B.classList.contains('fontin'), now,
+    SECTIONS.map((n) => secHtml(n, vm, dens(), { line: true }).html), vm.pts ? ptActsHtml(vm.pts) : '']);
+  if (sig === foldSig) return;
+  foldSig = sig;
+  const rows = Math.max(1, C.rows || 1);
+  const at = (level) => {
+    render(win, vm, C, { now, fold: Object.fromEntries(SECTIONS.map((n) => [n, level])) });
+    return measure(shownSecs());
+  };
+  fold = {};
+  foldMin = 0;
+  userWidths(true);
+  const m0 = at(0);
+  const names = shownSecs().map((e) => e.dataset.sec);
+  const chrome = chromeWidth();
+  tight = !C.lw && rowsWidth(m0.nat, rows) + chrome + 2 > limit;
+  const avail = Math.min(C.lw || Infinity, limit) - chrome - 1;
+  if (!names.length || (!C.lw && !tight) || rowsWidth(m0.min, rows) <= avail) return;
+  userWidths(false);
+  const m1 = at(1);
+  const m2 = at(2);
+  const order = CEDE.filter((n) => names.includes(n)).map((n) => names.indexOf(n));
+  const p = foldPlan(names.map((_, i) => [m0.min[i], m1.nat[i], m2.nat[i]]), { avail, rows, order });
+  fold = Object.fromEntries(names.map((n, i) => [n, p.levels[i]]));
+  foldMin = p.fits ? 0 : p.min + chrome + 2;
+}
+
+/**
+ * Format ligne, barre elargie a la main, sur plusieurs lignes ou bridee par l'ecran : les sections se partagent toute la largeur
+ * en proportion de leur contenu, sur le nombre de lignes voulu (calcul : rowLayout).
+ * Barre simple a largeur automatique : rien a faire, la feuille de style suffit.
+ */
+function layoutRows() {
+  const line = C.mode === 'line';
+  const multi = line && C.rows > 1;
+  const all = [...secs.querySelectorAll('.sec')];
+  const limit = screenMax();
+  const spread = line && !vm.message && (multi || C.lw > 0 || tight);
+  B.classList.toggle('wide', line && (C.lw > 0 || tight));
+  win.style.minWidth = line && foldMin ? `${foldMin}px` : '';
+  win.style.width = line && C.lw ? `${Math.min(C.lw, limit)}px` : '';
+  if (!spread) { for (const e of all) if (!(line && C.w[e.dataset.sec] && !fold[e.dataset.sec])) e.style.flex = ''; return; }
+  // Cran normal : les astuces sont mesurees entieres, c'est la largeur trouvee qui decidera combien en montrer.
+  const miss = sec('miss');
+  const tips = !vm.away.miss && miss.dataset.d === 'normal' && !miss.classList.contains('ico') && vm.miss.items.length > 0;
+  if (tips) { const b = miss.querySelector('.body'); b._h = null; b.innerHTML = vm.miss.items.map((x) => `<span class="tip">${tipHtml(x)}${tipActs(x, vm.miss.undo && x === vm.miss.items[0])}</span>`).join(' &nbsp;·&nbsp; '); }
+  const shown = all.filter((e) => e.offsetParent !== null);
+  // largeurs naturelles (plafonnees par section), planchers, et largeurs du texte entier
+  const { nat: widths, min: mins, wants } = measure(shown, true);
+  // largeur automatique : celle de la ligne la plus longue, texte entier (sans changer le rangement), dans la limite de l'ecran
+  if (!C.lw) win.style.width = `${Math.min((multi ? rowsWant(widths, wants, C.rows) : rowsWidth(widths, 1)) + chromeWidth() + 2, limit)}px`;
+  const cs = getComputedStyle(secs);
+  const avail = secs.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+  // Une section reduite a son icone garde sa largeur, comme celles que le joueur a reglees a la main.
+  const fixed = shown.map((e) => (!!C.w[e.dataset.sec] && !fold[e.dataset.sec]) || e.classList.contains('ico'));
+  const rigid = shown.map((e) => RIGID.includes(e.dataset.sec) || e.dataset.d === 'compact');
+  const bases = rowLayout(widths, { rows: multi ? C.rows : 1, avail, wants, fixed, rigid, mins });
+  // La base decide du retour a la ligne ; l'etirement ne fait que combler le dernier pixel.
+  shown.forEach((e, i) => { if (bases[i] !== null) e.style.flex = `${Math.max(1, Math.round(bases[i]))} 1 ${bases[i]}px`; });
+  if (tips) hiddenTips = fitTips(win, vm, !!C.scroll);
+}
+
+// ---------- texte trop long : defilement doux ----------
+let hovering = false;
+win.addEventListener('mouseenter', () => { hovering = true; });
+win.addEventListener('mouseleave', () => { hovering = false; });
+const resetMarquee = startMarquee(
+  // En barre : chaque texte coupe (au cran etendu, chacune des deux lignes) ; en panneau : la colonne entiere.
+  () => (C?.mode === 'line'
+    ? [...secs.querySelectorAll('.sec:not(.empty):not(.ico) .body')].flatMap((b) => { const ls = [...b.querySelectorAll('.l1,.l2')]; return (ls.length ? ls : [b]).map((el) => ({ el, axis: 'x' })); })
+    : [{ el: secs, axis: 'y', sign: C?.pdir === 'up' ? -1 : 1 }]),
+  () => !!C?.scroll && !hovering && !dragCb && (!popup || popup === 'menu' || popup === 'tuto'),
+);
+
+// ---------- taille de la fenetre native : toujours celle du contenu ----------
+let fitQueued = false;
+function fit() {
+  // Tant que rien n'est dessine, la fenetre garde sa place : c'est le contenu qui donne sa taille.
+  if (fitQueued || !C || !snap) return;
+  fitQueued = true;
+  requestAnimationFrame(() => {
+    fitQueued = false;
+    const r = document.getElementById('desk').getBoundingClientRect();
+    invoke('fit_window', { width: Math.ceil(r.width), height: Math.ceil(r.height) });
+  });
+}
+// On ne redessine que si la taille a vraiment change : redessiner remet le defilement au debut.
+let lastSize = '';
+function onResize() {
+  const r = win.getBoundingClientRect();
+  const m = sec('miss').getBoundingClientRect();
+  const size = `${Math.round(r.width)}x${Math.round(r.height)}/${Math.round(m.width)}`;
+  if (size === lastSize) return;
+  lastSize = size;
+  fit();
+  if (C?.mode === 'line') draw();
+}
+new ResizeObserver(onResize).observe(win);
+new ResizeObserver(onResize).observe(sec('miss'));
+
+// ---------- fenetre annexe : menu, recit, bulle ----------
+function rectOf(el) {
+  const r = el.getBoundingClientRect();
+  return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) };
+}
+/** Hors de l'application (mise au point dans un navigateur) : la bulle native est remplacee par un simple calque. */
+function devBubble(a, w, html) {
+  let el = document.getElementById('devpop');
+  if (html == null) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'devpop'; document.body.appendChild(el); }
+  const up = popUp(C) && w.y > 200;
+  el.style.cssText = `position:fixed;left:${a.x}px;${up ? `bottom:${window.innerHeight - w.y + 6}px` : `top:${w.y + w.h + 6}px`};width:max-content;min-width:16em;max-width:26em;max-height:12em;overflow:hidden;padding:8px 10px;border-radius:3px;background:#1e1510;color:#f3ead9;box-shadow:0 0 0 1px #000,0 0 0 2px #6b5230;font:500 13.5px/1.35 "Source Sans 3","Segoe UI",sans-serif;pointer-events:none`;
+  el.innerHTML = html;
+}
+function openPopup(kind, anchorEl, payload) {
+  // Un menu, le recit ou le tutoriel prennent la place de tout apercu.
+  if (kind !== 'bubble' && ex.sec && C.mode === 'line') { ex = { sec: null, pinned: false, auto: false }; stopPeek(); draw(); }
+  popup = kind;
+  handle.classList.toggle('open', kind === 'menu');
+  handle.classList.toggle('show', kind === 'tuto');
+  const w = rectOf(win);
+  const a = rectOf(anchorEl);
+  if (!inTauri) devBubble(a, w, kind === 'bubble' ? payload.html : null);
+  // Refuse : les reglages sont ouverts depuis un autre panneau, et ne se ferment que par le joueur.
+  Promise.resolve(invoke('show_popup', { kind, anchor: { x: a.x, y: w.y, w: a.w, h: w.h }, up: popUp(C), payload: payload || null }))
+    .then((shown) => { if (shown === false && popup === kind) popup = null; }).catch(() => {});
+}
+/** Reglages et tutoriel restent ouverts quand on touche un panneau (clic, glisser, taille) ; bulle et recit se ferment. */
+const stays = () => popup === 'menu' || popup === 'tuto';
+const closeLight = () => { if (!stays()) closePopup(); };
+function closePopup() {
+  if (!popup) return;
+  if (popup === 'menu') broadcast('panel-focus', { id: null });
+  popup = null;
+  handle.classList.remove('open', 'show');
+  if (!inTauri) devBubble(null, null, null);
+  invoke('hide_popup');
+}
+// Reglages, onglet Panneaux : le panneau choisi se signale (liseré qui pulse, puis reste marque tant qu'on le regle).
+listen('panel-focus', (e) => {
+  const mine = e.payload?.id === PANEL;
+  B.classList.remove('pfocus');
+  if (!mine) return;
+  void win.offsetWidth; // relance le battement, meme si ce panneau etait deja signale
+  B.classList.add('pfocus');
+});
+
+// ---------- manette ----------
+// Start + Select allume un bouton ; le stick passe de l'un a l'autre, dans tous les panneaux ; le bouton de validation clique.
+// Chaque panneau annonce ses boutons ('pad-list'), la fenetre principale tient le curseur ('pad-cursor').
+let padOn = false;
+let menuUp = false; // les reglages sont ouverts : c'est leur fenetre qui suit la manette
+let padKey = null; // bouton allume dans ce panneau
+const padButtons = () => {
+  const seen = {};
+  return [...win.querySelectorAll('.ptok,.all,.vplay,.handle')].filter((e) => e.offsetParent !== null && !e.closest('.sec.ico')).map((e) => {
+    const act = e.dataset.act || 'menu';
+    seen[act] = (seen[act] ?? -1) + 1;
+    return { el: e, key: `${act}#${seen[act]}` };
+  });
+};
+function padReport() {
+  if (!padOn) return;
+  broadcast('pad-list', { id: PANEL, x: window.screenX, y: window.screenY, keys: padButtons().map((b) => b.key) });
+  padLight();
+}
+function padLight() {
+  for (const { el, key } of padButtons()) el.classList.toggle('padcur', padOn && !menuUp && key === padKey);
+}
+listen('pad-mode', (e) => {
+  padOn = !!e.payload;
+  padKey = null;
+  if (!padOn && popup === 'menu') closePopup();
+  if (PANEL === 0) padReset();
+  padLight();
+  padReport();
+});
+listen('pad-cursor', (e) => { padKey = e.payload?.id === PANEL ? e.payload.key : null; padLight(); });
+listen('menu-open', (e) => { menuUp = !!e.payload; padLight(); });
+listen('pad', (e) => {
+  if (e.payload !== 'ok' || !padOn || menuUp || !padKey) return;
+  padButtons().find((b) => b.key === padKey)?.el.click();
+});
+let padLists = {};
+let padCur = null;
+let padT = 0;
+const padReset = () => { padLists = {}; padCur = null; clearTimeout(padT); padT = 0; };
+const padMoveTo = (next) => { padCur = next; broadcast('pad-cursor', next); };
+if (PANEL === 0) {
+  listen('pad-list', (e) => {
+    if (!padOn) return;
+    const before = padIndex(padFlat(padLists), padCur);
+    padLists[e.payload.id] = e.payload;
+    // Au debut, on laisse a chaque panneau le temps d'annoncer ses boutons avant de choisir.
+    if (!padCur) { if (!padT) padT = setTimeout(() => { padT = 0; padMoveTo(padStart(padFlat(padLists))); }, 120); return; }
+    const flat = padFlat(padLists);
+    const next = padKeep(flat, padCur, before);
+    if (next !== padCur) padMoveTo(next);
+  });
+  listen('pad', (e) => {
+    const step = { left: -1, up: -1, right: 1, down: 1 }[e.payload];
+    if (step && padOn && !menuUp) padMoveTo(padNext(padFlat(padLists), padCur, step));
+  });
+}
+listen('popup-closed', () => {
+  const was = popup;
+  popup = null;
+  B.classList.remove('pfocus');
+  handle.classList.remove('open', 'show');
+  // La bulle fermee de l'exterieur : la section n'est plus depliee.
+  if (was === 'bubble' && ex.sec && C?.mode === 'line') { ex = { sec: null, pinned: false, auto: false }; stopPeek(); draw(); }
+});
+
+// Ce que le joueur coche ou reprend : points passifs, ascendance, paliers, recompenses de quete.
+const CHECKS = {
+  'pt-done': ['passive', 1], 'pt-undo': ['passive', -1], 'step-done': ['build', 1], 'step-undo': ['build', -1],
+  'asc-done': ['ascend', 1], 'asc-undo': ['ascend', -1], 'asc-no': ['no-ascend', 0], 'quest-done': ['quest', 1], 'quest-undo': ['quest', -1],
+};
+win.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const check = CHECKS[b.dataset.act];
+  if (!check) return;
+  // Le bouton ne deplie ni n'epingle rien (et il peut etre redessine avant la fin du clic).
+  e.stopPropagation();
+  invoke('check_step', { what: check[0], delta: check[1], key: b.dataset.key || null });
+}, true);
+
+// ---------- depliage : survol = apercu du rendu etendu, clic = epingle ----------
+// En panneau la section s'etend sur place (la fenetre suit le contenu) ; en barre, le detail part dans la bulle native.
+const HOVER_MS = 250;
+const LEAVE_MS = 150;
+let hoverT = 0;
+let leaveT = 0;
+let peekT = 0;
+function stopPeek() { clearInterval(peekT); peekT = 0; }
+function story() {
+  if (stays()) return;
+  fresh = false;
+  if (popup === 'story') { closePopup(); return; }
+  if (popup) closePopup();
+  openPopup('story', sec('lore'), null);
+  draw();
+}
+/** Le detail d'une section pour la bulle : son rendu etendu, sans ce que la bulle ne sait pas afficher. */
+const bubbleHtml = (name) => secHtml(name, vm, 'full', { line: false, bubble: true }).html;
+function setEx(next) {
+  if (next === ex || (next.sec === ex.sec && next.pinned === ex.pinned && next.auto === ex.auto)) return;
+  const changed = next.sec !== ex.sec;
+  ex = next;
+  if (!ex.auto) stopPeek();
+  if (ex.sec === 'lore') fresh = false;
+  draw();
+  if (C.mode !== 'line') { fit(); return; }
+  if (!ex.sec) { if (popup === 'bubble') closePopup(); return; }
+  if (!changed && popup === 'bubble') return;
+  const html = bubbleHtml(ex.sec);
+  if (html) openPopup('bubble', ex.sec === 'skills' ? skrow : sec(ex.sec), { html });
+}
+/** Peut-on deplier maintenant ? Pas au cran etendu (tout est deja la), ni pendant un glisser, ni sous un menu. */
+const canExpand = (n) => {
+  if (!C || !vm || vm.message || dragCb || (popup && popup !== 'bubble')) return false;
+  // Les competences : hors de la ville, le « +N » se deplie dans toutes les densites ; en ville elles sont deja toutes la.
+  if (n === 'skills') return !vm.town && vm.skills.length > 0;
+  return dens() !== 'full';
+};
+const skrow = win.querySelector('.sktown');
+for (const [n, e] of [...SECTIONS.map((x) => [x, sec(x)]), ['skills', skrow]]) {
+  e.addEventListener('mouseenter', () => {
+    clearTimeout(leaveT);
+    clearTimeout(hoverT);
+    if (!canExpand(n) || (e === skrow && vm.town)) return;
+    hoverT = setTimeout(() => { if (canExpand(n)) setEx(expandStep(ex, { type: 'hover', sec: n })); }, HOVER_MS);
+  });
+  e.addEventListener('mouseleave', () => {
+    clearTimeout(hoverT);
+    leaveT = setTimeout(() => setEx(expandStep(ex, { type: 'leave', sec: n })), LEAVE_MS);
+  });
+  e.addEventListener('click', (ev) => {
+    if (ev.target.closest('.ptacts,.grip')) return;
+    ev.stopPropagation();
+    clearTimeout(hoverT);
+    // Le recit : en barre et au cran etendu, le clic ouvre toute l'histoire ; en panneau, le lien est dans le detail.
+    if (n === 'lore' && (ev.target.closest('[data-act=story]') || C.mode === 'line' || dens() === 'full')) { story(); return; }
+    if (popup && popup !== 'bubble') closeLight();
+    // Reglages ouverts : un panneau se deplie quand meme, puisque tout se passe dans sa propre fenetre.
+    if (e === skrow && vm.town) return;
+    if (!canExpand(n) && !(stays() && C?.mode !== 'line' && vm && !vm.message && dens() !== 'full')) return;
+    setEx(expandStep(ex, { type: 'click', sec: n }));
+  });
+}
+win.addEventListener('click', () => { if (popup === 'story') closePopup(); });
+
+/** Depliage automatique sur un evenement du jeu : `peek` secondes, la souris sur la fenetre suspend le compte. */
+function autoPeek(name) {
+  if (!name || dragCb || (popup && popup !== 'bubble')) return;
+  const next = expandStep(ex, { type: 'auto', sec: name });
+  if (next === ex) return;
+  stopPeek();
+  setEx(next);
+  let left = (C.peek ?? PEEK_DEFAULT) * 1000;
+  peekT = setInterval(() => {
+    if (hovering) return;
+    left -= 100;
+    if (left <= 0) { stopPeek(); setEx(expandStep(ex, { type: 'timeout' })); }
+  }, 100);
+}
+
+// ---------- glisser : la souris est suivie par l'application, meme quand elle sort de la fenetre ----------
+let dragCb = null;
+const dpr = () => window.devicePixelRatio || 1;
+listen('drag', (e) => dragCb?.move(e.payload.dx / dpr(), e.payload.dy / dpr()));
+listen('drag-end', () => { const d = dragCb; dragCb = null; d?.end(); });
+/** Suit un glisser commence par `e` (pointerdown). `move(dx, dy)` : ecart depuis le debut, en pixels de la page. */
+function track(e, mode, move, end, el = e.currentTarget) {
+  dragCb?.end();
+  dragCb = { move, end };
+  if (inTauri) { invoke('drag_start', { mode }).catch(() => { const d = dragCb; dragCb = null; d?.end(); }); return; }
+  // Hors de l'application (mise au point dans un navigateur) : capture classique du pointeur.
+  const x0 = e.screenX;
+  const y0 = e.screenY;
+  try { el.setPointerCapture(e.pointerId); } catch { /* sans gravite */ }
+  el.onpointermove = (m) => dragCb?.move(m.screenX - x0, m.screenY - y0);
+  el.onpointerup = el.onpointercancel = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; const d = dragCb; dragCb = null; d?.end(); };
+}
+function startMove(e, el) {
+  clearTimeout(hoverT);
+  // Un apercu ou un depliage automatique ne survit pas au glisser ; une section epinglee en panneau, si.
+  if (!ex.pinned || C.mode === 'line') setEx({ sec: null, pinned: false, auto: false });
+  closeLight();
+  B.classList.add('moving');
+  win.classList.add('moving');
+  track(e, 'move', () => {}, () => { B.classList.remove('moving'); win.classList.remove('moving'); }, el);
+}
+
+// ---------- deplacer : on clique et on glisse, sans attendre ----------
+// La languette partout, et toutes les sections dans les deux formats. Un simple clic garde son role (reglages, epingle, recit).
+let moved = false;
+function movable(el, when) {
+  el.addEventListener('pointerdown', (e) => {
+    if (!C || C.lock || e.button !== 0 || !when() || e.target.closest('.grip,.ptacts,.ptok,.all')) return;
+    const x0 = e.screenX;
+    const y0 = e.screenY;
+    const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); };
+    const move = (m) => {
+      if (!isDrag(m.screenX - x0, m.screenY - y0)) return;
+      stop();
+      moved = true;
+      startMove(e, el);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+  });
+}
+// Le clic qui termine un glisser n'ouvre rien.
+win.addEventListener('pointerdown', () => { moved = false; }, true);
+win.addEventListener('click', (e) => { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+movable(handle, () => true);
+movable(secs, () => true);
+movable(skrow, () => true);
+
+// ---------- languette / roue : clic = reglages ----------
+handle.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (popup === 'menu') { closePopup(); return; }
+  if (popup) closePopup();
+  openPopup('menu', C.mode === 'line' ? win : handle, null);
+});
+
+// ---------- panneau : la poignee fine (visible au survol) deplace toute la fenetre, sans attendre ----------
+pbar.addEventListener('pointerdown', (e) => {
+  if (!C || C.lock || e.button !== 0) return;
+  e.preventDefault();
+  startMove(e, pbar);
+});
+
+// ---------- redimensionner (aucune marque visible : seul le curseur change) ----------
+const clamp = (v, a, b) => Math.max(a, Math.min(b, Math.round(v)));
+function grip(g, start, move, reset) {
+  g.addEventListener('click', (e) => e.stopPropagation());
+  g.addEventListener('dblclick', (e) => { e.stopPropagation(); if (C.lock) return; reset(); apply(); save(); });
+  g.addEventListener('pointerdown', (e) => {
+    if (C.lock || e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    closeLight();
+    const s = start();
+    track(e, 'track', (dx, dy) => { move(s, dx, dy); apply(); }, () => save(), g);
+  });
+}
+for (const n of RESIZABLE) {
+  const e = sec(n);
+  const g = document.createElement('i');
+  g.className = 'grip';
+  e.appendChild(g);
+  grip(g, () => e.getBoundingClientRect().width, (w, dx) => { if (C.mode === 'line') C.w[n] = clamp(w + dx, n === 'zone' ? C.fs * 3.6 : 60, 1200); }, () => { delete C.w[n]; });
+}
+const W = () => win.getBoundingClientRect();
+function resizeTo(r, dx, dy, doW, doH) {
+  // En ligne, la hauteur regle la taille du texte, partagee entre les lignes affichees.
+  const rows = C.mode === 'line' ? Math.max(1, Math.round(r.height / lineHeight(C.fs, dens()))) : 1;
+  const s = clampSize(C.mode, r.width + dx, r.height + dy, C.fs, rows, dens());
+  if (C.mode === 'line') { if (doW) C.lw = s.w; if (doH) C.fs = s.fs; } else { if (doW) C.pw = s.w; if (doH) C.ph = s.h; }
+}
+grip(win.querySelector('.grip.e'), W, (r, dx) => resizeTo(r, dx, 0, true, false), () => { C.lw = 0; C.pw = 420; });
+grip(win.querySelector('.grip.s'), W, (r, dx, dy) => resizeTo(r, 0, dy, false, true), () => { C.fs = 15; C.ph = 0; });
+grip(win.querySelector('.grip.se'), W, (r, dx, dy) => resizeTo(r, dx, dy, true, true), () => { C.lw = 0; C.pw = 420; C.fs = 15; C.ph = 0; });
+
+// ---------- relire le recit ----------
+// La fenetre principale joue la voix ; les autres panneaux lui passent la demande et recoivent l'etat.
+// Protocole (voice.js, hostVoice) : 'voice-toggle', 'voice-play' { ids }, 'voice-ask' -> 'voice-state' { playing, has, id }.
+listen('voice-state', (e) => { B.classList.toggle('vplaying', !!e.payload?.playing); B.classList.toggle('hasvoice', !!e.payload?.has); });
+const sayVoice = PANEL === 0 ? hostVoice({ listen, broadcast, snap: () => snap, settings: () => C }) : () => {};
+win.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-act=voice]')) return;
+  e.stopPropagation();
+  broadcast('voice-toggle', null);
+}, true);
+
+// ---------- demarrage ----------
+let advKey = '';
+let advAt = 0; // quand le conseil a change pour la derniere fois
+listen('snapshot', (e) => {
+  snap = e.payload;
+  const k = snap?.advice ? `${snap.advice.code}:${snap.advice.n}` : '';
+  if (k !== advKey) { advKey = k; advAt = Date.now(); }
+  if (PANEL === 0 && C) tellNews(snap, C);
+  draw();
+});
+listen('settings-changed', (e) => { ALL = e.payload; C = view(ALL, PANEL); if (PANEL === 0) { if (!C.voice || !speaks(C)) stopVoice(); hasStory(snap, C).then((has) => sayVoice({ has })); } apply(); });
+listen('update-available', () => handle.classList.add('dot'));
+listen('alerts', (e) => {
+  if (!C) return; // alerte arrivee avant les reglages (panneau tout juste cree)
+  const alerts = e.payload || [];
+  if (alerts.includes('palier')) {
+    nowUntil = Date.now() + C.hold * 1000;
+    setTimeout(draw, C.hold * 1000 + 50);
+    draw();
+  }
+  if (alerts.includes('lore')) { fresh = true; draw(); }
+  if (alerts.includes('zone')) {
+    // Une nouvelle zone referme tout ce qui n'est pas epingle.
+    setEx(expandStep(ex, { type: 'zone' }));
+    if (popup && popup !== 'menu' && !(popup === 'bubble' && ex.pinned)) closePopup();
+  }
+  // Depliage automatique : une seule section, jamais par-dessus une epingle.
+  const advChanged = Date.now() - advAt < 1500;
+  autoPeek(peekTarget(alerts, vm, C, advChanged));
+  // Une mort sans nouveau conseil : le compteur clignote une fois.
+  if (alerts.includes('death') && !(advChanged || alerts.includes('advice'))) { const d = win.querySelector('.dth'); if (d) { d.classList.remove('blink'); void d.offsetWidth; d.classList.add('blink'); } }
+  // La duree logee dans la ligne zone : c'est la zone qui signale la mort.
+  const A = timeMerged(C) ? { ...C, secs: { ...C.secs, time: false } } : C;
+  // Sons et voix : une seule fenetre les joue, sinon ils se superposent.
+  trigger(alerts, PANEL === 0 ? A : { ...A, svol: 0 }, win, snap?.character?.level);
+  if (PANEL === 0) speak(alerts, snap, C);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { clearTimeout(hoverT); setEx(expandStep(ex, { type: 'escape' })); closePopup(); } });
+document.addEventListener('contextmenu', (e) => { if (inTauri) e.preventDefault(); });
+
+// Les polices embarquees arrivent apres le premier dessin : les largeurs sont alors a reprendre.
+document.fonts?.addEventListener?.('loadingdone', () => { lastSize = ''; foldSig = ''; draw(); fit(); });
+// Fontin n'est pas fournie : les themes Wraeclast et Exile ne la prennent que si elle est installee.
+document.fonts?.load?.('12px "Fontin SC"').then((found) => B.classList.toggle('fontin', found.length > 0)).catch(() => {});
+
+(async () => {
+  devBar();
+  ALL = await invoke('get_settings');
+  C = view(ALL, PANEL);
+  snap = await invoke('get_snapshot');
+  if (PANEL === 0) { await loadVoice(); sayVoice({ has: await hasStory(snap, C) }); } else broadcast('voice-ask', null);
+  apply();
+  fit();
+  // Premiere arrivee en jeu : l'application demande le tutoriel.
+  await listen('tuto-open', () => { if (PANEL === 0) openPopup('tuto', win, null); });
+  if (inTauri) invoke('page_ready');
+})();
+

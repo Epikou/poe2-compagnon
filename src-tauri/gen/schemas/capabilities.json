@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Droits des deux fenetres du compagnon","local":true,"windows":["overlay","popup","aide","choix","panel-*"],"permissions":["core:default","core:event:default"]}}

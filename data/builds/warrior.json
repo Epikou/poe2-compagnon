@@ -1,0 +1,536 @@
+{
+ "name": "[1.0] Behemoth - Aftershock/Armour Stacking Titan",
+ "author": "Carnarius",
+ "source": "https://mobalytics.gg/poe-2/builds/carnarius-behemoth-aftershock-armour-stacking-titan",
+ "steps": [
+  {
+   "level": 2,
+   "skill": {
+    "us": "Boneshatter + Rolling Slam + Frost Bomb + Mace Strike"
+   },
+   "detail": {
+    "us": "guide stage “Campaign Until Shield Wall (levels 1-21)” · Boneshatter: Impact Shockwave, Magnified Area I · Rolling Slam: Brink I, Rapid Attacks I · Mace Strike: Concentrated Area, Rage I",
+    "es": "etapa de la guía «Campaign Until Shield Wall (levels 1-21)» · Boneshatter: Impact Shockwave, Magnified Area I · Rolling Slam: Brink I, Rapid Attacks I · Mace Strike: Concentrated Area, Rage I",
+    "fr": "étape du guide « Campaign Until Shield Wall (levels 1-21) » · Boneshatter : Impact Shockwave, Magnified Area I · Rolling Slam : Brink I, Rapid Attacks I · Mace Strike : Concentrated Area, Rage I"
+   }
+  },
+  {
+   "level": 6,
+   "skill": {
+    "us": "Infernal Cry + Pounce"
+   },
+   "detail": {
+    "us": "guide stage “Campaign Until Shield Wall (levels 1-21)” · Infernal Cry: Tireless",
+    "es": "etapa de la guía «Campaign Until Shield Wall (levels 1-21)» · Infernal Cry: Tireless",
+    "fr": "étape du guide « Campaign Until Shield Wall (levels 1-21) » · Infernal Cry : Tireless"
+   }
+  },
+  {
+   "level": 14,
+   "skill": {
+    "us": "Perfect Strike"
+   },
+   "detail": {
+    "us": "guide stage “Campaign Until Shield Wall (levels 1-21)” · Perfect Strike: Window Of Opportunity I, Fire Attunement",
+    "es": "etapa de la guía «Campaign Until Shield Wall (levels 1-21)» · Perfect Strike: Window Of Opportunity I, Fire Attunement",
+    "fr": "étape du guide « Campaign Until Shield Wall (levels 1-21) » · Perfect Strike : Window Of Opportunity I, Fire Attunement"
+   }
+  },
+  {
+   "level": 22,
+   "skill": {
+    "us": "Shield Wall + Shield Charge + Herald of Ash + Scavenged Plating + Armour Breaker + Ascendancy: Colossal Capacity + Hulking Form"
+   },
+   "detail": {
+    "us": "guide stage “Campaign Shield Wall (level 22~40)” · Shield Wall: Concentrated Area, Rapid Attacks II, Fire Attunement, Close Combat II · Shield Charge: Rapid Attacks II, Rage I, Fire Attunement · Herald of Ash (spirit): Magnified Area II · Scavenged Plating (spirit): Prolonged Duration II, Vitality II · Armour Breaker: Armour Demolisher II, Rapid Attacks II · Pounce: Rapid Attacks II, Mark Of Siphoning II · Infernal Cry: Raging Cry, Tireless, Cooldown Recovery I · ascendancy order: Colossal Capacity > Hulking Form",
+    "es": "etapa de la guía «Campaign Shield Wall (level 22~40)» · Shield Wall: Concentrated Area, Rapid Attacks II, Fire Attunement, Close Combat II · Shield Charge: Rapid Attacks II, Rage I, Fire Attunement · Herald of Ash (espíritu): Magnified Area II · Scavenged Plating (espíritu): Prolonged Duration II, Vitality II · Armour Breaker: Armour Demolisher II, Rapid Attacks II · Pounce: Rapid Attacks II, Mark Of Siphoning II · Infernal Cry: Raging Cry, Tireless, Cooldown Recovery I · orden de ascendencia: Colossal Capacity > Hulking Form",
+    "fr": "étape du guide « Campaign Shield Wall (level 22~40) » · Shield Wall : Concentrated Area, Rapid Attacks II, Fire Attunement, Close Combat II · Shield Charge : Rapid Attacks II, Rage I, Fire Attunement · Herald of Ash (esprit) : Magnified Area II · Scavenged Plating (esprit) : Prolonged Duration II, Vitality II · Armour Breaker : Armour Demolisher II, Rapid Attacks II · Pounce : Rapid Attacks II, Mark Of Siphoning II · Infernal Cry : Raging Cry, Tireless, Cooldown Recovery I · ordre d'ascendance : Colossal Capacity > Hulking Form"
+   }
+  },
+  {
+   "level": 40,
+   "skill": {
+    "us": "Sunder + Earthshatter + Leap Slam"
+   },
+   "detail": {
+    "us": "guide stage “Campaign Sunder/Earthshatter (level ~40+)” · Sunder: Fist Of War II, Aftershock II, Rage III · Earthshatter: Aftershock II, Concentrated Area, Fire Attunement · Leap Slam: Rapid Attacks II, Holy Descent",
+    "es": "etapa de la guía «Campaign Sunder/Earthshatter (level ~40+)» · Sunder: Fist Of War II, Aftershock II, Rage III · Earthshatter: Aftershock II, Concentrated Area, Fire Attunement · Leap Slam: Rapid Attacks II, Holy Descent",
+    "fr": "étape du guide « Campaign Sunder/Earthshatter (level ~40+) » · Sunder : Fist Of War II, Aftershock II, Rage III · Earthshatter : Aftershock II, Concentrated Area, Fire Attunement · Leap Slam : Rapid Attacks II, Holy Descent"
+   }
+  }
+ ],
+ "passives": [
+  {
+   "name": "Melee Damage",
+   "kind": "s",
+   "stat": "10% increased Melee Damage"
+  },
+  {
+   "name": "Melee Damage",
+   "kind": "s",
+   "stat": "10% increased Melee Damage"
+  },
+  {
+   "name": "Melee Damage",
+   "kind": "s",
+   "stat": "8% increased Melee Damage"
+  },
+  {
+   "name": "Melee Damage",
+   "kind": "s",
+   "stat": "8% increased Melee Damage"
+  },
+  {
+   "name": "Melee Damage",
+   "kind": "s",
+   "stat": "8% increased Melee Damage"
+  },
+  {
+   "name": "Brutal",
+   "kind": "n",
+   "stat": "10% increased Stun Buildup"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "15% increased Armour"
+  },
+  {
+   "name": "Sturdy Metal",
+   "kind": "n",
+   "stat": "80% increased Armour from Equipped Body Armour"
+  },
+  {
+   "name": "Area Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Area Damage"
+  },
+  {
+   "name": "Reverberating Impact",
+   "kind": "n",
+   "stat": "Break 25% increased Armour"
+  },
+  {
+   "name": "Melee Damage",
+   "kind": "s",
+   "stat": "10% increased Melee Damage"
+  },
+  {
+   "name": "Smash",
+   "kind": "n",
+   "stat": "20% increased Melee Damage"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "15% increased Armour"
+  },
+  {
+   "name": "Relentless",
+   "kind": "n",
+   "stat": "15% increased Armour"
+  },
+  {
+   "name": "Melee Damage",
+   "kind": "s",
+   "stat": "10% increased Melee Damage"
+  },
+  {
+   "name": "Melee Damage",
+   "kind": "s",
+   "stat": "8% increased Melee Damage"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Damage against Burning Enemies",
+   "kind": "s",
+   "stat": "14% increased Damage with Hits against Burning Enemies"
+  },
+  {
+   "name": "Damage against Burning Enemies",
+   "kind": "s",
+   "stat": "14% increased Damage with Hits against Burning Enemies"
+  },
+  {
+   "name": "Burning Strikes",
+   "kind": "n",
+   "stat": "Gain 12% of Physical Damage as Extra Fire Damage"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Skill Speed",
+   "kind": "s",
+   "stat": "3% increased Skill Speed"
+  },
+  {
+   "name": "Skill Speed",
+   "kind": "s",
+   "stat": "3% increased Skill Speed"
+  },
+  {
+   "name": "Blood Rush",
+   "kind": "n",
+   "stat": "6% increased Skill Speed"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "15% increased Armour"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "15% increased Armour"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "15% increased Armour"
+  },
+  {
+   "name": "Blade Catcher",
+   "kind": "n",
+   "stat": "Defend with 200% of Armour against Critical Hits"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "15% increased Armour"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "15% increased Armour"
+  },
+  {
+   "name": "Polished Iron",
+   "kind": "n",
+   "stat": "25% increased Armour"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "12% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "12% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "12% increased Attack Damage"
+  },
+  {
+   "name": "Crushing Verdict",
+   "kind": "n",
+   "stat": "5% reduced Attack Speed"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attack Area Damage and Area",
+   "kind": "s",
+   "stat": "6% increased Attack Area Damage"
+  },
+  {
+   "name": "Area Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Area Damage"
+  },
+  {
+   "name": "Behemoth",
+   "kind": "n",
+   "stat": "3% increased maximum Life"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attack Area",
+   "kind": "s",
+   "stat": "6% increased Area of Effect for Attacks"
+  },
+  {
+   "name": "Attack Area",
+   "kind": "s",
+   "stat": "6% increased Area of Effect for Attacks"
+  },
+  {
+   "name": "Impact Force",
+   "kind": "n",
+   "stat": "20% increased Stun Buildup"
+  },
+  {
+   "name": "Attack Area",
+   "kind": "s",
+   "stat": "6% increased Area of Effect for Attacks"
+  },
+  {
+   "name": "Impact Area",
+   "kind": "n",
+   "stat": "12% increased Area of Effect if you have Stunned an Enemy Recently"
+  },
+  {
+   "name": "Attack Area Damage and Area",
+   "kind": "s",
+   "stat": "8% increased Attack Area Damage"
+  },
+  {
+   "name": "Attack Area Damage and Area",
+   "kind": "s",
+   "stat": "8% increased Attack Area Damage"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Empowered Attack Damage",
+   "kind": "s",
+   "stat": "Empowered Attacks deal 16% increased Damage"
+  },
+  {
+   "name": "Empowered Attack Damage",
+   "kind": "s",
+   "stat": "Empowered Attacks deal 16% increased Damage"
+  },
+  {
+   "name": "Aftershock Chance",
+   "kind": "s",
+   "stat": "5% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"
+  },
+  {
+   "name": "Aftershock Chance",
+   "kind": "s",
+   "stat": "5% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"
+  },
+  {
+   "name": "Giants Bellow",
+   "kind": "n",
+   "stat": "15% increased Warcry Duration"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Mace Aftershock Chance",
+   "kind": "s",
+   "stat": "8% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"
+  },
+  {
+   "name": "Mace Aftershock Chance",
+   "kind": "s",
+   "stat": "8% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"
+  },
+  {
+   "name": "Split the Earth",
+   "kind": "n",
+   "stat": "20% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock"
+  },
+  {
+   "name": "Mace Aftershock Chance",
+   "kind": "s",
+   "stat": "8% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock"
+  },
+  {
+   "name": "Jewel Socket",
+   "kind": "j"
+  },
+  {
+   "name": "Mace Aftershock Chance and Stun Buildup",
+   "kind": "s",
+   "stat": "12% increased Stun Buildup"
+  },
+  {
+   "name": "Skullcrusher",
+   "kind": "n",
+   "stat": "20% more Damage against Heavy Stunned Enemies with Maces"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Fissure Duration",
+   "kind": "s",
+   "stat": "Skills which create Fissures have 10% increased Duration"
+  },
+  {
+   "name": "Chance for Additional Fissures",
+   "kind": "s",
+   "stat": "10% Surpassing Chance to create an additional Fissure"
+  },
+  {
+   "name": "Chance for Additional Fissures",
+   "kind": "s",
+   "stat": "10% Surpassing Chance to create an additional Fissure"
+  },
+  {
+   "name": "Chance for Additional Fissures",
+   "kind": "s",
+   "stat": "10% Surpassing Chance to create an additional Fissure"
+  },
+  {
+   "name": "Devastation",
+   "kind": "n",
+   "stat": "30% Surpassing Chance to create an additional Fissure"
+  },
+  {
+   "name": "Chance for Branching Fissures",
+   "kind": "s",
+   "stat": "12% Surpassing Chance for Fissures to Branch an additional time"
+  },
+  {
+   "name": "Chance for Branching Fissures",
+   "kind": "s",
+   "stat": "12% Surpassing Chance for Fissures to Branch an additional time"
+  },
+  {
+   "name": "Ruination",
+   "kind": "n",
+   "stat": "30% Surpassing Chance for Fissures to Branch an additional time"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "10% increased Armour"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "10% increased Armour"
+  },
+  {
+   "name": "Armour",
+   "kind": "s",
+   "stat": "10% increased Armour"
+  },
+  {
+   "name": "Tempered Defences",
+   "kind": "n",
+   "stat": "25% increased Armour"
+  },
+  {
+   "name": "Fissure Damage",
+   "kind": "s",
+   "stat": "Skills which create Fissures deal 12% increased Damage"
+  },
+  {
+   "name": "Fissure Damage",
+   "kind": "s",
+   "stat": "Skills which create Fissures deal 12% increased Damage"
+  },
+  {
+   "name": "Fissure Damage",
+   "kind": "s",
+   "stat": "Skills which create Fissures deal 12% increased Damage"
+  },
+  {
+   "name": "Fissure Damage",
+   "kind": "s",
+   "stat": "Skills which create Fissures deal 12% increased Damage"
+  },
+  {
+   "name": "Fissure Damage",
+   "kind": "s",
+   "stat": "Skills which create Fissures deal 12% increased Damage"
+  }
+ ],
+ "classes": [
+  "Warrior",
+  "Titan",
+  "Warbringer",
+  "Smith of Kitava",
+  "Guerrier",
+  "Héraut de la guerre",
+  "Forgeron de Kitava",
+  "Guerrero",
+  "Adalid de guerra",
+  "Herrero de Kitava",
+  "Krieger",
+  "Kriegsbringer",
+  "Schmied von Kitava",
+  "Guerreiro",
+  "Titã",
+  "Arauto da Guerra",
+  "Ferreiro de Kitava",
+  "Воин",
+  "Титан",
+  "Вестник войны",
+  "Кузнец Китавы"
+ ]
+}

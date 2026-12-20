@@ -1,0 +1,405 @@
+{
+ "name": "[1.0] Chayula Chaos Dagger Master of Shades",
+ "author": "CaptainLance9",
+ "source": "https://mobalytics.gg/poe-2/builds/chaos-dagger-chayula-shade-master",
+ "steps": [
+  {
+   "level": 2,
+   "skill": {
+    "us": "Viper Strike + Shroud + Ethereal Knives"
+   },
+   "detail": {
+    "us": "guide stage “Leveling” · Viper Strike: Lightning Attunement, Innervate · Shroud: Conceal, Volatile Shades · Ethereal Knives: Retreat I, Rapid Attacks I",
+    "es": "etapa de la guía «Leveling» · Viper Strike: Lightning Attunement, Innervate · Shroud: Conceal, Volatile Shades · Ethereal Knives: Retreat I, Rapid Attacks I",
+    "fr": "étape du guide « Leveling » · Viper Strike : Lightning Attunement, Innervate · Shroud : Conceal, Volatile Shades · Ethereal Knives : Retreat I, Rapid Attacks I"
+   }
+  },
+  {
+   "level": 6,
+   "skill": {
+    "us": "Blade of Night + Pounce"
+   },
+   "detail": {
+    "us": "guide stage “Leveling” · Blade of Night: Magnified Area I, Lightning Attunement · Pounce: Voltaic Mark, Eternal Mark",
+    "es": "etapa de la guía «Leveling» · Blade of Night: Magnified Area I, Lightning Attunement · Pounce: Voltaic Mark, Eternal Mark",
+    "fr": "étape du guide « Leveling » · Blade of Night : Magnified Area I, Lightning Attunement · Pounce : Voltaic Mark, Eternal Mark"
+   }
+  },
+  {
+   "level": 10,
+   "skill": {
+    "us": "Jagged Edge"
+   },
+   "detail": {
+    "us": "guide stage “Leveling” · Jagged Edge (spirit): Prolonged Duration I",
+    "es": "etapa de la guía «Leveling» · Jagged Edge (espíritu): Prolonged Duration I",
+    "fr": "étape du guide « Leveling » · Jagged Edge (esprit) : Prolonged Duration I"
+   }
+  },
+  {
+   "level": 14,
+   "skill": {
+    "us": "Shadow Assault + Whispers of the Damned"
+   },
+   "detail": {
+    "us": "guide stage “Leveling” · Shadow Assault: Crescendo I, Lightning Attunement, Close Combat I · Whispers of the Damned: Tireless, Echoing Cry",
+    "es": "etapa de la guía «Leveling» · Shadow Assault: Crescendo I, Lightning Attunement, Close Combat I · Whispers of the Damned: Tireless, Echoing Cry",
+    "fr": "étape du guide « Leveling » · Shadow Assault : Crescendo I, Lightning Attunement, Close Combat I · Whispers of the Damned : Tireless, Echoing Cry"
+   }
+  },
+  {
+   "level": 20,
+   "skill": {
+    "us": "Into the Breach + Ascendancy: Waking Dream + Lucid Dreaming"
+   },
+   "detail": {
+    "us": "guide stage “Leveling” · Into the Breach (spirit): Abundant Remnants I, Remnant Potency I, Harmonic Remnants I · ascendancy order: Waking Dream > Lucid Dreaming",
+    "es": "etapa de la guía «Leveling» · Into the Breach (espíritu): Abundant Remnants I, Remnant Potency I, Harmonic Remnants I · orden de ascendencia: Waking Dream > Lucid Dreaming",
+    "fr": "étape du guide « Leveling » · Into the Breach (esprit) : Abundant Remnants I, Remnant Potency I, Harmonic Remnants I · ordre d'ascendance : Waking Dream > Lucid Dreaming"
+   }
+  },
+  {
+   "level": 26,
+   "skill": {
+    "us": "Grim Bargain"
+   },
+   "detail": {
+    "us": "guide stage “Leveling” · Grim Bargain (spirit)",
+    "es": "etapa de la guía «Leveling» · Grim Bargain (espíritu)",
+    "fr": "étape du guide « Leveling » · Grim Bargain (esprit)"
+   }
+  },
+  {
+   "level": 52,
+   "skill": {
+    "us": "Nightmare + Eclipse"
+   },
+   "detail": {
+    "us": "guide stage “Leveling” · Nightmare: Close Combat I, Prolonged Duration I",
+    "es": "etapa de la guía «Leveling» · Nightmare: Close Combat I, Prolonged Duration I",
+    "fr": "étape du guide « Leveling » · Nightmare : Close Combat I, Prolonged Duration I"
+   }
+  },
+  {
+   "level": 65,
+   "skill": {
+    "us": "Despair + War Banner"
+   },
+   "detail": {
+    "us": "guide stage “Day1” · Despair: Magnified Area I, Focused Curse, Efficiency II · War Banner (spirit): Prolonged Duration I, Magnified Area I · Into the Breach (spirit): Abundant Remnants II, Harmonic Remnants II, Remnant Resonance · Blade of Night: Magnified Area II, Momentum, Rapid Attacks I, Close Combat II · Nightmare: Close Combat I, Prolonged Duration II, Rapid Attacks II · Shadow Assault: Crescendo II, Rapid Attacks II, Close Combat II, Lightning Attunement · Ethereal Knives: Retreat I, Rapid Attacks II",
+    "es": "etapa de la guía «Day1» · Despair: Magnified Area I, Focused Curse, Efficiency II · War Banner (espíritu): Prolonged Duration I, Magnified Area I · Into the Breach (espíritu): Abundant Remnants II, Harmonic Remnants II, Remnant Resonance · Blade of Night: Magnified Area II, Momentum, Rapid Attacks I, Close Combat II · Nightmare: Close Combat I, Prolonged Duration II, Rapid Attacks II · Shadow Assault: Crescendo II, Rapid Attacks II, Close Combat II, Lightning Attunement · Ethereal Knives: Retreat I, Rapid Attacks II",
+    "fr": "étape du guide « Day1 » · Despair : Magnified Area I, Focused Curse, Efficiency II · War Banner (esprit) : Prolonged Duration I, Magnified Area I · Into the Breach (esprit) : Abundant Remnants II, Harmonic Remnants II, Remnant Resonance · Blade of Night : Magnified Area II, Momentum, Rapid Attacks I, Close Combat II · Nightmare : Close Combat I, Prolonged Duration II, Rapid Attacks II · Shadow Assault : Crescendo II, Rapid Attacks II, Close Combat II, Lightning Attunement · Ethereal Knives : Retreat I, Rapid Attacks II"
+   }
+  }
+ ],
+ "passives": [
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "8% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "8% increased Attack Damage"
+  },
+  {
+   "name": "Flow Like Water",
+   "kind": "n",
+   "stat": "8% increased Skill Speed"
+  },
+  {
+   "name": "Critical Damage",
+   "kind": "s",
+   "stat": "15% increased Critical Damage Bonus"
+  },
+  {
+   "name": "Crashing Wave",
+   "kind": "n",
+   "stat": "35% increased Damage if you've dealt a Critical Hit in the past 8 seconds"
+  },
+  {
+   "name": "Skill Speed",
+   "kind": "s",
+   "stat": "3% increased Skill Speed"
+  },
+  {
+   "name": "Flow State",
+   "kind": "n",
+   "stat": "5% increased Skill Speed"
+  },
+  {
+   "name": "Shock Chance",
+   "kind": "s",
+   "stat": "15% increased chance to Shock"
+  },
+  {
+   "name": "Essence of the Storm",
+   "kind": "n",
+   "stat": "Gain 5% of Damage as Extra Lightning Damage"
+  },
+  {
+   "name": "Skill Speed",
+   "kind": "s",
+   "stat": "3% increased Skill Speed"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Mana Cost Efficiency",
+   "kind": "s",
+   "stat": "8% increased Mana Cost Efficiency"
+  },
+  {
+   "name": "Mana Cost Efficiency",
+   "kind": "s",
+   "stat": "8% increased Mana Cost Efficiency"
+  },
+  {
+   "name": "Conservative Casting",
+   "kind": "n",
+   "stat": "20% increased Mana Regeneration Rate"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Killer Instinct",
+   "kind": "n",
+   "stat": "40% increased Attack Damage while on Full Life"
+  },
+  {
+   "name": "Attack Speed",
+   "kind": "s",
+   "stat": "3% increased Attack Speed"
+  },
+  {
+   "name": "Tenfold Attacks",
+   "kind": "n",
+   "stat": "4% increased Attack Speed"
+  },
+  {
+   "name": "Attack Area Damage and Area",
+   "kind": "s",
+   "stat": "6% increased Attack Area Damage"
+  },
+  {
+   "name": "Attack Area Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Area Damage"
+  },
+  {
+   "name": "Attack Area Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Area Damage"
+  },
+  {
+   "name": "Dizzying Sweep",
+   "kind": "n",
+   "stat": "20% increased Attack Area Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Attack Damage",
+   "kind": "s",
+   "stat": "10% increased Attack Damage"
+  },
+  {
+   "name": "Concussive Attack",
+   "kind": "n",
+   "stat": "15% increased Stun Buildup"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Critical Damage",
+   "kind": "s",
+   "stat": "15% increased Critical Damage Bonus"
+  },
+  {
+   "name": "Ambush Damage",
+   "kind": "s",
+   "stat": "15% increased Damage with Ambushing Skills"
+  },
+  {
+   "name": "Oath of the Brotherhood",
+   "kind": "n",
+   "stat": "Collect all Remnants in your Presence when Stealth breaks"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attack Speed",
+   "kind": "s",
+   "stat": "3% increased Attack Speed"
+  },
+  {
+   "name": "Attack Speed",
+   "kind": "s",
+   "stat": "3% increased Attack Speed"
+  },
+  {
+   "name": "Deep Trance",
+   "kind": "n",
+   "stat": "8% increased Attack Speed"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Shade Life",
+   "kind": "s",
+   "stat": "Shades have 15% increased maximum Life"
+  },
+  {
+   "name": "Shade Life",
+   "kind": "s",
+   "stat": "Shades have 15% increased maximum Life"
+  },
+  {
+   "name": "Shade Duration",
+   "kind": "s",
+   "stat": "15% increased Shade duration"
+  },
+  {
+   "name": "Deceptive Coin",
+   "kind": "n",
+   "stat": "+1 to Shade Limit"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Shade Life",
+   "kind": "s",
+   "stat": "Shades have 15% increased maximum Life"
+  },
+  {
+   "name": "Shade Duration",
+   "kind": "s",
+   "stat": "15% increased Shade duration"
+  },
+  {
+   "name": "Shade Duration",
+   "kind": "s",
+   "stat": "15% increased Shade duration"
+  },
+  {
+   "name": "Dissimulation",
+   "kind": "n",
+   "stat": "15% increased Light Radius"
+  }
+ ],
+ "classes": [
+  "Monk",
+  "Martial Artist",
+  "Invoker",
+  "Acolyte of Chayula",
+  "Moine",
+  "Artiste martial",
+  "Évocateur",
+  "Acolyte de Chayula",
+  "Monje",
+  "Artista marcial",
+  "Invocador",
+  "Acólito de Chayula",
+  "Mönch",
+  "Meister der Kampfkunst",
+  "Heraufbeschwörer",
+  "Akolyth von Chayula",
+  "Monge",
+  "Монах",
+  "Мастер боевых искусств",
+  "Заклинатель стихий",
+  "Служитель Чаюлы"
+ ]
+}

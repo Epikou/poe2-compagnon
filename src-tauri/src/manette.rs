@@ -1,0 +1,350 @@
+// Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
+//! Manette, aide a l'ecran et fenetre « Quel personnage joues-tu ? ».
+//! Les boutons sont seulement lus : rien n'est jamais envoye a la manette ni au jeu.
+
+use crate::commands::{self, Shared};
+use crate::settings::Settings;
+use serde::Serialize;
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering::Relaxed};
+use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow};
+
+/// Manette branchee : 0 aucune, 1 PlayStation, 2 Xbox (ou compatible).
+static KIND: AtomicU8 = AtomicU8::new(0);
+/// Start + Select : le joueur est aux commandes du compagnon.
+static ACTIVE: AtomicBool = AtomicBool::new(false);
+/// La fenetre du choix du personnage est ouverte.
+static PICKING: AtomicBool = AtomicBool::new(false);
+/// Le joueur a masque le compagnon (L3 + R3 ou menu de la barre des taches).
+pub static HIDDEN: AtomicBool = AtomicBool::new(false);
+/// Le compagnon s'efface parce que le jeu n'est pas au premier plan.
+pub static AWAY: AtomicBool = AtomicBool::new(true);
+
+/// Ce que la manette commande en ce moment.
+pub fn context(active: bool, picking: bool) -> &'static str {
+    if picking {
+        "pick"
+    } else if active {
+        "ctl"
+    } else {
+        "game"
+    }
+}
+
+/// L'aide a l'ecran est-elle montree ? Chaque contexte a son reglage ; sans manette, jamais.
+pub fn help_shown(s: &Settings, kind: u8, ctx: &str, hidden: bool, away: bool) -> bool {
+    let wanted = match ctx {
+        "game" => s.hgame != "off",
+        "ctl" => s.hctl != "off",
+        _ => true,
+    };
+    kind != 0 && wanted && !hidden && (!away || ctx == "pick")
+}
+
+#[derive(Clone, Serialize)]
+pub struct Help {
+    kind: &'static str,
+    ctx: &'static str,
+}
+
+fn help() -> Help {
+    Help { kind: ["none", "ps", "xbox"][usize::from(KIND.load(Relaxed)).min(2)], ctx: context(ACTIVE.load(Relaxed), PICKING.load(Relaxed)) }
+}
+
+/// Le joueur est en jeu (ni aux commandes, ni au choix du personnage) ?
+pub fn playing() -> bool {
+    help().ctx == "game"
+}
+
+/// Une manette est-elle branchee ?
+pub fn plugged() -> bool {
+    KIND.load(Relaxed) != 0
+}
+
+/// La meme question au tout debut, avant que la surveillance ne commence.
+pub fn plugged_at_start() -> bool {
+    #[cfg(windows)]
+    return crate::native::pad::read().is_some();
+    #[cfg(not(windows))]
+    false
+}
+
+#[tauri::command]
+pub fn pad_state() -> Help {
+    help()
+}
+
+/// Met l'aide a l'ecran en accord avec la manette, le contexte et les reglages.
+pub fn refresh(app: &AppHandle) {
+    let h = help();
+    let show = {
+        let state = app.state::<Shared>();
+        let a = state.lock().unwrap_or_else(|p| p.into_inner());
+        help_shown(&a.settings, KIND.load(Relaxed), h.ctx, HIDDEN.load(Relaxed), AWAY.load(Relaxed))
+    };
+    commands::place_help(app);
+    let _ = app.emit("pad-help", &h);
+    if let Some(w) = app.get_webview_window("aide") {
+        if w.is_visible().unwrap_or(false) != show {
+            let _ = if show { w.show() } else { w.hide() };
+        }
+    }
+}
+
+fn set_active(app: &AppHandle, on: bool) {
+    ACTIVE.store(on, Relaxed);
+    if on && HIDDEN.load(Relaxed) {
+        crate::toggle_overlay(app);
+    }
+    let _ = app.emit("pad-mode", on);
+    if let Some(w) = app.get_webview_window("overlay") {
+        // Le temps des commandes, le compagnon prend la main : le jeu n'est plus au premier plan.
+        let _ = w.set_focusable(on);
+        if on {
+            let _ = w.set_focus();
+        } else {
+            crate::native::focus_game();
+        }
+    }
+    refresh(app);
+}
+
+/// Start + Select : focus sur un bouton du compagnon, puis le stick passe de bouton en bouton.
+#[cfg(windows)]
+pub fn watch(app: AppHandle) {
+    use crate::native::pad;
+    use std::time::{Duration, Instant};
+    const MOVES: [(u32, &str); 4] = [(pad::UP, "up"), (pad::DOWN, "down"), (pad::LEFT, "left"), (pad::RIGHT, "right")];
+    const KEYS: [(u32, &str); 4] = [(pad::A, "ok"), (pad::B, "back"), (pad::LB, "tabprev"), (pad::RB, "tabnext")];
+    std::thread::spawn(move || {
+        let mut before = 0u32;
+        let mut repeat = Instant::now();
+        let combo = pad::START | pad::BACK;
+        let sticks = pad::L3 | pad::R3;
+        pad::watch_sony();
+        loop {
+            let read = pad::read();
+            let kind = read.map_or(0, |r| r.0);
+            if KIND.swap(kind, Relaxed) != kind {
+                refresh(&app);
+            }
+            let Some((_, now)) = read else {
+                before = 0;
+                if ACTIVE.load(Relaxed) {
+                    set_active(&app, false);
+                }
+                std::thread::sleep(Duration::from_millis(1000));
+                continue;
+            };
+            let pressed = now & !before;
+            let (active, picking) = (ACTIVE.load(Relaxed), PICKING.load(Relaxed));
+            if AWAY.load(Relaxed) && !active && !picking {
+                // Un autre jeu ou programme est devant : la manette ne nous concerne pas.
+            } else if picking {
+                for (bit, name) in MOVES.iter().chain(&KEYS) {
+                    if pressed & bit != 0 {
+                        let _ = app.emit("pick-pad", name);
+                    }
+                }
+            } else if now & combo == combo && before & combo != combo {
+                set_active(&app, !active);
+            } else if now & sticks == sticks && before & sticks != sticks {
+                // L3 + R3 : affiche ou masque le compagnon.
+                if active {
+                    set_active(&app, false);
+                }
+                crate::toggle_overlay(&app);
+            } else if active && pressed & pad::B != 0 {
+                set_active(&app, false);
+            } else if active {
+                for (bit, name) in MOVES {
+                    // Stick maintenu : on continue d'avancer, apres une courte attente.
+                    let held = now & bit != 0 && Instant::now() >= repeat;
+                    if pressed & bit != 0 || held {
+                        repeat = Instant::now() + Duration::from_millis(if pressed & bit != 0 { 400 } else { 160 });
+                        let _ = app.emit("pad", name);
+                    }
+                }
+                for (bit, name) in KEYS {
+                    if pressed & bit != 0 {
+                        let _ = app.emit("pad", name);
+                    }
+                }
+            }
+            before = now;
+            std::thread::sleep(Duration::from_millis(if active || picking { 16 } else { 50 }));
+        }
+    });
+}
+#[cfg(not(windows))]
+pub fn watch(_app: AppHandle) {}
+
+/// Ce qu'on montre au joueur quand il arrive en jeu.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Ask {
+    Tutorial,
+    Character,
+    Nothing,
+}
+
+/// Le tutoriel d'abord ; une fois vu, « Quel personnage joues-tu ? ». `after` : le tutoriel vient d'etre ferme,
+/// la question ne suit alors que s'il y a plusieurs personnages.
+pub fn question(tuto_seen: bool, pickstart: bool, known: usize, after: bool) -> Ask {
+    if !tuto_seen {
+        Ask::Tutorial
+    } else if pickstart && known > usize::from(after) {
+        Ask::Character
+    } else {
+        Ask::Nothing
+    }
+}
+
+/// Pages chargees : un ordre envoye a une page qui n'ecoute pas encore serait perdu.
+static READY: AtomicU8 = AtomicU8::new(0);
+const PAGES: [&str; 3] = ["overlay", "popup", "choix"];
+
+#[tauri::command]
+pub fn page_ready(win: WebviewWindow) {
+    if let Some(i) = PAGES.iter().position(|p| *p == win.label()) {
+        READY.fetch_or(1 << i, Relaxed);
+    }
+}
+
+/// Les pages du tutoriel et de la question sont-elles chargees ?
+pub fn pages_ready() -> bool {
+    READY.load(Relaxed) == 0b111
+}
+
+/// Le joueur est en jeu : le tutoriel ou la question (la page annonce sa taille, puis la fenetre se montre).
+pub fn ask(app: &AppHandle, after: bool) {
+    let what = {
+        let state = app.state::<Shared>();
+        let a = state.lock().unwrap_or_else(|p| p.into_inner());
+        question(a.settings.tuto, a.settings.pickstart, a.game.known_characters().len(), after)
+    };
+    match what {
+        // Deja ouvert (le joueur est repasse par l'ecran des personnages) : il revient tout seul la ou il en etait.
+        Ask::Tutorial if !commands::popup_stays(app) => {
+            let _ = app.emit_to("overlay", "tuto-open", ());
+        }
+        Ask::Character if !PICKING.load(Relaxed) => {
+            let _ = app.emit_to("choix", "pick-open", ());
+        }
+        _ => {}
+    }
+}
+
+/// Le joueur dit avoir quitte le plein ecran : on peut rouvrir ce qui attendait.
+pub static RETRY: AtomicBool = AtomicBool::new(false);
+
+/// Jeu en plein ecran : le message, dans la fenetre du choix.
+pub fn warn_fullscreen(app: &AppHandle) {
+    let _ = app.emit_to("choix", "full-open", ());
+}
+
+#[tauri::command]
+pub fn fullscreen_done(app: AppHandle) {
+    RETRY.store(true, Relaxed);
+    dismiss(&app);
+}
+
+/// Le tutoriel vient d'etre ferme.
+#[tauri::command]
+pub fn tuto_done(app: AppHandle) {
+    ask(&app, true);
+}
+
+/// Place de la fenetre : la question au milieu, le message du plein ecran pres du haut.
+fn spot(screen: crate::geometry::Rect, w: i32, h: i32, top: bool) -> (i32, i32) {
+    let y = if top { screen.h as i32 / 25 } else { (screen.h as i32 - h) / 2 };
+    (screen.x + (screen.w as i32 - w) / 2, screen.y + y)
+}
+
+#[tauri::command]
+pub fn pick_ready(app: AppHandle, win: WebviewWindow, width: u32, height: u32, top: bool) -> Result<(), String> {
+    let size = LogicalSize::new(f64::from(width.clamp(200, 900)), f64::from(height.clamp(80, 1000)));
+    win.set_size(size).map_err(|e| e.to_string())?;
+    let screen = commands::screen_of_bar(&app);
+    let scale = win.scale_factor().unwrap_or(1.0);
+    let (w, h) = ((size.width * scale) as i32, (size.height * scale) as i32);
+    let (x, y) = spot(screen, w, h, top);
+    let _ = win.set_position(PhysicalPosition::new(x, y));
+    if !PICKING.swap(true, Relaxed) {
+        win.show().map_err(|e| e.to_string())?;
+        let _ = win.set_focus();
+        refresh(&app);
+    }
+    Ok(())
+}
+
+/// Ferme la fenetre du choix et rend la main au jeu.
+#[tauri::command]
+pub fn pick_close(app: AppHandle) {
+    dismiss(&app);
+}
+
+/// Retire la fenetre du choix si elle est ouverte.
+pub fn dismiss(app: &AppHandle) {
+    if conceal(app) {
+        crate::native::focus_game();
+    }
+}
+
+/// La cache sans rendre la main au jeu. Rend vrai si elle etait ouverte.
+pub fn conceal(app: &AppHandle) -> bool {
+    if !PICKING.swap(false, Relaxed) {
+        return false;
+    }
+    if let Some(w) = app.get_webview_window("choix") {
+        let _ = w.hide();
+    }
+    refresh(app);
+    true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_fullscreen_message_sits_at_the_top_and_the_question_in_the_middle() {
+        let screen = crate::geometry::Rect { x: 100, y: 50, w: 2000, h: 1000 };
+        assert_eq!(spot(screen, 400, 200, false), (900, 450));
+        assert_eq!(spot(screen, 400, 200, true), (900, 90), "en haut, centre");
+    }
+
+    #[test]
+    fn the_tutorial_comes_first_then_the_character_question() {
+        assert_eq!(question(false, true, 0, false), Ask::Tutorial, "premiere arrivee, aucun personnage connu");
+        assert_eq!(question(false, false, 3, false), Ask::Tutorial);
+        assert_eq!(question(true, true, 1, false), Ask::Character);
+        assert_eq!(question(true, true, 0, false), Ask::Nothing);
+        assert_eq!(question(true, false, 3, false), Ask::Nothing, "question coupee dans les reglages");
+        // Juste apres le tutoriel : seulement s'il y a un vrai choix a faire.
+        assert_eq!(question(true, true, 1, true), Ask::Nothing);
+        assert_eq!(question(true, true, 2, true), Ask::Character);
+    }
+
+    #[test]
+    fn no_window_is_created_before_the_app_is_ready() {
+        // Creees par la configuration, les pages demandaient leurs reglages avant qu'ils existent : barre bloquee, pas de tutoriel.
+        let conf: serde_json::Value = serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        for w in conf["app"]["windows"].as_array().unwrap() {
+            assert_eq!(w["create"], false, "{}", w["label"]);
+            assert_eq!(w["visible"], false, "{}", w["label"]);
+        }
+    }
+
+    #[test]
+    fn the_help_follows_the_pad_the_context_and_its_two_switches() {
+        let mut s = Settings::default();
+        assert_eq!((s.hgame.as_str(), s.hctl.as_str()), ("compact", "normal"));
+        assert!(!help_shown(&s, 0, "game", false, false), "sans manette");
+        assert!(help_shown(&s, 1, "game", false, false));
+        assert!(!help_shown(&s, 1, "game", true, false), "compagnon masque");
+        assert!(!help_shown(&s, 1, "game", false, true), "jeu en arriere-plan");
+        s.hgame = "off".into();
+        assert!(!help_shown(&s, 2, "game", false, false));
+        assert!(help_shown(&s, 2, "ctl", false, false), "les deux reglages sont separes");
+        assert_eq!((context(false, false), context(true, false), context(true, true)), ("game", "ctl", "pick"));
+    }
+}

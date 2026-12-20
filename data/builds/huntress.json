@@ -1,0 +1,140 @@
+{
+ "name": "[1.0] CaptainLance9's Spirit Walker Beast Master",
+ "author": "CaptainLance9",
+ "source": "https://mobalytics.gg/poe-2/builds/spirit-walker-beast-master",
+ "steps": [
+  {
+   "level": 2,
+   "skill": {
+    "us": "Whirling Slash + Twister + Frost Bomb + Spear Throw + Parry"
+   },
+   "detail": {
+    "us": "guide stage “Act 1” · Whirling Slash: Rage I, Rapid Attacks I · Twister: Retreat I, Frost Nexus",
+    "es": "etapa de la guía «Act 1» · Whirling Slash: Rage I, Rapid Attacks I · Twister: Retreat I, Frost Nexus",
+    "fr": "étape du guide « Act 1 » · Whirling Slash : Rage I, Rapid Attacks I · Twister : Retreat I, Frost Nexus"
+   }
+  },
+  {
+   "level": 6,
+   "skill": {
+    "us": "Fangs of Frost"
+   },
+   "detail": {
+    "us": "guide stage “Act 1” · no support gem listed",
+    "es": "etapa de la guía «Act 1» · sin gema de asistencia indicada",
+    "fr": "étape du guide « Act 1 » · aucune gemme de soutien indiquée"
+   }
+  },
+  {
+   "level": 10,
+   "skill": {
+    "us": "War Banner"
+   },
+   "detail": {
+    "us": "guide stage “Act 1” · War Banner (spirit): Prolonged Duration I",
+    "es": "etapa de la guía «Act 1» · War Banner (espíritu): Prolonged Duration I",
+    "fr": "étape du guide « Act 1 » · War Banner (esprit) : Prolonged Duration I"
+   }
+  },
+  {
+   "level": 14,
+   "skill": {
+    "us": "Barrage"
+   },
+   "detail": {
+    "us": "guide stage “Act 1” · Barrage: Rapid Casting I",
+    "es": "etapa de la guía «Act 1» · Barrage: Rapid Casting I",
+    "fr": "étape du guide « Act 1 » · Barrage : Rapid Casting I"
+   }
+  },
+  {
+   "level": 16,
+   "skill": {
+    "us": "Ice-Tipped Arrows + Malice + Herald of Ice + Companion (bear)"
+   },
+   "detail": {
+    "us": "guide stage “Act 2” · Ice-Tipped Arrows: Magnified Area I, Elemental Armament II · Malice (spirit) · Herald of Ice (spirit) · Companion (bear): Loyalty · Twister: Retreat I, Frost Nexus, Elemental Armament II",
+    "es": "etapa de la guía «Act 2» · Ice-Tipped Arrows: Magnified Area I, Elemental Armament II · Malice (espíritu) · Herald of Ice (espíritu) · Companion (bear): Loyalty · Twister: Retreat I, Frost Nexus, Elemental Armament II",
+    "fr": "étape du guide « Act 2 » · Ice-Tipped Arrows : Magnified Area I, Elemental Armament II · Malice (esprit) · Herald of Ice (esprit) · Companion (bear) : Loyalty · Twister : Retreat I, Frost Nexus, Elemental Armament II"
+   }
+  },
+  {
+   "level": 22,
+   "skill": {
+    "us": "Freezing Mark"
+   },
+   "detail": {
+    "us": "guide stage “Act 2” · no support gem listed",
+    "es": "etapa de la guía «Act 2» · sin gema de asistencia indicada",
+    "fr": "étape du guide « Act 2 » · aucune gemme de soutien indiquée"
+   }
+  },
+  {
+   "level": 32,
+   "skill": {
+    "us": "Companion (tamed beast)"
+   },
+   "detail": {
+    "us": "guide stage “Act 3” · no support gem listed",
+    "es": "etapa de la guía «Act 3» · sin gema de asistencia indicada",
+    "fr": "étape du guide « Act 3 » · aucune gemme de soutien indiquée"
+   }
+  },
+  {
+   "level": 40,
+   "skill": {
+    "us": "Skeletal Warrior + Pain Offering + Skeletal Sniper + Wild Protector + Ascendancy: Wild Protector + The Natural Order"
+   },
+   "detail": {
+    "us": "guide stage “Act 3 SWAP” · Pain Offering: Prolonged Duration I, Danse Macabre · Skeletal Sniper (spirit) · Wild Protector (spirit): Loyalty, Rage I · Companion (tamed beast): Rapid Attacks I, Feeding Frenzy I, Rage I · Parry: Steadfast I, Prolonged Duration I · Freezing Mark: Prolonged Duration I · ascendancy order: Wild Protector > The Natural Order",
+    "es": "etapa de la guía «Act 3 SWAP» · Pain Offering: Prolonged Duration I, Danse Macabre · Skeletal Sniper (espíritu) · Wild Protector (espíritu): Loyalty, Rage I · Companion (tamed beast): Rapid Attacks I, Feeding Frenzy I, Rage I · Parry: Steadfast I, Prolonged Duration I · Freezing Mark: Prolonged Duration I · orden de ascendencia: Wild Protector > The Natural Order",
+    "fr": "étape du guide « Act 3 SWAP » · Pain Offering : Prolonged Duration I, Danse Macabre · Skeletal Sniper (esprit) · Wild Protector (esprit) : Loyalty, Rage I · Companion (tamed beast) : Rapid Attacks I, Feeding Frenzy I, Rage I · Parry : Steadfast I, Prolonged Duration I · Freezing Mark : Prolonged Duration I · ordre d'ascendance : Wild Protector > The Natural Order"
+   }
+  },
+  {
+   "level": 46,
+   "skill": {
+    "us": "Companion (tamed beast) + Parry + Freezing Mark"
+   },
+   "detail": {
+    "us": "guide stage “Act 4” · Companion (tamed beast): Rapid Attacks II, Feeding Frenzy II, Rage III, Hulking Minions · Parry: Prolonged Duration I, Steadfast I · Freezing Mark: Prolonged Duration I, Eternal Mark · Skeletal Sniper (spirit): Last Gasp",
+    "es": "etapa de la guía «Act 4» · Companion (tamed beast): Rapid Attacks II, Feeding Frenzy II, Rage III, Hulking Minions · Parry: Prolonged Duration I, Steadfast I · Freezing Mark: Prolonged Duration I, Eternal Mark · Skeletal Sniper (espíritu): Last Gasp",
+    "fr": "étape du guide « Act 4 » · Companion (tamed beast) : Rapid Attacks II, Feeding Frenzy II, Rage III, Hulking Minions · Parry : Prolonged Duration I, Steadfast I · Freezing Mark : Prolonged Duration I, Eternal Mark · Skeletal Sniper (esprit) : Last Gasp"
+   }
+  },
+  {
+   "level": 54,
+   "skill": {
+    "us": "Companion (tamed beast) + Wild Protector"
+   },
+   "detail": {
+    "us": "guide stage “Interludes” · Companion (tamed beast): Minion Mastery, Feeding Frenzy II, Rage III, Hulking Minions · Wild Protector (spirit): Loyalty, Rage III, Rapid Attacks II",
+    "es": "etapa de la guía «Interludes» · Companion (tamed beast): Minion Mastery, Feeding Frenzy II, Rage III, Hulking Minions · Wild Protector (espíritu): Loyalty, Rage III, Rapid Attacks II",
+    "fr": "étape du guide « Interludes » · Companion (tamed beast) : Minion Mastery, Feeding Frenzy II, Rage III, Hulking Minions · Wild Protector (esprit) : Loyalty, Rage III, Rapid Attacks II"
+   }
+  }
+ ],
+ "classes": [
+  "Huntress",
+  "Amazon",
+  "Spirit Walker",
+  "Ritualist",
+  "Chasseresse",
+  "Amazone",
+  "Marcheuse spirituelle",
+  "Ritualiste",
+  "Cazadora",
+  "Amazona",
+  "Caminante espiritual",
+  "Ritualista",
+  "Jägerin",
+  "Geistläuferin",
+  "Ritualistin",
+  "Caçadora",
+  "Andarilha Espiritual",
+  "Копейщица",
+  "Амазонка",
+  "Ходящая среди духов",
+  "Ритуалист"
+ ]
+}

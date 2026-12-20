@@ -1,0 +1,481 @@
+{
+ "name": "[1.0] SPARK COMET Stormweaver – Complete League Starter Guide (Level 1 to Endgame)",
+ "author": "animeprincess",
+ "source": "https://mobalytics.gg/poe-2/builds/animeprincess-stormweaver-sorc-league-starter",
+ "steps": [
+  {
+   "level": 2,
+   "skill": {
+    "us": "Spark + Frost Bomb + Contagion + Flame Wall + Consecrate + Sigil of Power"
+   },
+   "detail": {
+    "us": "guide stage “Act 1” · Spark: Unleash, Controlled Destruction, Rapid Casting I · Frost Bomb: Rapid Casting I · Contagion: Rapid Casting I, Magnified Area I · Flame Wall: Prolonged Duration I, Rapid Casting I",
+    "es": "etapa de la guía «Act 1» · Spark: Unleash, Controlled Destruction, Rapid Casting I · Frost Bomb: Rapid Casting I · Contagion: Rapid Casting I, Magnified Area I · Flame Wall: Prolonged Duration I, Rapid Casting I",
+    "fr": "étape du guide « Act 1 » · Spark : Unleash, Controlled Destruction, Rapid Casting I · Frost Bomb : Rapid Casting I · Contagion : Rapid Casting I, Magnified Area I · Flame Wall : Prolonged Duration I, Rapid Casting I"
+   }
+  },
+  {
+   "level": 6,
+   "skill": {
+    "us": "Orb of Storms"
+   },
+   "detail": {
+    "us": "guide stage “Act 1” · Orb of Storms: Overabundance I, Unleash",
+    "es": "etapa de la guía «Act 1» · Orb of Storms: Overabundance I, Unleash",
+    "fr": "étape du guide « Act 1 » · Orb of Storms : Overabundance I, Unleash"
+   }
+  },
+  {
+   "level": 10,
+   "skill": {
+    "us": "Mana Remnants"
+   },
+   "detail": {
+    "us": "guide stage “Act 1” · Mana Remnants (spirit): Harmonic Remnants I",
+    "es": "etapa de la guía «Act 1» · Mana Remnants (espíritu): Harmonic Remnants I",
+    "fr": "étape du guide « Act 1 » · Mana Remnants (esprit) : Harmonic Remnants I"
+   }
+  },
+  {
+   "level": 14,
+   "skill": {
+    "us": "Ember Fusillade"
+   },
+   "detail": {
+    "us": "guide stage “Act 1” · Ember Fusillade: Compressed Duration I, Swift Affliction I",
+    "es": "etapa de la guía «Act 1» · Ember Fusillade: Compressed Duration I, Swift Affliction I",
+    "fr": "étape du guide « Act 1 » · Ember Fusillade : Compressed Duration I, Swift Affliction I"
+   }
+  },
+  {
+   "level": 16,
+   "skill": {
+    "us": "Freezing Shards"
+   },
+   "detail": {
+    "us": "guide stage “Act 2” · Ember Fusillade: Compressed Duration I, Swift Affliction I, Rapid Casting I · Orb of Storms: Overabundance I, Unleash, Considered Casting · Frost Bomb: Rapid Casting I, Potent Exposure · Mana Remnants (spirit): Harmonic Remnants II",
+    "es": "etapa de la guía «Act 2» · Ember Fusillade: Compressed Duration I, Swift Affliction I, Rapid Casting I · Orb of Storms: Overabundance I, Unleash, Considered Casting · Frost Bomb: Rapid Casting I, Potent Exposure · Mana Remnants (espíritu): Harmonic Remnants II",
+    "fr": "étape du guide « Act 2 » · Ember Fusillade : Compressed Duration I, Swift Affliction I, Rapid Casting I · Orb of Storms : Overabundance I, Unleash, Considered Casting · Frost Bomb : Rapid Casting I, Potent Exposure · Mana Remnants (esprit) : Harmonic Remnants II"
+   }
+  },
+  {
+   "level": 20,
+   "skill": {
+    "us": "Ascendancy: Constant Gale"
+   },
+   "detail": {
+    "us": "guide stage “Act 2” · ascendancy order: Constant Gale",
+    "es": "etapa de la guía «Act 2» · orden de ascendencia: Constant Gale",
+    "fr": "étape du guide « Act 2 » · ordre d'ascendance : Constant Gale"
+   }
+  },
+  {
+   "level": 22,
+   "skill": {
+    "us": "Elemental Weakness + Mana Tempest"
+   },
+   "detail": {
+    "us": "guide stage “Act 2” · Elemental Weakness: Focused Curse, Expanse",
+    "es": "etapa de la guía «Act 2» · Elemental Weakness: Focused Curse, Expanse",
+    "fr": "étape du guide « Act 2 » · Elemental Weakness : Focused Curse, Expanse"
+   }
+  },
+  {
+   "level": 32,
+   "skill": {
+    "us": "Arctic Armour"
+   },
+   "detail": {
+    "us": "guide stage “Act 3” · Arctic Armour (spirit) · Ember Fusillade: Compressed Duration II, Swift Affliction II, Rapid Casting I · Flame Wall: Prolonged Duration II, Rapid Casting I · Mana Tempest: Efficiency I",
+    "es": "etapa de la guía «Act 3» · Arctic Armour (espíritu) · Ember Fusillade: Compressed Duration II, Swift Affliction II, Rapid Casting I · Flame Wall: Prolonged Duration II, Rapid Casting I · Mana Tempest: Efficiency I",
+    "fr": "étape du guide « Act 3 » · Arctic Armour (esprit) · Ember Fusillade : Compressed Duration II, Swift Affliction II, Rapid Casting I · Flame Wall : Prolonged Duration II, Rapid Casting I · Mana Tempest : Efficiency I"
+   }
+  },
+  {
+   "level": 37,
+   "skill": {
+    "us": "Ascendancy: Strike Twice"
+   },
+   "detail": {
+    "us": "guide stage “Act 3” · ascendancy order: Constant Gale > Strike Twice",
+    "es": "etapa de la guía «Act 3» · orden de ascendencia: Constant Gale > Strike Twice",
+    "fr": "étape du guide « Act 3 » · ordre d'ascendance : Constant Gale > Strike Twice"
+   }
+  },
+  {
+   "level": 46,
+   "skill": {
+    "us": "Orb of Storms + Flame Wall + Frost Bomb"
+   },
+   "detail": {
+    "us": "guide stage “Act 4” · Orb of Storms: Overabundance II, Unleash, Considered Casting · Flame Wall: Prolonged Duration II, Rapid Casting II · Frost Bomb: Rapid Casting II, Potent Exposure · Mana Tempest: Efficiency II, Mobility",
+    "es": "etapa de la guía «Act 4» · Orb of Storms: Overabundance II, Unleash, Considered Casting · Flame Wall: Prolonged Duration II, Rapid Casting II · Frost Bomb: Rapid Casting II, Potent Exposure · Mana Tempest: Efficiency II, Mobility",
+    "fr": "étape du guide « Act 4 » · Orb of Storms : Overabundance II, Unleash, Considered Casting · Flame Wall : Prolonged Duration II, Rapid Casting II · Frost Bomb : Rapid Casting II, Potent Exposure · Mana Tempest : Efficiency II, Mobility"
+   }
+  },
+  {
+   "level": 54,
+   "skill": {
+    "us": "Firestorm"
+   },
+   "detail": {
+    "us": "guide stage “Act 5” · Firestorm: Rising Tempest, Controlled Destruction, Considered Casting, Deliberation",
+    "es": "etapa de la guía «Act 5» · Firestorm: Rising Tempest, Controlled Destruction, Considered Casting, Deliberation",
+    "fr": "étape du guide « Act 5 » · Firestorm : Rising Tempest, Controlled Destruction, Considered Casting, Deliberation"
+   }
+  },
+  {
+   "level": 61,
+   "skill": {
+    "us": "Siphon Elements"
+   },
+   "detail": {
+    "us": "guide stage “Act 6” · Siphon Elements (spirit): Harmonic Remnants II, Clarity I · Ember Fusillade: Compressed Duration II, Swift Affliction II, Rapid Casting II · Orb of Storms: Overabundance II, Unleash, Considered Casting, Efficiency II · Mana Remnants (spirit): Harmonic Remnants II, Remnant Potency",
+    "es": "etapa de la guía «Act 6» · Siphon Elements (espíritu): Harmonic Remnants II, Clarity I · Ember Fusillade: Compressed Duration II, Swift Affliction II, Rapid Casting II · Orb of Storms: Overabundance II, Unleash, Considered Casting, Efficiency II · Mana Remnants (espíritu): Harmonic Remnants II, Remnant Potency",
+    "fr": "étape du guide « Act 6 » · Siphon Elements (esprit) : Harmonic Remnants II, Clarity I · Ember Fusillade : Compressed Duration II, Swift Affliction II, Rapid Casting II · Orb of Storms : Overabundance II, Unleash, Considered Casting, Efficiency II · Mana Remnants (esprit) : Harmonic Remnants II, Remnant Potency"
+   }
+  },
+  {
+   "level": 65,
+   "skill": {
+    "us": "Ascendancy: Shaper of Storms + Storm's Recollection"
+   },
+   "detail": {
+    "us": "guide stage “Endgame - Spark Swap” · Spark: Projectile Acceleration I, Controlled Destruction, Rapid Casting II, Lightning Mastery, Efficiency II · Orb of Storms: Overabundance II, Unleash, Considered Casting, Efficiency II, Lightning Mastery · Flame Wall: Prolonged Duration II, Rapid Casting II, Efficiency II · Frost Bomb: Rapid Casting II, Potent Exposure, Spell Cascade · Elemental Weakness: Focused Curse, Expanse, Prolonged Duration II, Heightened Curse · ascendancy order: Constant Gale > Strike Twice > Shaper of Storms > Storm's Recollection",
+    "es": "etapa de la guía «Endgame - Spark Swap» · Spark: Projectile Acceleration I, Controlled Destruction, Rapid Casting II, Lightning Mastery, Efficiency II · Orb of Storms: Overabundance II, Unleash, Considered Casting, Efficiency II, Lightning Mastery · Flame Wall: Prolonged Duration II, Rapid Casting II, Efficiency II · Frost Bomb: Rapid Casting II, Potent Exposure, Spell Cascade · Elemental Weakness: Focused Curse, Expanse, Prolonged Duration II, Heightened Curse · orden de ascendencia: Constant Gale > Strike Twice > Shaper of Storms > Storm's Recollection",
+    "fr": "étape du guide « Endgame - Spark Swap » · Spark : Projectile Acceleration I, Controlled Destruction, Rapid Casting II, Lightning Mastery, Efficiency II · Orb of Storms : Overabundance II, Unleash, Considered Casting, Efficiency II, Lightning Mastery · Flame Wall : Prolonged Duration II, Rapid Casting II, Efficiency II · Frost Bomb : Rapid Casting II, Potent Exposure, Spell Cascade · Elemental Weakness : Focused Curse, Expanse, Prolonged Duration II, Heightened Curse · ordre d'ascendance : Constant Gale > Strike Twice > Shaper of Storms > Storm's Recollection"
+   }
+  }
+ ],
+ "passives": [
+  {
+   "name": "Spell Damage",
+   "kind": "s",
+   "stat": "10% increased Spell Damage"
+  },
+  {
+   "name": "Spell Damage",
+   "kind": "s",
+   "stat": "10% increased Spell Damage"
+  },
+  {
+   "name": "Spell Damage",
+   "kind": "s",
+   "stat": "8% increased Spell Damage"
+  },
+  {
+   "name": "Spell Damage",
+   "kind": "s",
+   "stat": "8% increased Spell Damage"
+  },
+  {
+   "name": "Raw Power",
+   "kind": "n",
+   "stat": "20% increased Spell Damage"
+  },
+  {
+   "name": "Cast Speed",
+   "kind": "s",
+   "stat": "3% increased Cast Speed"
+  },
+  {
+   "name": "Practiced Signs",
+   "kind": "n",
+   "stat": "8% increased Cast Speed"
+  },
+  {
+   "name": "Elemental Damage",
+   "kind": "s",
+   "stat": "8% increased Elemental Damage"
+  },
+  {
+   "name": "Elemental Damage",
+   "kind": "s",
+   "stat": "10% increased Elemental Damage"
+  },
+  {
+   "name": "Elemental Force",
+   "kind": "n",
+   "stat": "+3% to all Elemental Resistances"
+  },
+  {
+   "name": "Elemental Damage",
+   "kind": "s",
+   "stat": "10% increased Elemental Damage"
+  },
+  {
+   "name": "Elemental Damage",
+   "kind": "s",
+   "stat": "8% increased Elemental Damage"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Mana Regeneration",
+   "kind": "s",
+   "stat": "10% increased Mana Regeneration Rate"
+  },
+  {
+   "name": "Open Mind",
+   "kind": "n",
+   "stat": "25% increased Mana Regeneration Rate"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Spell Damage and Cast Speed",
+   "kind": "s",
+   "stat": "6% increased Spell Damage"
+  },
+  {
+   "name": "Spell Damage and Cast Speed",
+   "kind": "s",
+   "stat": "6% increased Spell Damage"
+  },
+  {
+   "name": "Spell Damage and Cast Speed",
+   "kind": "s",
+   "stat": "6% increased Spell Damage"
+  },
+  {
+   "name": "Secrets of the Orb",
+   "kind": "n",
+   "stat": "Orb Skills have +1 to Limit"
+  },
+  {
+   "name": "Elemental Damage",
+   "kind": "s",
+   "stat": "10% increased Elemental Damage"
+  },
+  {
+   "name": "Elemental Damage",
+   "kind": "s",
+   "stat": "10% increased Elemental Damage"
+  },
+  {
+   "name": "Exposure Effect",
+   "kind": "s",
+   "stat": "15% increased Exposure Effect"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Elemental Damage",
+   "kind": "s",
+   "stat": "10% increased Elemental Damage"
+  },
+  {
+   "name": "Elemental Damage",
+   "kind": "s",
+   "stat": "10% increased Elemental Damage"
+  },
+  {
+   "name": "All Natural",
+   "kind": "n",
+   "stat": "+5% to all Elemental Resistances"
+  },
+  {
+   "name": "Life Spell Damage and Costs",
+   "kind": "s",
+   "stat": "6% increased Spell Damage with Spells that cost Life"
+  },
+  {
+   "name": "Life Spell Damage",
+   "kind": "s",
+   "stat": "12% increased Spell Damage with Spells that cost Life"
+  },
+  {
+   "name": "Sacrificial Blood",
+   "kind": "n",
+   "stat": "15% increased Life Cost of Skills"
+  },
+  {
+   "name": "Speed with Elemental Skills",
+   "kind": "s",
+   "stat": "3% increased Attack and Cast Speed with Elemental Skills"
+  },
+  {
+   "name": "Elemental",
+   "kind": "s",
+   "stat": "3% increased Attack and Cast Speed with Elemental Skills"
+  },
+  {
+   "name": "Speed with Elemental Skills",
+   "kind": "s",
+   "stat": "3% increased Attack and Cast Speed with Elemental Skills"
+  },
+  {
+   "name": "Stormcharged",
+   "kind": "n",
+   "stat": "Damage Penetrates 8% of Enemy Elemental Resistances"
+  },
+  {
+   "name": "Cast Speed",
+   "kind": "s",
+   "stat": "3% increased Cast Speed"
+  },
+  {
+   "name": "Pure Energy",
+   "kind": "n",
+   "stat": "30% increased maximum Energy Shield"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Seal Generation Frequency",
+   "kind": "s",
+   "stat": "Sealed Skills have 10% increased Seal gain frequency"
+  },
+  {
+   "name": "Seal Generation Frequency",
+   "kind": "s",
+   "stat": "Sealed Skills have 10% increased Seal gain frequency"
+  },
+  {
+   "name": "Anticipation",
+   "kind": "n",
+   "stat": "Sealed Skills have 25% increased Seal gain frequency"
+  },
+  {
+   "name": "Elemental Damage",
+   "kind": "s",
+   "stat": "10% increased Elemental Damage"
+  },
+  {
+   "name": "Stun and Ailment Threshold from Energy Shield",
+   "kind": "s",
+   "stat": "Add 8% of maximum Energy Shield to your Stun Threshold"
+  },
+  {
+   "name": "Dampening Shield",
+   "kind": "n",
+   "stat": "28% increased maximum Energy Shield"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  },
+  {
+   "name": "Attribute",
+   "kind": "a",
+   "stat": "+5 to any Attribute"
+  }
+ ],
+ "classes": [
+  "Sorceress",
+  "Stormweaver",
+  "Chronomancer",
+  "Disciple of Varashta",
+  "Magicienne",
+  "Tisseuse d'orages",
+  "Chronomancienne",
+  "Disciple de Varashta",
+  "Hechicera",
+  "Tejetormentas",
+  "Cronomante",
+  "Discípula de Varashta",
+  "Zauberin",
+  "Sturmweberin",
+  "Chronomantin",
+  "Jüngerin von Varashta",
+  "Feiticeira",
+  "Tempesta",
+  "Чародейка",
+  "Ткач бурь",
+  "Хрономант",
+  "Ученица Варашты"
+ ]
+}
