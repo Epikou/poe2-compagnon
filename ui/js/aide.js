@@ -2,7 +2,8 @@
 // L'aide manette a l'ecran : un petit panneau qui suit la manette branchee et ce qu'elle commande.
 import { invoke, listen, inTauri, inFrame } from './bridge.js';
 import { setLang } from './i18n.js';
-import { applyLook } from './look.js';
+import { applyLook, artCadre, ART } from './look.js';
+import { habilleur } from './cadre.js';
 import { isDrag } from './layout.js';
 import { helpHtml, padFamily, helpDens } from './pad.js';
 
@@ -10,6 +11,8 @@ const B = document.body;
 const win = document.getElementById('win');
 const box = document.getElementById('help');
 const q = new URLSearchParams(location.search);
+const habit = habilleur(win, artCadre);
+let over = [0, 0, 0, 0]; // ce que le cadre artistique depasse
 let C = null;
 let H = { kind: q.get('kind') || 'none', ctx: q.get('ctx') || 'game' };
 
@@ -26,6 +29,7 @@ function draw() {
   win.style.setProperty('--fs', `${C.hfs}px`);
   win.style.setProperty('--alpha', C.alpha / 100);
   box.innerHTML = helpHtml(H.ctx, padFamily(H.kind, C.hsym), shown);
+  habit.prepare(C, lk.frame === ART ? { panneau: C.hmode === 'panel', serre: shown === 'compact', jeu: 1 } : null);
   fit();
 }
 let queued = false;
@@ -34,8 +38,10 @@ function fit() {
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
+    over = habit.pose();
+    document.getElementById('desk').style.padding = `${over[1] + 4}px ${over[2] + 4}px ${over[3] + 4}px ${over[0] + 4}px`;
     const r = document.getElementById('desk').getBoundingClientRect();
-    invoke('fit_window', { width: Math.ceil(r.width), height: Math.ceil(r.height) });
+    invoke('fit_window', { width: Math.ceil(r.width), height: Math.ceil(r.height), over });
   });
 }
 new ResizeObserver(fit).observe(win);

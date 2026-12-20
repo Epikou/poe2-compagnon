@@ -43,8 +43,8 @@ describe('fonds : Uni + les douze textures', () => {
 });
 
 describe('cadres', () => {
-  it('aucun + les six cadres, valeurs exactes de la charte', () => {
-    expect(FRAME_NAMES).toEqual(['none', 'gothique', 'volute', 'rinceaux', 'tresse', 'enluminure', 'fer-forge']);
+  it('aucun + les sept cadres, valeurs exactes de la charte', () => {
+    expect(FRAME_NAMES).toEqual(['none', 'gothique', 'volute', 'rinceaux', 'tresse', 'enluminure', 'fer-forge', 'artistique']);
     const got = Object.fromEntries(Object.entries(FRAMES).map(([k, f]) => [k, [f.slice, f.w, f.rep, f.pad]]));
     expect(got).toEqual({
       gothique: ['120', '50px', 'stretch', 13], volute: ['120', '60px', 'stretch', 11], rinceaux: ['38', '14px', 'round', 16],

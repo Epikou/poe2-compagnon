@@ -92,7 +92,7 @@ export function storyActs(chapters, m) {
 /** D'une demande de lecture, ne garde que les fichiers que la liste connait : un identifiant devient un chemin, il ne s'invente pas. */
 export function knownIds(ids, m) {
   if (!Array.isArray(ids) || !m) return [];
-  const all = new Set([m.tuto, ...[m.zones, m.villes, m.bonus, m.reste, m.conseils, m.annonces].flatMap((g) => Object.values(g || {}).flat())]);
+  const all = new Set([m.tuto, ...[m.zones, m.villes, m.bonus, m.reste, m.conseils, m.annonces, ...Object.values(m.parts || {})].flatMap((g) => Object.values(g || {}).flat())]);
   return ids.filter((id) => typeof id === 'string' && all.has(id));
 }
 
@@ -346,6 +346,12 @@ export function sectionVoices(snap, settings, m) {
   const pick = tips.some((x) => x.pick?.length);
   const first = tips.some((x) => x.kind === 'perm') ? (snap.checks?.lastHere && m.reste?.[z]) || m.bonus?.[z] || m.reste?.[z] : tips.length ? m.bonus?.[z] : null;
   if (first || pick) add('miss', [m.bonus?.[z], m.reste?.[z], ...(pick ? says.choice || [] : [])], first ? [first] : says.choice || []);
+  // Chaque element a son passage ; la lecture de toute la zone parle aussi de lui (le bouton la met donc en pause).
+  for (const x of tips) {
+    const us = x.text?.us;
+    const part = us && (m.parts?.[z]?.[us] || (tips.length === 1 && !m.parts?.[z] && m.bonus?.[z]));
+    if (part) add(`miss:${us}`, [...new Set([part, m.bonus?.[z], x.kind === 'perm' && m.reste?.[z]])], [part]);
+  }
   if (snap.buildStep && snap.character?.level >= snap.buildStep.level) add('build', says.palier || []);
   if (snap.skills?.length) add('skills', says.skills || []);
   if (snap.passive?.kind === 'k' && snap.passive.due > 0) add('pts', says.keystone || []);

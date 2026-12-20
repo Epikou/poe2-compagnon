@@ -56,6 +56,10 @@ for name in sorted(have):
     elif name.startswith("conseil_"):
         index["conseils"].setdefault(name.split("_")[1], []).append(name)
 
+# Les lectures « A ne pas rater » element par element (part_*) ne viennent pas d'ici : on garde leur liste.
+liste = os.path.join(ROOT, "ui", "public", "voix", "index.json")
+if os.path.exists(liste):
+    index["parts"] = json.load(open(liste, encoding="utf-8")).get("parts", {})
 json.dump(index, open(os.path.join(ROOT, "ui", "public", "voix", "index.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 size = sum(os.path.getsize(p) for p in glob.glob(os.path.join(out, "*.ogg")))
 print(f"{len(have)} lectures, {size / 1e6:.1f} Mo ; recits {len(zones)}, villes {len(index['villes'])}, bonus {len(index['bonus'])}, conseils {sum(map(len, index['conseils'].values()))}")

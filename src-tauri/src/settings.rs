@@ -18,6 +18,11 @@ const HELP_KEYS: [&str; 13] = ["haide", "hgame", "hctl", "hmode", "hfs", "hx", "
 pub const CONF_KEYS: [&str; 4] = ["pad/town", "pad/map", "mouse/town", "mouse/map"];
 /// Phrases que le joueur peut faire taire une par une.
 const VOICES: [&str; 11] = ["first", "back", "choice", "survive", "behind2", "behind1", "ahead", "palier", "keystone", "skills", "ascend"];
+/// « miss.3.0 » : la part du premier element quand « A ne pas rater » en montre trois (voir `partage`, layout.js).
+fn is_share(key: &str) -> bool {
+    let nums: Option<Vec<u8>> = key.strip_prefix("miss.").map(|k| k.split('.').map_while(|n| n.parse().ok()).collect());
+    nums.is_some_and(|v| v.len() == 2 && key == format!("miss.{}.{}", v[0], v[1]) && (2..=9).contains(&v[0]) && v[1] < v[0])
+}
 const HIGHLIGHT: &str = "#22d3ee";
 const EVENTS: [&str; 8] = ["zone", "level", "palier", "death", "under", "perm", "advice", "lore"];
 
@@ -35,6 +40,13 @@ pub struct Settings {
     pub bg: String,
     /// Cadre ornemental du format panneau et de la fenetre des reglages : "none" ou un cadre de `ui/public/art/cadres`.
     pub frame: String,
+    pub art_pierre: String,
+    pub art_or: String,
+    pub art_haut: String,
+    pub art_bas: String,
+    pub art_cotes: String,
+    pub art_pointes: String,
+    pub art_taille: String,
     pub texo: u32,
     pub icons: bool,
     pub details: bool,
@@ -205,7 +217,7 @@ fn defaults() -> Value {
         "mode": "line", "theme": "exile",
         "secs": {"zone": true, "miss": true, "build": true, "skills": true, "pts": true, "asc": true, "adv": true, "lore": true, "time": false},
         "order": SECTIONS,
-        "fs": 15, "alpha": 100, "bg": "muraille", "frame": "tresse", "texo": 100,
+        "fs": 15, "alpha": 100, "bg": "muraille", "frame": "tresse", "artPierre": "grise", "artOr": "discret", "artHaut": "grosse", "artBas": "petite", "artCotes": "avec", "artPointes": "deux", "artTaille": "normale", "texo": 100,
         "icons": true, "details": true, "gamecolors": false,
         "fx": true, "particles": true, "ambient": true, "trans": true, "pulse": true, "intensity": 60,
         "ev": {"zone": "hl", "level": "flash", "palier": "hl", "death": "flash", "under": "hl", "perm": "hl", "advice": "hl", "lore": "hl"},
@@ -240,7 +252,14 @@ fn choices(key: &str) -> Option<&'static [&'static str]> {
         "vlang" => &["auto", "fr", "us"],
         "theme" => &["reliquaire", "givre", "vaal", "sobre", "wraeclast", "exile"],
         "bg" => &["none", "pierre", "ardoise", "obsidienne", "muraille", "cuir", "parchemin", "fer", "fer-rouille", "bois-noirci", "damas", "damas-cramoisi", "brocart"],
-        "frame" => &["none", "gothique", "volute", "rinceaux", "tresse", "enluminure", "fer-forge"],
+        "frame" => &["none", "gothique", "volute", "rinceaux", "tresse", "enluminure", "fer-forge", "artistique"],
+        // Le cadre artistique : matiere, or, fleurs du haut et du bas, ornements et pointes des cotes, taille.
+        "artPierre" => &["grise", "sombre"],
+        "artOr" => &["discret", "sans", "complet"],
+        "artHaut" | "artBas" => &["grosse", "petite", "rien"],
+        "artCotes" => &["avec", "sans"],
+        "artPointes" => &["deux", "gauche", "droite", "aucune"],
+        "artTaille" => &["normale", "petite", "grande"],
         "lang" => &["us", "es", "fr"],
         "anchor" => &["left", "center", "right"],
         "vanchor" => &["top", "center", "bottom"],
@@ -354,7 +373,7 @@ fn merge_field(key: &str, default: &Value, raw: &Value) -> Value {
         ("w", _) => {
             let mut out = Map::new();
             for (k, v) in raw.as_object().into_iter().flatten() {
-                if let (true, Some(n)) = (SECTIONS.contains(&k.as_str()), whole(v)) {
+                if let (true, Some(n)) = (SECTIONS.contains(&k.as_str()) || is_share(k), whole(v)) {
                     out.insert(k.clone(), json!(n.clamp(24, 4000)));
                 }
             }
@@ -923,11 +942,11 @@ mod tests {
 
     #[test]
     fn merge_keeps_valid_values() {
-        let s = merge_with_defaults(json!({"mode":"panel","lang":"fr","fs":18,"secs":{"time":true},"ev":{"zone":"none"},"w":{"zone":140},"logPath":"X:/Client.txt","x":50}));
+        let s = merge_with_defaults(json!({"mode":"panel","lang":"fr","fs":18,"secs":{"time":true},"ev":{"zone":"none"},"w":{"zone":140,"miss.2.0":750,"miss.2.1":250,"miss.2.2":5,"miss.x.0":5,"miss.1.0":50},"logPath":"X:/Client.txt","x":50}));
         assert_eq!((s.mode.as_str(), s.lang.as_str(), s.fs), ("panel", "fr", 18));
         assert!(s.secs["time"] && s.secs["zone"]);
         assert_eq!((s.ev["zone"].as_str(), s.ev["level"].as_str()), ("none", "flash"));
-        assert_eq!(s.w["zone"], 140);
+        assert_eq!(s.w, BTreeMap::from([("zone".into(), 140), ("miss.2.0".into(), 750), ("miss.2.1".into(), 250)]));
         assert_eq!((s.log_path.as_deref(), s.x), (Some("X:/Client.txt"), Some(50)));
     }
 
@@ -971,11 +990,20 @@ mod tests {
         for bg in ["none", "pierre", "ardoise", "obsidienne", "muraille", "cuir", "parchemin", "fer", "fer-rouille", "bois-noirci", "damas", "damas-cramoisi", "brocart"] {
             assert_eq!(merge_with_defaults(json!({"bg": bg, "frame": "none"})).bg, bg);
         }
-        for frame in ["none", "gothique", "volute", "rinceaux", "tresse", "enluminure", "fer-forge"] {
+        for frame in ["none", "gothique", "volute", "rinceaux", "tresse", "enluminure", "fer-forge", "artistique"] {
             assert_eq!(merge_with_defaults(json!({"frame": frame})).frame, frame);
         }
         let s = merge_with_defaults(json!({"bg": "plage", "frame": "neon"}));
         assert_eq!((s.bg.as_str(), s.frame.as_str()), ("muraille", "tresse"));
+    }
+
+    #[test]
+    fn the_artistic_frame_keeps_the_player_choices() {
+        let d = Settings::default();
+        assert_eq!([&d.art_pierre, &d.art_or, &d.art_haut, &d.art_bas, &d.art_cotes, &d.art_pointes, &d.art_taille], ["grise", "discret", "grosse", "petite", "avec", "deux", "normale"]);
+        let s = merge_with_defaults(json!({"artPierre": "sombre", "artOr": "complet", "artHaut": "rien", "artBas": "grosse", "artCotes": "sans", "artPointes": "gauche", "artTaille": "grande"}));
+        assert_eq!([&s.art_pierre, &s.art_or, &s.art_haut, &s.art_bas, &s.art_cotes, &s.art_pointes, &s.art_taille], ["sombre", "complet", "rien", "grosse", "sans", "gauche", "grande"]);
+        assert_eq!(merge_with_defaults(json!({"artTaille": "immense"})).art_taille, "normale");
     }
 
     #[test]

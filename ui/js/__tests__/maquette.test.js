@@ -115,9 +115,13 @@ describe('la voix existe en francais et en anglais', () => {
   it('toutes les lectures annoncees existent dans chaque langue', () => {
     const index = JSON.parse(readFileSync('ui/public/voix/index.json', 'utf8'));
     expect(index.langs).toEqual(['fr', 'us']);
-    const { langs, ...groups } = index;
+    const { langs, parts, ...groups } = index;
     const ids = Object.values(groups).flatMap((g) => (typeof g === 'string' ? [g] : Object.values(g).flat()));
     expect(new Set(ids).size).toBe(176);
+    // une lecture par element « A ne pas rater » : chaque nom est bien celui d'un element de sa zone
+    const tips = Object.assign({}, ...[1, 2, 3, 4].map((n) => JSON.parse(readFileSync(`data/acts/act${n}.json`, 'utf8')).zones));
+    for (const [z, l] of Object.entries(parts)) for (const us of Object.keys(l)) expect(tips[z].tips.map((x) => x.text.us)).toContain(us);
+    ids.push(...Object.values(parts).flatMap((l) => Object.values(l)));
     for (const lang of langs) for (const id of ids) expect(existsSync(`ui/public/voix/${lang}/${id}.ogg`), `${lang} ${id}`).toBe(true);
   });
 });

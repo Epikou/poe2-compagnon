@@ -12,7 +12,7 @@ export const inTauri = inFrame || (typeof window !== 'undefined' && '__TAURI_INT
 
 export const DEFAULTS = {
   mode: 'line', theme: 'exile', secs: { zone: true, miss: true, build: true, skills: true, pts: true, asc: true, adv: true, lore: true, time: false },
-  order: ['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore', 'time'], fs: 15, alpha: 100, bg: 'muraille', frame: 'tresse', texo: 100, icons: true, details: true, gamecolors: false,
+  order: ['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore', 'time'], fs: 15, alpha: 100, bg: 'muraille', frame: 'tresse', artPierre: 'grise', artOr: 'discret', artHaut: 'grosse', artBas: 'petite', artCotes: 'avec', artPointes: 'deux', artTaille: 'normale', texo: 100, icons: true, details: true, gamecolors: false,
   fx: true, particles: true, ambient: true, trans: true, pulse: true, intensity: 60,
   ev: { zone: 'hl', level: 'flash', palier: 'hl', death: 'flash', under: 'hl', perm: 'hl', advice: 'hl', lore: 'hl' }, evs: { zone: 'none', level: 'none', palier: 'none', death: 'none', under: 'none', perm: 'none', advice: 'none', lore: 'none' }, hold: 12, toast: true, lang: 'us', hl: '#22d3ee', haide: true, voff: [], vahead: 1, vrep: { vstory: 'never', vtown: 'never', vbonus: 'never', vadvice: 'some', vbuild: 'never' },
   anchor: 'left', vanchor: 'top', pop: 'up', lock: false, ontop: true, autohide: true, pdir: 'down', rows: 1, scroll: false, plain: '', gameonly: true, w: {}, pw: 420, ph: 0, lw: 0,

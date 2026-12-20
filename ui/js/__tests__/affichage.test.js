@@ -1,7 +1,7 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { LINE_RATIO, clampSize, rowLayout, stackClasses } from '../layout.js';
+import { LINE_RATIO, clampSize, rowLayout, partage, stackClasses } from '../layout.js';
 
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 
@@ -61,6 +61,21 @@ describe('rowLayout : partage de la largeur entre les sections', () => {
     expect(b[1]).toBeNull();
     expect(b[0] + b[2]).toBeLessThanOrEqual(500);
     expect(b[2] / b[0]).toBeCloseTo(3, 1);
+  });
+  it('toutes les sections d une ligne ont une largeur fixee : la derniere prend la place qui reste (les icones, jamais)', () => {
+    expect(rowLayout([243], { avail: 601, fixed: [true] })).toEqual([600]);
+    expect(rowLayout([100, 200, 22], { avail: 601, fixed: [true, true, true], icons: [false, false, true] })).toEqual([null, 478, null]);
+    expect(rowLayout([22], { avail: 601, fixed: [true], icons: [true] })).toEqual([null]);
+  });
+  it('partage des elements a ne pas rater : un par nombre d elements, au millieme ; incomplet, il ne compte pas', () => {
+    const w = { zone: 140, 'miss.3.0': 1 };
+    partage(w, 2, [300, 100]);
+    expect(w).toMatchObject({ 'miss.2.0': 750, 'miss.2.1': 250 });
+    expect(partage(w, 2)).toEqual([750, 250]);
+    expect(partage(w, 3)).toBeNull();
+    expect(partage(w, 1)).toBeNull();
+    partage(w, 2, null);
+    expect(w).toEqual({ zone: 140, 'miss.3.0': 1 });
   });
   it('plusieurs lignes : le nombre de lignes demande est tenu, que la barre soit large ou etroite', () => {
     const widths = [150, 320, 280, 360, 340, 390];

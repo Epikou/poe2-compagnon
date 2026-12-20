@@ -410,3 +410,14 @@ body.moving,body.moving *{cursor:grabbing!important}
 .cl.on+.cl:not(.on){border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
 .cl .mini{height:23px;min-width:24px;margin:0}
 .own{display:grid;place-items:center;min-width:21px;height:19px;margin-right:4px;border:1px solid color-mix(in srgb,var(--hl) 60%,transparent);border-radius:4px;color:var(--text);font:700 12px/1 var(--ui)}
+
+/* ---- cadre artistique : les reglages et le recit n'en prennent que le bord de pierre, a l'interieur ---- */
+#root[data-frame=artistique] :is(.menu,.story)::after{background:none;-webkit-mask-box-image:none;mask-border:none;filter:none;inset:-5px;border-radius:0;border:22px solid transparent;border-image:var(--cadre) 44 repeat}
+/* le bord deborde de 5 px, sans jamais donner de quoi defiler a la page */
+#root[data-frame=artistique] .story{overflow:clip}
+.thumb .aprev{background:linear-gradient(180deg,var(--bg1),var(--bg2))}
+.aprev b{position:absolute;left:13px;right:13px;top:21px;bottom:15px}
+.aprev b::before{content:"";position:absolute;inset:-6px;border:11px solid transparent;border-image:var(--u) 44 repeat}
+.aprev b::after{content:"";position:absolute;left:50%;top:-17px;width:44px;height:27px;translate:-50% 0;background:var(--fl) 50% 50%/contain no-repeat}
+.pane>[hidden]{display:none!important}
+.artinv{display:flex;justify-content:flex-end}.artinv .act{width:auto;margin-top:6px;padding:0 14px}

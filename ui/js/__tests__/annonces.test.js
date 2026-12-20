@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { setLang } from '../i18n.js';
 import { DEFAULTS } from '../bridge.js';
 import { viewModel } from '../sections.js';
-import { lectures, annonces, buildNews, creeMemoire, sectionVoices } from '../voice.js';
+import { lectures, annonces, buildNews, creeMemoire, sectionVoices, knownIds } from '../voice.js';
 
 const S = { voice: true, vstory: true, vtown: true, vbonus: true, vadvice: true, vbuild: true };
 const M = {
@@ -30,6 +30,18 @@ describe('« A ne pas rater » a voix haute', () => {
     expect(voiceFor(['zone', 'first'], { ...snap, tips: [] }, S, M)).toEqual([]);
     expect(sectionVoices(snap, S, M).miss.play).toEqual(['bonus_g1_2']);
     expect(sectionVoices({ ...snap, tips: [] }, S, M).miss).toBeUndefined();
+  });
+  it('chaque element a son bouton s il a sa voix ; la lecture de toute la zone les met tous en pause', () => {
+    const T = (us, kind = 'pick') => ({ kind, text: { us } });
+    const m = { ...M, parts: { g1_2: { A: 'part_g1_2_0', B: 'part_g1_2_3' } } };
+    const says = (tips) => sectionVoices({ zone: { id: 'g1_2' }, tips }, S, m);
+    const deux = says([T('A', 'perm'), T('B'), T('C')]);
+    expect(deux['miss:A']).toEqual({ all: ['part_g1_2_0', 'bonus_g1_2', 'reste_g1_2'], play: ['part_g1_2_0'] });
+    expect(deux['miss:B']).toEqual({ all: ['part_g1_2_3', 'bonus_g1_2'], play: ['part_g1_2_3'] });
+    expect(deux['miss:C']).toBeUndefined();
+    expect(knownIds(['part_g1_2_3', 'part_g9_0'], m)).toEqual(['part_g1_2_3']);
+    // zone a un seul element : sa voix est celle de la zone
+    expect(sectionVoices({ zone: { id: 'g1_2' }, tips: [T('A')] }, S, M)['miss:A'].play).toEqual(['bonus_g1_2']);
   });
   it('un rappel deja dit il y a peu ne revient pas, et le reglage le coupe', () => {
     const snap = { zone: { id: 'g1_2' }, tips: [perm] };

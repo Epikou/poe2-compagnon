@@ -87,6 +87,7 @@ mod sys {
         pub fn GetWindowThreadProcessId(window: *mut c_void, pid: *mut u32) -> u32;
         pub fn GetWindowLongPtrW(window: *mut c_void, index: i32) -> isize;
         pub fn SetWindowLongPtrW(window: *mut c_void, index: i32, value: isize) -> isize;
+        pub fn GetWindowRect(window: *mut c_void, rect: *mut [i32; 4]) -> i32;
     }
 
     #[link(name = "kernel32")]
@@ -116,6 +117,41 @@ pub fn hide_from_switcher(hwnd: *mut std::ffi::c_void) {
 }
 #[cfg(not(windows))]
 pub fn hide_from_switcher(_hwnd: *mut std::ffi::c_void) {}
+
+/// La souris traverse-t-elle cette fenetre ? Le style est relu a chaque fois : montrer la fenetre peut le remettre a zero.
+#[cfg(windows)]
+pub fn click_through(window: usize, on: bool) {
+    const GWL_EXSTYLE: i32 = -20;
+    const WS_EX_TRANSPARENT: isize = 0x20;
+    const WS_EX_LAYERED: isize = 0x80000;
+    let hwnd = window as *mut std::ffi::c_void;
+    // SAFETY: la fenetre est verifiee d'abord ; les appels ne font que lire puis ecrire son style.
+    unsafe {
+        if sys::IsWindow(hwnd) == 0 {
+            return;
+        }
+        let style = sys::GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        let wanted = if on { style | WS_EX_TRANSPARENT | WS_EX_LAYERED } else { style & !(WS_EX_TRANSPARENT | WS_EX_LAYERED) };
+        if wanted != style {
+            sys::SetWindowLongPtrW(hwnd, GWL_EXSTYLE, wanted);
+        }
+    }
+}
+#[cfg(not(windows))]
+pub fn click_through(_window: usize, _on: bool) {}
+
+/// Ce qu'une fenetre occupe a l'ecran, en pixels reels.
+#[cfg(windows)]
+pub fn window_rect(window: usize) -> Option<crate::geometry::Rect> {
+    let mut r = [0i32; 4];
+    // SAFETY: `r` a la forme d'un RECT (gauche, haut, droite, bas) ; une fenetre disparue fait seulement echouer l'appel.
+    let ok = unsafe { sys::GetWindowRect(window as *mut std::ffi::c_void, &mut r) } != 0;
+    ok.then(|| crate::geometry::Rect { x: r[0], y: r[1], w: (r[2] - r[0]).max(0) as u32, h: (r[3] - r[1]).max(0) as u32 })
+}
+#[cfg(not(windows))]
+pub fn window_rect(_window: usize) -> Option<crate::geometry::Rect> {
+    None
+}
 
 /// Position de la souris a l'ecran, en pixels reels.
 #[cfg(windows)]

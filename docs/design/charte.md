@@ -303,7 +303,7 @@ Même famille, un ton plus calme : c'est un outil, on y lit et on y clique longt
 
 1. **Texte sur image non maîtrisée** : photo en `cover`, texture claire ou contrastée, sujet reconnaissable derrière des mots.
 2. **Compenser un mauvais fond par un gros halo** : le halo sert à l'opacité réduite, pas à sauver une texture trop bavarde.
-3. **Cadre orné sur la barre**, ou cadre qui agrandit la fenêtre : un overlay cache le jeu, chaque pixel se paie.
+3. **Cadre orné sur la barre**, ou cadre qui agrandit la fenêtre : un overlay cache le jeu, chaque pixel se paie. Seule exception, choisie par le joueur : le cadre « Artistique ». Ses ornements dépassent dans une marge transparente que les clics traversent, et gardent toujours la taille choisie ; la place du panneau reste celle de son intérieur.
 4. **`cover` ou étirement d'une tuile** : la matière change d'échelle avec la fenêtre et devient floue.
 5. **Lueurs, néons, ombres portées larges, dégradés arc-en-ciel**, coins ronds de plus de 4 px : cela fait « appli », pas « objet ».
 6. **Or pur (`#ffd700`) ou blanc pur sur un thème chaud** : l'or est terni (`#e0b86c`), le blanc est cassé (`#f3ead9`).

@@ -97,20 +97,25 @@ export function rowsWant(widths, wants, rows) {
  * Largeur de base de chaque section pour que la barre, large de `avail`, soit remplie sur `rows` lignes exactement
  * comme le rangement naturel le prevoit : les lignes ne changent pas quand on elargit ou resserre la barre.
  * - `widths` : largeurs naturelles (plafonnees) ; `wants` : largeurs du texte entier, sans plafond.
- * - `fixed` : largeur reglee a la main par le joueur, jamais touchee (rendue `null`).
+ * - `fixed` : largeur reglee a la main par le joueur, jamais touchee (rendue `null`), sauf si toute la ligne l'est : la derniere prend alors
+ *   la place qui reste. `icons` : sections reduites a leur icone, qui ne grandissent jamais.
  * - `rigid` : sections qui ne se serrent pas quand la place manque (niveau et zone, temps).
  * - `mins` : plancher de chaque section souple quand la place manque (une icone reste une icone).
  * La place en plus va d'abord aux textes coupes par leur plafond, puis a tous en proportion du contenu.
  * Quand la place manque, les sections les plus longues cedent d'abord, sans passer sous leur plancher.
  */
-export function rowLayout(widths, { rows = 1, avail, wants = widths, fixed = [], rigid = [], mins = [] }) {
+export function rowLayout(widths, { rows = 1, avail, wants = widths, fixed = [], rigid = [], mins = [], icons = [] }) {
   if (!widths.length) return [];
   const out = widths.map(() => null);
   const add = (list, f) => list.reduce((s, i) => s + f(i), 0);
   const set = (i, v) => { out[i] = Math.max(1, Math.min(widths[i], mins[i] || 0), Math.floor(v * 100) / 100); };
   for (const group of rowGroups(widths, rowsWidth(widths, rows))) {
     const flex = group.filter((i) => !fixed[i]);
-    if (!flex.length) continue;
+    if (!flex.length) {
+      const last = group.filter((i) => !icons[i]).pop();
+      if (last != null) out[last] = Math.max(1, avail - 1 - add(group.filter((i) => i !== last), (i) => widths[i]));
+      continue;
+    }
     // 1 px de moins : une somme arrondie ne doit jamais faire passer la derniere section a la ligne
     const room = avail - 1 - add(group.filter((i) => fixed[i]), (i) => widths[i]);
     const nat = add(flex, (i) => widths[i]);
@@ -144,6 +149,21 @@ export function rowLayout(widths, { rows = 1, avail, wants = widths, fixed = [],
     }
   }
   return out;
+}
+
+/**
+ * « A ne pas rater », en barre etendue : la part de chacun des `n` elements, en milliemes, choisie par le joueur en deplacant les traits.
+ * Rangee avec les largeurs de sections (`w`), une fois par nombre d'elements. Rend null sans partage complet.
+ * `tailles` : les nouvelles parts, dans n'importe quelle unite ; null : retour au partage automatique.
+ */
+export function partage(w, n, tailles) {
+  const cle = (i) => `miss.${n}.${i}`;
+  const rang = [...Array(n).keys()];
+  if (tailles !== undefined) {
+    const total = (tailles || []).reduce((a, b) => a + b, 0);
+    for (const i of rang) if (total > 0) w[cle(i)] = Math.max(24, Math.round((tailles[i] / total) * 1000)); else delete w[cle(i)];
+  }
+  return n > 1 && rang.every((i) => w[cle(i)] > 0) ? rang.map((i) => w[cle(i)]) : null;
 }
 
 /** Marge gardee de chaque cote de l'ecran : la barre ne touche jamais le bord. */

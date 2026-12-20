@@ -5,7 +5,8 @@ import { setLang, t, pick } from './i18n.js';
 import { esc } from './sections.js';
 import { play } from './sound.js';
 import { speaks, loadVoice, storyActs, storyButtons, hostVoice, sampleOf, tutoOf, suiviExtrait } from './voice.js';
-import { THEME, FRAMES, themeOf, themePatch, applyLook, look, artUrl } from './look.js';
+import { THEME, FRAMES, themeOf, themePatch, applyLook, look, artUrl, ART, artCadre } from './look.js';
+import { choixDe, inverse, moulure } from './cadre.js';
 import { view, setIn, removePanel, panelIds } from './panels.js';
 import { FLAGS, FLAG_NAMES, THEMES, BGS, FRAME_NAMES, LINKS, EVENTS, BAD_EVENTS, EVO, EVS, SECS, ANCHORS, ANCHOR_LABELS,
   CHECK_ROWS, VOICE_LANGS, VOIX, REPETER, FICHE, FICHE_AIDE, visibleMenu, disabledWhy, buildGaps, isNinja, sectionOwner, toggleSection, panelNumber, opensTo, openPatch, resetLayout, focusTarget } from './menu.js';
@@ -427,6 +428,13 @@ const BLOCKS = {
     return box;
   },
   // Les cadres : le vrai masque a neuf tranches, reduit, teinte par l'accent.
+  artinv() {
+    const row = el('div', 'artinv');
+    const b = el('button', 'act', t('art.inv'));
+    b.onclick = async () => { await save({ ...C, ...inverse(C) }); sync(); };
+    row.append(b);
+    return row;
+  },
   frames() {
     const box = el('div', 'thumbs t4');
     for (const name of FRAME_NAMES) {
@@ -435,6 +443,10 @@ const BLOCKS = {
       const pic = el('i', `fprev f-${name}`);
       pic.appendChild(el('b'));
       if (f) for (const [k, v] of [['--u', artUrl(`cadres/cadre-${name}.svg`)], ['--s', f.slice], ['--w', f.tw || f.w], ['--r', f.rep], ['--ts', f.ts]]) pic.style.setProperty(k, v);
+      if (name === ART) {
+        pic.className = 'aprev';
+        syncers.push(() => { const e = choixDe(C); pic.style.setProperty('--u', artCadre(moulure(C))); pic.style.setProperty('--fl', artCadre(`${e.artPierre}-${e.artOr}-normale-grosse-h`)); });
+      }
       b.append(pic, el('span', '', t(`frame.${name}`)));
       b.title = t(`frame.${name}`);
       b.onclick = () => set('frame', name);
@@ -887,6 +899,7 @@ function line(it) {
 function item(it) {
   const node = line(it);
   if (it.sub) node.classList.add('sub');
+  if (it.si) syncers.push(() => { node.hidden = !it.si(C); });
   if (it.off || it.voix) syncers.push(() => {
     const why = disabledWhy(it, V(), C);
     node.classList.toggle('dis', !!why);

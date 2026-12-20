@@ -9,6 +9,7 @@ mod edition;
 mod geometry;
 mod logpath;
 mod manette;
+mod marge;
 mod ninja;
 mod native;
 mod plein_ecran;
@@ -298,6 +299,7 @@ fn main() {
             update::watch(handle.clone());
             watch_foreground(handle.clone());
             manette::watch(handle.clone());
+            marge::watch();
             watch(handle);
             Ok(())
         })

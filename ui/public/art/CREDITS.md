@@ -46,6 +46,10 @@ Traitement commun : SVG d'origine nettoyé (métadonnées et vues d'éditeur ret
 | `coin-vigne.svg` | Firkin | celtic vine corner | https://openclipart.org/detail/12699 | CC0 1.0 | 120×113 px (coin haut-gauche) |
 | `coin-acanthe.svg` | GDJ, d'après RebeccaRead | Corner Ornament 3 By RebeccaRead | https://openclipart.org/detail/281799 | CC0 1.0 | recadré, retourné verticalement pour servir de coin haut-gauche, 120×113 px |
 
+## Cadre artistique — `cadre-artistique/`
+
+Images originales, calculées pour ce projet (relief en pierre et or) ; aucune source extérieure.
+
 ## Ornements — `ornements/`
 
 Traitement commun : SVG nettoyé, recadré sur le dessin, une seule couleur (noir) ; à teinter par `mask` CSS.

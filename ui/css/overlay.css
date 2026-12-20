@@ -162,9 +162,12 @@ body.line .sec .l1{line-height:1.25}
 body.line .sec .l2{font-size:.8em;line-height:1.25}
 /* à ne pas rater, étendu : tous les éléments côte à côte ; chacun cède sa part, son texte défile (marquee.js), ses boutons restent visibles */
 body.line .its{display:flex;align-items:center}
-body.line .it{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:.4em}
+body.line .its{height:100%}
+body.line .it{box-sizing:content-box;position:relative;flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.4em}
 body.line .it+.it{margin-left:.6em;padding-left:.6em;border-left:1px solid var(--line)}
-body.line .itx{flex:0 1 auto;min-width:0}
+body.line .itx{flex:1 1 auto;min-width:0}
+body.line .it>.vplay{margin-left:0}
+.isep{top:0;bottom:0;left:-.45em;width:.9em;cursor:ew-resize}
 body.line .it .l1,body.line .it .l2{text-overflow:clip}
 body.line .it .tip{max-width:none}body.line .it .tip .tx{flex:none}
 body.line .sec[data-sec=miss][data-d=full]:has(.it:nth-child(2)){--smax:40em}
@@ -416,3 +419,15 @@ body.lightwin .ptok:is([data-act$=-done],[data-act$=-undo]):hover{color:#fff}
 
 /* panneau entierement vide : il s'efface (le script le garde quand les reglages le designent) */
 body.blank #desk>*{display:none}
+
+/* ================= CADRE ARTISTIQUE : pierre et or sculptes, poses piece par piece (cadre.js) ================= */
+/* les marges du contenu et la largeur minimale viennent du script ; les ornements depassent dans la marge transparente de #desk */
+.win.art{padding:var(--art-t) var(--art-x) var(--art-b)!important;min-width:max(var(--art-min),var(--fold,0px))!important;box-shadow:none!important;border-radius:0}
+.win[data-frame=artistique]::after{display:none!important}
+body.line:not(.multi) .win.art:not(.town){height:calc(var(--lh,calc(var(--fs,15px)*var(--lr,1.7))) + var(--art-t) + var(--art-b))}
+.artc{position:absolute;inset:0;z-index:1;pointer-events:none}
+.artc i{position:absolute;display:block;background-repeat:no-repeat}
+.artc .rail{inset:-12px;border:22px solid transparent;border-image-slice:44;border-image-repeat:repeat}
+.win.art .handle{left:7px;top:7px}
+body.line .win.art .handle{top:calc(50% - 8.5px)}
+body.pup:not(.line) .win.art .handle{top:auto;bottom:7px}

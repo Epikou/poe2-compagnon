@@ -211,5 +211,130 @@
    "annonce_skills_2",
    "annonce_skills_3"
   ]
+ },
+ "parts": {
+  "g1_2": {
+   "Beira of the Rotten Pack, near the centre": "bonus_g1_2"
+  },
+  "g1_4": {
+   "Witch Hut: Areagne and her cauldron": "part_g1_4_0",
+   "The Brambleghast, in its bramble arena": "part_g1_4_3"
+  },
+  "g1_8": {
+   "Forgotten Riches: hidden switch on a pillar": "part_g1_8_0",
+   "Reset the zone to loot Forgotten Riches again": "part_g1_8_3"
+  },
+  "g1_11": {
+   "The Crowbell, in a pit": "part_g1_11_0",
+   "Dryadic Ritual": "part_g1_11_3",
+   "Ritual site in the centre": "part_g1_11_3",
+   "Lots of monsters to kill here": "part_g1_11_4"
+  },
+  "g1_12": {
+   "Break the 3 rituals, then kill the King in the Mists": "part_g1_12_0",
+   "Go back to Finn after the boss": "part_g1_12_4"
+  },
+  "g1_13_1": {
+   "Una's Lute, in Una's Hut": "part_g1_13_1_0",
+   "Crop Circle in the fields": "part_g1_13_1_4"
+  },
+  "g1_13_2": {
+   "Smithing Tools, in Renly's Workshop": "part_g1_13_2_0",
+   "Blacksmith's Chest, in the workshop": "part_g1_13_2_3"
+  },
+  "g1_15": {
+   "Candlemass, on the first floor": "part_g1_15_0",
+   "Raise your cold resistance before the last boss": "part_g1_15_4"
+  },
+  "g2_10_1": {
+   "Tinker's Tools (if you missed Renly's in Act 1)": "part_g2_10_1_0",
+   "Faridun War Cache": "part_g2_10_1_2"
+  },
+  "g2_5_1": {
+   "Shrine of Bones, at the giant skull": "part_g2_5_1_0",
+   "The Lightless Passage": "part_g2_5_1_2"
+  },
+  "g2_4_1": {
+   "Kabala, in a pit in the middle of the zone": "part_g2_4_1_0",
+   "Kabala Clan Relic, dropped by monsters": "part_g2_4_1_4",
+   "Abandoned Shrine": "part_g2_4_1_6"
+  },
+  "g2_4_2": {
+   "Golden chest, in a sunken area": "part_g2_4_2_0",
+   "Gilded Beetle, in a long hallway": "part_g2_4_2_4"
+  },
+  "g2_4_3": {
+   "Elemental Offering": "part_g2_4_3_0",
+   "Guarded Sarcophagus": "part_g2_4_3_3"
+  },
+  "g2_8": {
+   "Final Letter, on the Fallen Dekhara": "part_g2_8_0",
+   "The Watchful Twins, in a bone arena": "part_g2_8_3"
+  },
+  "g3_1": {
+   "Orok Campfire: the basket": "part_g3_1_0",
+   "Rootdredge, in the sandy marsh": "part_g3_1_3",
+   "Hanging Tree: search the corpse": "part_g3_1_4"
+  },
+  "g3_3": {
+   "Mighty Silverfist, in the ruins": "part_g3_3_0",
+   "Don't walk past the Venom Crypts": "part_g3_3_3",
+   "Troubled Camp: a hidden vendor": "part_g3_3_5"
+  },
+  "g3_5": {
+   "Xyclucian, the Chimera": "part_g3_5_0",
+   "Toxic Bloom: the rare monster": "part_g3_5_3",
+   "Ravaged Camp: the chests": "part_g3_5_5"
+  },
+  "g3_6_1": {
+   "Blackjaw, behind a sealed door": "part_g3_6_1_0",
+   "Unmarked treasure vaults": "part_g3_6_1_3"
+  },
+  "g3_7": {
+   "Ignagduk, the Bog Witch": "part_g3_7_0",
+   "Go back to Servi after the boss": "part_g3_7_4"
+  },
+  "g3_11": {
+   "Cauldron: blue, green and red mushrooms": "part_g3_11_0",
+   "A hidden vendor by the cauldron": "part_g3_11_3"
+  },
+  "g3_14": {
+   "Sacrificial Heart, from Vaal Goliaths": "part_g3_14_0",
+   "Peculiar Fortunes: golden idols": "part_g3_14_3"
+  },
+  "g3_16": {
+   "Sacrificial altar: place the Sacrificial Heart": "part_g3_16_0",
+   "More golden idols here": "part_g3_16_4"
+  },
+  "g4_1_1": {
+   "Fossilised Formation": "part_g4_1_1_3",
+   "Flayed Sailor, on the shore": "part_g4_1_1_0",
+   "Beast Pen: the rare beast": "part_g4_1_1_4"
+  },
+  "g4_2_1": {
+   "Dead Man's Chest": "part_g4_2_1_0",
+   "Abandoned ship: the chest": "part_g4_2_1_2"
+  },
+  "g4_3_1": {
+   "The Great White One, at the shark pit": "part_g4_3_1_0",
+   "Petrified Pirate": "part_g4_3_1_3",
+   "Crabshell Cavern: the rare crab": "part_g4_3_1_4"
+  },
+  "g4_3_2": {
+   "Beckoning Clam": "part_g4_3_2_0",
+   "Shoreline Hideout": "part_g4_3_2_4"
+  },
+  "g4_4_2": {
+   "Tawhoa's, Tasalio's and Ngamahu's Tests": "part_g4_4_2_0",
+   "Yama the White's Silver Coin": "part_g4_4_2_2"
+  },
+  "g4_5_1": {
+   "Goddess of Justice, in the chapel": "part_g4_5_1_0",
+   "The Armoury: pull the nearby lever": "part_g4_5_1_4"
+  },
+  "g4_8b": {
+   "Morning Bell, in the town square": "bonus_g4_8b",
+   "Evening Bell, on the cliffside": "bonus_g4_8b"
+  }
  }
 }

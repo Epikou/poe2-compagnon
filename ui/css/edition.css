@@ -26,7 +26,7 @@ iframe{position:absolute;border:0;background:transparent;color-scheme:normal;vis
 /* l'habillage du compagnon (theme choisi) pour la barre d'edition, la question et le message */
 #root{position:absolute;inset:0;z-index:50;pointer-events:none;display:block}
 #root .menu{width:auto;max-height:none;position:absolute;pointer-events:auto;overflow:visible}
-#root #barre{transition:opacity .12s;display:none;left:50%;top:62px;width:716px;max-width:calc(100vw - 16px);transform:translateX(-50%);white-space:nowrap}.edit #root #barre{display:flex}
+#root #barre{transition:opacity .12s;display:none;left:50%;top:62px;width:728px;max-width:calc(100vw - 16px);transform:translateX(-50%);white-space:nowrap}.edit #root #barre{display:flex}
 #poignee{touch-action:none}#barre .tt{justify-content:center}.rang{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;padding:10px 14px 0}.grp>span{display:block;font-size:12px;color:var(--dim);margin-bottom:4px}
 #root .seg{height:32px}#root .seg button{font-size:13px;padding:0 12px}#root .act{width:auto;margin:0;padding:0 16px;font-size:13.5px}
 #root .act.go{background:var(--hl);border-color:var(--hl);color:#06151a;font-weight:700}#root .act.go:disabled{background:var(--deep);border-color:var(--bord);color:var(--dim)}

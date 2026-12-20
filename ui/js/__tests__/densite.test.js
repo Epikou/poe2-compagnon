@@ -242,6 +242,14 @@ describe('rendu par cran (un seul moteur)', () => {
     const m = r('miss', 'full');
     for (const s of ['Beira de la Meute', 'Boss optionnel', 'Trois pierres', 'Les trois', 'Coffre']) expect(txt(m.html)).toContain(s);
     expect(m.html.match(/class="it"/g)).toHaveLength(3);
+    expect(m.html.match(/class="grip isep"/g)).toHaveLength(2); // un trait deplacable entre deux elements
+    // lecture / pause dans chaque element qui a sa voix, et seulement la
+    expect(m.html).not.toContain('vplay');
+    const vm = vmOf({ tips: snap().tips.map((x, i) => ({ ...x, text: { ...x.text, us: `T${i}` } })) });
+    vm.say = { 'miss:T1': { all: ['p'], play: ['p'] } };
+    const own = secHtml('miss', vm, 'full', L).html;
+    expect(own.match(/vplay/g)).toHaveLength(1);
+    expect(own).toContain('data-v="miss:T1"');
     expect(m.more || '').toBe('');
     expect(txt(r('build', 'full').html)).toContain('dans 2 niveaux · palier 3/14');
     expect(txt(r('pts', 'full').html)).toContain('15% de dégâts');

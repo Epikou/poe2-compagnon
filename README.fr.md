@@ -30,7 +30,7 @@ Le Compagnon POE2 s'affiche par-dessus **Path of Exile 2** et te dit l'essentiel
 
 ## À ton goût
 
-Une barre discrète, un grand panneau, ou plusieurs panneaux placés où tu veux. Six thèmes, douze textures, six cadres, et tes propres couleurs.
+Une barre discrète, un grand panneau, ou plusieurs panneaux placés où tu veux. Six thèmes, douze textures, sept cadres, dont un sculpté en pierre et or, et tes propres couleurs.
 
 Un **mode édition** permet de placer et d'agrandir chaque élément directement par-dessus le jeu, avec une grille et une accroche. La ville et les maps ont chacune leur disposition, tout comme **la manette** et **le clavier-souris** : le compagnon passe de l'une à l'autre tout seul. Au premier lancement, tout est calculé pour la taille de ton écran.
 

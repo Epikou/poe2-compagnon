@@ -59,7 +59,7 @@ export function viewModel(snapshot, settings, ui = {}) {
   };
 
   // Les bonus permanents d'abord : ce sont eux qu'on ne retrouve pas plus tard.
-  const tips = (snap.tips || []).map((tip) => ({ kind: tip.kind === 'perm' ? 'perm' : 'pick', text: pick(tip.text), reward: pick(tip.reward), detail: pick(tip.detail), key: tip.key || '', take: tip.pick?.length ? t('miss.take', { r: tip.pick.map((x) => pick(x)).join(', ') }) : '' }));
+  const tips = (snap.tips || []).map((tip) => ({ kind: tip.kind === 'perm' ? 'perm' : 'pick', id: tip.text?.us || '', text: pick(tip.text), reward: pick(tip.reward), detail: pick(tip.detail), key: tip.key || '', take: tip.pick?.length ? t('miss.take', { r: tip.pick.map((x) => pick(x)).join(', ') }) : '' }));
   const items = [...tips.filter((x) => x.kind === 'perm'), ...tips.filter((x) => x.kind !== 'perm')];
   vm.miss = { items, none: t('miss.none'), perm: items.filter((x) => x.kind === 'perm').length, pick: items.filter((x) => x.kind !== 'perm').length, undo: !!snap.checks?.lastHere };
 
@@ -194,7 +194,8 @@ const R = {
       return { html: items.map((x, i) => `<div class="item">${tipHtml(x)}${acts(x, i)}</div>`).join('') };
     }
     // Etendu en barre : tout, cote a cote ; un texte coupe defile dans sa colonne, les boutons restent visibles.
-    if (o.line) return { html: `<div class="its">${items.map((x, i) => `<div class="it"><div class="itx">${two(`<span class="tip">${tipHtml(x)}</span>`, esc(x.detail))}</div>${acts(x, i)}</div>`).join('')}</div>` };
+    // Le trait entre deux elements se deplace (overlay.js) ; chaque element qui a sa voix a son bouton.
+    if (o.line) return { html: `<div class="its">${items.map((x, i) => `<div class="it">${i ? `<i class="grip isep" data-i="${i}"></i>` : ''}<div class="itx">${two(`<span class="tip">${tipHtml(x)}</span>`, esc(x.detail))}</div>${vm.say?.[`miss:${x.id}`] ? `<a class="vplay own" data-act="voice" data-v="${esc(`miss:${x.id}`)}"></a>` : ''}${acts(x, i)}</div>`).join('')}</div>` };
     return { html: title(o, 'miss') + tipsHtml(items, acts) };
   },
 
@@ -332,7 +333,7 @@ export function fitTips(root, vm, all = false) {
 
 /** Le bouton lecture / pause d'un contenu : a cote de son titre s'il en a un, sinon en bout de ligne, jamais coupe. */
 function putVoice(el, name, on) {
-  const old = el.querySelector('.vplay');
+  const old = el.querySelector('.vplay:not(.own)');
   if (!on) { old?.remove(); return; }
   const item = el.querySelector('.sklist .item');
   const where = el.querySelector('.ttl > span') || el.querySelector(':scope > .body') || item;
@@ -417,7 +418,7 @@ export function render(root, vm, settings, ui = {}) {
   // Sous-niveau : la zone le signale d'un point (reglage « point rouge »).
   sec('zone').classList.toggle('under', vm.zone.delta != null && vm.zone.delta < 0);
 
-  for (const name of SECTIONS) { const el = sec(name); putVoice(el, name, !!vm.say?.[name] && !el.matches('.empty,.ico')); }
+  for (const name of SECTIONS) { const el = sec(name); putVoice(el, name, !!vm.say?.[name] && !el.matches('.empty,.ico') && !el.querySelector('.vplay.own')); }
   if (town) putVoice(q('.sktown'), 'skills', !!vm.say?.skills);
 
   // Panneau : un filet seulement entre les groupes, dans l'ordre affiche.

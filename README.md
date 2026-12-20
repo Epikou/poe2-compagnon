@@ -30,7 +30,7 @@ Compagnon POE2 ("companion" in French) is an overlay for **Path of Exile 2**. It
 
 ## Make it yours
 
-A discreet bar, one large panel, or several panels placed wherever you like. Six themes, twelve textures, six frames, and your own colours.
+A discreet bar, one large panel, or several panels placed wherever you like. Six themes, twelve textures, seven frames, one of them sculpted in stone and gold, and your own colours.
 
 An **edit mode** lets you place and resize everything right on top of the game, with a grid and snapping. Town and maps each have their own layout, and so do **controller** and **mouse and keyboard**: the companion switches by itself. On first launch, everything is sized for your screen.
 

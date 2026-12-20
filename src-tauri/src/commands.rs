@@ -4,7 +4,7 @@
 use crate::geometry::{anchored_position, clamp_to_monitors, placed, monitor_of, popup_position, HAnchor, Rect, VAnchor};
 use crate::characters::{self, BuildKind, CharPrefs, Prefs, Store};
 use crate::settings::{self, Settings};
-use crate::{disposition, logpath, timefmt};
+use crate::{disposition, logpath, marge, timefmt};
 use compagnon_core::presence::Presence;
 use compagnon_core::build_import::{self, GemTable};
 use compagnon_core::passives::Tree;
@@ -639,7 +639,7 @@ pub fn place_help(app: &AppHandle) {
     let Some(w) = app.get_webview_window(HELP) else { return };
     let Ok(r) = rect_of(&w) else { return };
     if let Some((x, y)) = place_for(app, &w, r.w, r.h).filter(|at| *at != (r.x, r.y)) {
-        let _ = w.set_position(PhysicalPosition::new(x, y));
+        put(&w, x, y);
     }
 }
 
@@ -649,7 +649,7 @@ pub fn place_all(app: &AppHandle) {
         let Ok(r) = rect_of(&w) else { continue };
         match place_for(app, &w, r.w, r.h) {
             Some((x, y)) if (x, y) != (r.x, r.y) => {
-                let _ = w.set_position(PhysicalPosition::new(x, y));
+                put(&w, x, y);
             }
             Some(_) => {}
             None => keep_on_screen(&w),
@@ -737,7 +737,7 @@ pub fn sync_panels(app: &AppHandle) {
             let step = 30 * (n as i32 + 1);
             overlay(app).ok().and_then(|o| rect_of(&o).ok()).map_or((120, 160), |r| (r.x + step, r.y + r.h as i32 + step))
         });
-        let _ = win.set_position(PhysicalPosition::new(x, y));
+        put(&win, x, y);
         // Sa place est retenue tout de suite : il ne bougera plus tout seul au prochain lancement.
         if saved.is_none() {
             let _ = remember_position(app, &win);
@@ -765,10 +765,26 @@ pub fn hide_from_switcher(win: &WebviewWindow) {
 /// Memes options de navigateur que les fenetres declarees dans tauri.conf.json (elles doivent etre identiques partout).
 const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required";
 
+/// Ce que la fenetre occupe a l'ecran, sans la marge ou depassent les ornements : c'est cette place-la qu'on retient et qu'on borne a l'ecran.
 fn rect_of(win: &WebviewWindow) -> Result<Rect, String> {
     let pos = win.outer_position().map_err(|e| e.to_string())?;
     let size = win.outer_size().map_err(|e| e.to_string())?;
-    Ok(Rect { x: pos.x, y: pos.y, w: size.width, h: size.height })
+    Ok(marge::inside(Rect { x: pos.x, y: pos.y, w: size.width, h: size.height }, marge::of(win.label())))
+}
+
+/// Pose la fenetre : `x`, `y` est la place de son interieur.
+fn put(win: &WebviewWindow, x: i32, y: i32) {
+    let m = marge::of(win.label());
+    let _ = win.set_position(PhysicalPosition::new(x - m[0], y - m[1]));
+}
+
+fn keep_margin(win: &WebviewWindow, m: marge::Marge) {
+    #[cfg(windows)]
+    if let Ok(h) = win.hwnd() {
+        marge::set(win.label(), h.0 as usize, m);
+    }
+    #[cfg(not(windows))]
+    marge::set(win.label(), 0, m);
 }
 
 fn monitors_of(win: &WebviewWindow) -> (Vec<Rect>, usize) {
@@ -784,19 +800,24 @@ pub fn keep_on_screen(win: &WebviewWindow) {
         let (monitors, primary) = monitors_of(win);
         let (x, y) = clamp_to_monitors(r, &monitors, primary);
         if (x, y) != (r.x, r.y) {
-            let _ = win.set_position(PhysicalPosition::new(x, y));
+            put(win, x, y);
         }
     }
 }
 
 /// Ajuste la fenetre a la taille du contenu ; le bord choisi dans les reglages ne bouge pas.
+/// `over` : ce qui depasse (gauche, haut, droite, bas), compris dans la taille mais pas dans la place du panneau.
 #[tauri::command]
-pub fn fit_window(app: AppHandle, win: WebviewWindow, state: State<'_, Shared>, width: u32, height: u32) -> Result<(), String> {
+pub fn fit_window(app: AppHandle, win: WebviewWindow, state: State<'_, Shared>, width: u32, height: u32, over: Option<[u32; 4]>) -> Result<(), String> {
     let (at, size, h_anchor, v_anchor) = saved_place(&lock(&state).settings, win.label(), crate::manette::playing());
     let (width, height) = (width.clamp(24, 8000), height.clamp(16, 8000));
     let scale = win.scale_factor().map_err(|e| e.to_string())?;
     let old = rect_of(&win)?;
-    let (new_w, new_h) = ((width as f64 * scale).round() as u32, (height as f64 * scale).round() as u32);
+    let before = marge::of(win.label());
+    let margin = marge::scaled(over.unwrap_or_default(), scale);
+    let full = Rect { x: 0, y: 0, w: (width as f64 * scale).round() as u32, h: (height as f64 * scale).round() as u32 };
+    let Rect { w: new_w, h: new_h, .. } = marge::inside(full, margin);
+    let resized = (new_w, new_h) != (old.w, old.h) || margin != before;
     // Pendant un glisser, la place retenue n'est plus la bonne : on part de la ou est la fenetre.
     let free = MOVING.load(std::sync::atomic::Ordering::Relaxed);
     let target = if free { None } else { place_for(&app, &win, new_w, new_h) };
@@ -805,11 +826,14 @@ pub fn fit_window(app: AppHandle, win: WebviewWindow, state: State<'_, Shared>, 
         let (monitors, primary) = monitors_of(&win);
         clamp_to_monitors(Rect { x, y, w: new_w, h: new_h }, &monitors, primary)
     });
-    if (new_w, new_h) != (old.w, old.h) {
+    if resized {
         win.set_size(LogicalSize::new(width as f64, height as f64)).map_err(|e| e.to_string())?;
     }
-    if !free || (new_w, new_h) != (old.w, old.h) {
-        win.set_position(PhysicalPosition::new(x, y)).map_err(|e| e.to_string())?;
+    if margin != before {
+        keep_margin(&win, margin);
+    }
+    if !free || resized {
+        put(&win, x, y);
     }
     // Place retenue par une version precedente, sans sa taille : elle est completee une fois pour toutes.
     if !free && at.is_some() && size.is_none() {
@@ -846,7 +870,8 @@ pub fn reset_help(app: AppHandle, state: State<'_, Shared>) {
 #[tauri::command]
 pub fn move_window_by(win: WebviewWindow, dx: i32, dy: i32) -> Result<(), String> {
     let r = rect_of(&win)?;
-    win.set_position(PhysicalPosition::new(r.x + dx.clamp(-4000, 4000), r.y + dy.clamp(-4000, 4000))).map_err(|e| e.to_string())
+    put(&win, r.x + dx.clamp(-4000, 4000), r.y + dy.clamp(-4000, 4000));
+    Ok(())
 }
 
 /// Fin d'un deplacement : on borne a l'ecran et on retient la position.
@@ -927,7 +952,7 @@ pub fn drag_start(app: AppHandle, win: WebviewWindow, session: State<'_, DragSes
             }
             last = delta;
             if moving {
-                let _ = win.set_position(PhysicalPosition::new(origin.x + delta.0, origin.y + delta.1));
+                put(&win, origin.x + delta.0, origin.y + delta.1);
             } else {
                 let _ = app.emit_to(label.as_str(), "drag", DragDelta { dx: delta.0, dy: delta.1 });
             }

@@ -5,8 +5,9 @@ import { setLang, t } from './i18n.js';
 import { viewModel, render, secHtml, peekTarget, fitTips, tipHtml, tipActs, timeMerged, ptActsHtml, PEEK_DEFAULT, SECTIONS } from './sections.js';
 import { trigger } from './alerts.js';
 import { startFx } from './fx.js';
-import { applyLook } from './look.js';
-import { clampSize, rowsWidth, rowsWant, rowLayout, foldPlan, barLimit, stackClasses, isDrag, lineHeight, densOf, panelCols, expandStep, popUp, DENS } from './layout.js';
+import { applyLook, artCadre, ART } from './look.js';
+import { habilleur } from './cadre.js';
+import { clampSize, rowsWidth, rowsWant, rowLayout, partage, foldPlan, barLimit, stackClasses, isDrag, lineHeight, densOf, panelCols, expandStep, popUp, DENS } from './layout.js';
 import { startMarquee } from './marquee.js';
 import { view, store, panelIds } from './panels.js';
 import { tellNews, speak, speaks, voiceLang, loadVoice, stopVoice, hasStory, hostVoice, sectionVoices, voices, volume, garderMemoire, oublier } from './voice.js';
@@ -44,6 +45,25 @@ let fresh = false; // un chapitre du recit vient d'arriver et n'a pas encore ete
 const dens = () => densOf(C?.dens);
 
 const fx = startFx(document.getElementById('fx'), () => C || { fx: false });
+
+// ---------- cadre artistique ----------
+const habit = habilleur(win, artCadre);
+let artH = 0; // ce que ses marges ajoutent a la hauteur
+let over = [0, 0, 0, 0]; // ce que ses ornements depassent : une marge transparente autour de la fenetre
+/** Les marges du contenu, avant la mise en page. Une fenetre reduite a sa roue n'a pas de cadre. */
+function cadrePrepare(rien) {
+  const line = C.mode === 'line';
+  const texte = dens() === 'full' ? 2.25 : 1.3; // hauteur du texte d'une ligne, en tailles de texte
+  artH = habit.prepare(C, win.dataset.frame === ART && !rien ? { panneau: !line, serre: dens() === 'compact', jeu: line ? (lineHeight(C.fs, dens()) - C.fs * texte) / 2 : 0 } : null);
+}
+/** Les pieces, une fois la taille connue ; la fenetre native suit ce qui depasse. */
+function cadrePose() {
+  const o = habit.pose();
+  if (String(o) === String(over)) return;
+  over = o;
+  document.getElementById('desk').style.padding = o.map((v) => `${v + 4}px`).slice(1).concat(`${o[0] + 4}px`).join(' ');
+  fit();
+}
 
 // ---------- reglages ----------
 let saveTimer;
@@ -106,21 +126,24 @@ function draw() {
   vm = viewModel(demo || snap, C, { fresh });
   if (ex.sec && (vm.message || sec(ex.sec).classList.contains('empty') || C.secs[ex.sec] === false)) ex = { sec: null, pinned: false, auto: false };
   vm.say = SAY = sectionVoices(demo || snap, C, voices()); // avant planFold : les boutons lecture prennent de la place
+  cadrePrepare(B.classList.contains('rien'));
   planFold();
   userWidths(true);
   hiddenTips = render(win, vm, C, { now: Date.now() < nowUntil, open: ex.sec, pinned: ex.pinned, fold });
   // Sous un cadre a grands coins, le bandeau du panneau porte un titre : l'acte en cours, sinon le nom du compagnon.
   // Rien a montrer : le panneau principal ne garde que sa roue ; un autre panneau s'efface, sauf quand on le regle.
   const rien = !vm.message && !win.classList.contains('town') && !SECTIONS.some((n) => C.secs[n] !== false && !sec(n).classList.contains('empty'));
-  B.classList.toggle('rien', rien);
+  if (B.classList.contains('rien') !== rien) { B.classList.toggle('rien', rien); cadrePrepare(rien); foldSig = ''; if (!rien) planFold(); }
   const blank = rien && PANEL !== 0 && !CADRE && !B.classList.contains('pfocus');
   if (B.classList.contains('blank') !== blank) { B.classList.toggle('blank', blank); fit(); }
   ptitle.textContent = vm.zone?.act != null ? t('pbar.act', { act: vm.zone.act }) : t('pbar.title');
   layoutRows();
+  partItems();
   paintVoice();
   markLeads();
   resetMarquee();
   padReport();
+  cadrePose();
 }
 
 /** Barre : la premiere section visible de chaque ligne ne porte pas de separateur (rien a separer a sa gauche). */
@@ -196,7 +219,7 @@ function planFold() {
   if (!line || vm.message) { fold = {}; foldSig = ''; foldMin = 0; tight = false; return; }
   const limit = screenMax();
   const now = Date.now() < nowUntil;
-  const sig = JSON.stringify([limit, C.lw, C.rows, C.fs, dens(), C.icons, C.w, C.secs, C.order, C.lang, C.theme, B.classList.contains('fontin'), now, Object.keys(vm.say),
+  const sig = JSON.stringify([limit, win.style.getPropertyValue('--art-x'), C.lw, C.rows, C.fs, dens(), C.icons, C.w, C.secs, C.order, C.lang, C.theme, B.classList.contains('fontin'), now, Object.keys(vm.say),
     SECTIONS.map((n) => secHtml(n, vm, dens(), { line: true }).html), vm.pts ? ptActsHtml(vm.pts) : '']);
   if (sig === foldSig) return;
   foldSig = sig;
@@ -236,6 +259,7 @@ function layoutRows() {
   const spread = line && !vm.message && (multi || C.lw > 0 || tight);
   B.classList.toggle('wide', line && (C.lw > 0 || tight));
   win.style.minWidth = line && foldMin ? `${foldMin}px` : '';
+  win.style.setProperty('--fold', win.style.minWidth || '0px');
   win.style.width = line && C.lw ? `${Math.min(C.lw, limit)}px` : '';
   if (!spread) { for (const e of all) if (!(line && C.w[e.dataset.sec] && !fold[e.dataset.sec])) e.style.flex = ''; return; }
   // Cran normal : les astuces sont mesurees entieres, c'est la largeur trouvee qui decidera combien en montrer.
@@ -252,10 +276,17 @@ function layoutRows() {
   // Une section reduite a son icone garde sa largeur, comme celles que le joueur a reglees a la main.
   const fixed = shown.map((e) => (!!C.w[e.dataset.sec] && !fold[e.dataset.sec]) || e.classList.contains('ico'));
   const rigid = shown.map((e) => RIGID.includes(e.dataset.sec) || e.dataset.d === 'compact');
-  const bases = rowLayout(widths, { rows: multi ? C.rows : 1, avail, wants, fixed, rigid, mins });
+  const bases = rowLayout(widths, { rows: multi ? C.rows : 1, avail, wants, fixed, rigid, mins, icons: shown.map((e) => e.classList.contains('ico')) });
   // La base decide du retour a la ligne ; l'etirement ne fait que combler le dernier pixel.
   shown.forEach((e, i) => { if (bases[i] !== null) e.style.flex = `${Math.max(1, Math.round(bases[i]))} 1 ${bases[i]}px`; });
   if (tips) hiddenTips = fitTips(win, vm, !!C.scroll);
+}
+
+/** A ne pas rater, en barre etendue : chaque element prend la part que le joueur lui a donnee (sinon, sa taille et le reste partage). */
+function partItems() {
+  const its = [...sec('miss').querySelectorAll('.it')];
+  const parts = partage(C.w, its.length);
+  its.forEach((e, i) => { e.style.flex = parts ? `${parts[i]} 1 0px` : ''; });
 }
 
 // ---------- texte trop long : defilement doux ----------
@@ -280,7 +311,7 @@ function fit() {
   requestAnimationFrame(() => {
     fitQueued = false;
     const r = document.getElementById('desk').getBoundingClientRect();
-    invoke('fit_window', { width: Math.ceil(r.width), height: Math.ceil(r.height) });
+    invoke('fit_window', { width: Math.ceil(r.width), height: Math.ceil(r.height), over });
   });
 }
 // On ne redessine que si la taille a vraiment change : redessiner remet le defilement au debut.
@@ -292,7 +323,7 @@ function onResize() {
   if (size === lastSize) return;
   lastSize = size;
   fit();
-  if (C?.mode === 'line') draw();
+  if (C?.mode === 'line') draw(); else if (C) cadrePose();
 }
 new ResizeObserver(onResize).observe(win);
 new ResizeObserver(onResize).observe(sec('miss'));
@@ -319,6 +350,7 @@ function openPopup(kind, anchorEl, payload) {
   handle.classList.toggle('show', kind === 'tuto');
   const w = rectOf(win);
   const a = rectOf(anchorEl);
+  if (over[1] || over[3]) { w.y -= 8; w.h += 16; } // la fenetre annexe s'ouvre au-dela des ornements
   if (!inTauri) devBubble(a, w, kind === 'bubble' ? payload.html : null);
   // Refuse : les reglages sont ouverts depuis un autre panneau, et ne se ferment que par le joueur.
   Promise.resolve(invoke('show_popup', { kind, anchor: { x: a.x, y: w.y, w: a.w, h: w.h }, up: popUp(C), payload: payload || null }))
@@ -606,11 +638,41 @@ for (const n of RESIZABLE) {
   e.appendChild(g);
   grip(g, () => e.getBoundingClientRect().width, (w, dx) => { if (C.mode === 'line') C.w[n] = clamp(w + dx, n === 'zone' ? C.fs * 3.6 : 60, 1200); }, () => { delete C.w[n]; });
 }
+// Le trait entre deux elements « A ne pas rater » : l'un s'elargit, l'autre cede. Double-clic : partage automatique.
+// (les elements sont recrees a chaque affichage : c'est leur section, elle toujours la, qui ecoute)
+const missSec = sec('miss');
+const trait = (e) => (C && !C.lock && e.target.closest('.isep')) || null;
+missSec.addEventListener('click', (e) => { if (e.target.closest('.isep')) e.stopPropagation(); }, true);
+let dernierAppui = 0; // deux appuis rapproches : le suivi de la souris cache le double-clic de la page
+missSec.addEventListener('pointerdown', (e) => {
+  const g = trait(e);
+  if (!g || e.button !== 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  closeLight();
+  const double = e.timeStamp - dernierAppui < 400;
+  dernierAppui = double ? 0 : e.timeStamp;
+  if (double) { partage(C.w, missSec.querySelectorAll('.it').length, null); apply(); save(); return; }
+  const i = Number(g.dataset.i);
+  const tailles = [...missSec.querySelectorAll('.it')].map((x) => { const cs = getComputedStyle(x); return x.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight); });
+  const deux = tailles[i - 1] + tailles[i];
+  const min = Math.min(C.fs * 4, deux / 2);
+  let bouge = false;
+  track(e, 'track', (dx) => {
+    if (!bouge && Math.abs(dx) < 2) return; // un clic ou un double-clic ne fige pas le partage
+    bouge = true;
+    dernierAppui = 0;
+    const avant = Math.max(min, Math.min(deux - min, tailles[i - 1] + dx));
+    partage(C.w, tailles.length, tailles.map((v, k) => (k === i - 1 ? avant : k === i ? deux - avant : v)));
+    partItems();
+  }, () => { if (bouge) { apply(); save(); } }, missSec);
+});
 const W = () => win.getBoundingClientRect();
 function resizeTo(r, dx, dy, doW, doH) {
   // En ligne, la hauteur regle la taille du texte, partagee entre les lignes affichees.
-  const rows = C.mode === 'line' ? Math.max(1, Math.round(r.height / lineHeight(C.fs, dens()))) : 1;
-  const s = clampSize(C.mode, r.width + dx, r.height + dy, C.fs, rows, dens());
+  const rows = C.mode === 'line' ? Math.max(1, Math.round((r.height - artH) / lineHeight(C.fs, dens()))) : 1;
+  const s = clampSize(C.mode, r.width + dx, r.height + dy - (C.mode === 'line' ? artH : 0), C.fs, rows, dens());
+  s.w = Math.max(s.w, parseFloat(win.style.getPropertyValue('--art-min')) || 0); // les ornements gardent leur taille : la fenetre s'arrete la
   if (C.mode === 'line') { if (doW) C.lw = s.w; if (doH) C.fs = s.fs; } else { if (doW) C.pw = s.w; if (doH) C.ph = s.h; }
 }
 grip(win.querySelector('.grip.e'), W, (r, dx) => resizeTo(r, dx, 0, true, false), () => { C.lw = 0; C.pw = 420; });

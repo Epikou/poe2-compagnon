@@ -1,6 +1,7 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
 // L'apparence, calculee sans ecran : themes, fonds, cadres, ornements et couleurs de l'utilisateur.
 // Reference : docs/design/charte.md. Les couleurs des themes sont aussi dans css/jetons.css (un test verifie l'accord).
+import { moulure } from './cadre.js';
 // Toutes les images viennent de ui/public/art (CC0 / domaine public, voir art/CREDITS.md).
 
 /** Les douze textures de art/fonds, dans l'ordre de la grille du menu. */
@@ -21,7 +22,10 @@ export const FRAMES = {
   enluminure: { slice: '42', w: '17px', wmin: '15px', rep: 'round', pad: 19, mpad: 17, ts: 1 },
   'fer-forge': { slice: '100 86 100 86', w: '48px 41px', wmin: '44px 38px', rep: 'stretch', pad: 14, mpad: 12, ts: 1, tw: '29px 25px' },
 };
-export const FRAME_NAMES = ['none', ...Object.keys(FRAMES)];
+/** Le cadre artistique : des images sculptees, posees piece par piece (cadre.js). */
+export const ART = 'artistique';
+export const FRAME_NAMES = ['none', ...Object.keys(FRAMES), ART];
+export const artCadre = (nom) => artUrl(`cadre-artistique/${nom}.webp`);
 
 /**
  * Le texte secondaire est un peu plus clair que dans la charte (reliquaire, vaal, wraeclast, exile) : mesure a l'ecran,
@@ -325,13 +329,15 @@ export function look(settings, opts = {}) {
   vars['--tex-voile'] = `${Math.round(p.voile * 100)}%`;
   vars['--texo'] = String(o);
 
-  const frame = !plainDecor && FRAMES[C.frame] ? C.frame : 'none';
+  const frame = !plainDecor && FRAME_NAMES.includes(C.frame) ? C.frame : 'none';
   const f = FRAMES[frame];
-  vars['--cadre'] = f ? artUrl(`cadres/cadre-${frame}.svg`) : 'none';
+  const art = frame === ART;
+  // artistique : ici seul le bord de pierre, pour les fenetres sans ornement (reglages, recit) ; les autres le posent elles-memes
+  vars['--cadre'] = art ? artCadre(moulure(C)) : f ? artUrl(`cadres/cadre-${frame}.svg`) : 'none';
   vars['--cadre-slice'] = f ? f.slice : '0';
   vars['--cadre-w'] = f ? (opts.menu ? f.wmin : f.w) : '0px';
   vars['--cadre-rep'] = f ? f.rep : 'stretch';
-  vars['--cadre-pad'] = `${f ? (opts.menu ? f.mpad : f.pad) : 0}px`;
+  vars['--cadre-pad'] = `${art ? 13 : f ? (opts.menu ? f.mpad : f.pad) : 0}px`;
 
   vars['--orn-sep'] = th.sep ? artUrl(`ornements/${th.sep}.svg`) : 'none';
   vars['--orn-sep-h'] = th.sep ? `${Math.round((150 / th.sepR) * 10) / 10}px` : '1px';

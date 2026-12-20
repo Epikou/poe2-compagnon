@@ -61,7 +61,7 @@ function cadre(id, src, w, h) {
   c.innerHTML = `<div class="num">${id === 'aide' ? ICO : ''}</div><div class="coin"></div><div class="taille"></div>`;
   c.onpointerdown = (ev) => prend(ev, id, ev.target.className === 'coin');
   $('#zone').append(f, c);
-  return { f, c, x: 0, y: 0, w: 0, h: 0, vu: false, neuf: false };
+  return { f, c, x: 0, y: 0, w: 0, h: 0, over: [0, 0, 0, 0], vu: false, neuf: false };
 }
 function enleve(o) { ecoutes.delete(o.f.contentWindow); o.f.remove(); o.c.remove(); }
 function fenetres() {
@@ -91,7 +91,8 @@ function place(id) {
   if (tire?.id === id) Object.assign(o, { x: tire.x, y: tire.y });
   else if (id === 'aide') Object.assign(o, placeAide(e.S, moment, o, D.screen, D.scale));
   else Object.assign(o, placeCss(de(id), o, D.screen, D.scale) || placeLibre(o, occupes(id), ecran));
-  Object.assign(o.f.style, { left: `${o.x}px`, top: `${o.y}px`, width: `${o.w}px`, height: `${o.h}px`, visibility: 'visible' });
+  const v = o.over; // les ornements depassent : la page est plus grande que la place du panneau
+  Object.assign(o.f.style, { left: `${o.x - v[0]}px`, top: `${o.y - v[1]}px`, width: `${o.w + v[0] + v[2]}px`, height: `${o.h + v[1] + v[3]}px`, visibility: 'visible' });
   Object.assign(o.c.style, { left: `${o.x + MARGE}px`, top: `${o.y + MARGE}px`, width: `${Math.max(16, o.w - 2 * MARGE)}px`, height: `${Math.max(16, o.h - 2 * MARGE)}px` });
   o.c.querySelector('.taille').textContent = `${o.w} × ${o.h}`;
 }
@@ -134,11 +135,11 @@ const CMD = {
     fenetres(); diffuse(); etatBarre();
     return copie(e.S);
   },
-  fit_window(w, { width, height }) {
+  fit_window(w, { width, height, over = [0, 0, 0, 0] }) {
     const id = w === AIDE?.f.contentWindow ? 'aide' : idDe(w);
     const o = id == null ? null : O(id);
     if (!o || !(width > 1 && height > 1)) return;
-    Object.assign(o, { w: width, h: height, vu: true });
+    Object.assign(o, { w: width - over[0] - over[2], h: height - over[1] - over[3], over, vu: true });
     // Panneau qu'on vient d'ajouter : sa vraie taille est connue, il prend le premier endroit libre.
     if (o.neuf) { o.neuf = false; note(id, placeLibre(o, occupes(id), ecran)); if (fiche) fiche.at = null; }
     place(id);
@@ -546,7 +547,7 @@ if (!inTauri) {
   const q = new URLSearchParams(location.search);
   const scale = Number(q.get('scale')) || 1;
   const secs = (...on) => Object.fromEntries(DEFAULTS.order.map((n) => [n, on.includes(n)]));
-  const settings = { ...copie(DEFAULTS), lang: q.get('lang') || 'fr', theme: q.get('theme') || 'exile', bg: 'ardoise', input: 'pad', place: 'map', secs: secs('zone', 'miss', 'adv'), x: 400, y: Math.round(innerHeight * scale) - 90, rw: 600, rh: 40, vanchor: 'bottom' };
+  const settings = { ...copie(DEFAULTS), lang: q.get('lang') || 'fr', theme: q.get('theme') || 'exile', frame: q.get('frame') || DEFAULTS.frame, bg: 'ardoise', input: 'pad', place: 'map', secs: secs('zone', 'miss', 'adv'), x: 400, y: Math.round(innerHeight * scale) - 90, rw: 600, rh: 40, vanchor: 'bottom' };
   settings.panels = [{ ...addPanel({ ...settings, panels: [] }).panels[0], secs: secs('pts', 'asc'), x: 40, y: 300, rw: 308, rh: 200 }];
   ouvre({ settings, place: 'map', pad: true, kind: q.get('kind') || 'xbox', screen: { x: 0, y: 0, w: Math.round(innerWidth * scale), h: Math.round(innerHeight * scale) }, scale, id: 0 });
 }

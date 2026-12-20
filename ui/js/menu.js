@@ -3,7 +3,8 @@
 // Tout ce qui se calcule sans ecran (structure, chemins, libelles, repartition des sections) est ici, pour etre teste.
 // Chaque entree : [type, ...]. Les libelles sont des cles de traduction.
 import { view, setIn, panelIds } from './panels.js';
-import { THEME, BGS, FRAME_NAMES, themeOf, onAccent } from './look.js';
+import { THEME, BGS, FRAME_NAMES, ART, themeOf, onAccent } from './look.js';
+import { CHOIX } from './cadre.js';
 import { PRESETS } from './presets.js';
 import { PAD_KEYS } from './pad.js';
 import { speaks } from './voice.js';
@@ -64,6 +65,10 @@ export const VOICE_LANGS = [['auto', 'opt.auto'], ['fr', 'vlang.fr'], ['us', 'vl
 /** Reglages de la voix : grises dans une langue sans lecture. */
 const F = (it) => Object.assign(it, { voix: true });
 const sobre = (v) => v.theme === 'sobre';
+/** Reglages du cadre artistique : montres seulement quand c'est le cadre choisi. */
+const artOn = (v) => v.frame === ART && !sobre(v);
+const R = (it) => Object.assign(it, { si: artOn });
+const ART_LIGNES = CHOIX.map(([k, vals]) => R(['seg', k, vals.map((v) => [v, `art.${v}`]), `opt.${k}`]));
 
 /** Taille et place d'origine : panneau principal, puis panneau supplementaire. */
 export const LAYOUT_DEFAULTS = { w: {}, pw: 420, ph: 0, lw: 0, x: null, y: null };
@@ -113,7 +118,7 @@ export const MENU = [
     D(['range', 'texo', 'opt.texo', 10, 100, 5, '%'], (v) => v.bg === 'none' || sobre(v), 'why.texo'),
     // « Transparence » : l'inverse de l'opacite enregistree (alpha 100 = 0 % de transparence).
     Object.assign(['range', 'alpha', 'opt.alpha', 0, 80, 5, '%'], { inv: 100 }),
-    ['h', 'h.frame'], D(['frames'], sobre, 'why.sobre'), ['hint', 'frame.hint'],
+    ['h', 'h.frame'], D(['frames'], sobre, 'why.sobre'), ...ART_LIGNES.slice(0, 4), R(['artinv']), ...ART_LIGNES.slice(4), ['hint', 'frame.hint'],
     ['h', 'h.colors'], ['color', 'accent', 'opt.accent', 'opt.accent.sub'],
     ...COLORS.map((c) => ['color', c, `opt.${c}`, `opt.${c}.sub`]),
     ['color', 'plain', 'opt.window', 'opt.window.sub'],
@@ -194,7 +199,7 @@ const PATHS = {
   seg: (it) => [it[1]], sw: (it) => [it[1]], range: (it) => [it[1]], color: (it) => [it[1]],
   presets: () => ['panels', 'dens', 'mode', 'secs'], delpanel: () => ['panels'], dir: () => ['pdir', 'pop', 'vanchor'], contenus: () => ['secs', 'order'], anchor: () => ['anchor'],
   voixquoi: () => ['voff', 'vahead', ...VOIX.flatMap(([cat]) => [cat, `vrep.${cat}`])],
-  themes: () => ['theme', 'bg', 'frame', 'accent', 'plain'], bgs: () => ['bg'], frames: () => ['frame'], flags: () => ['lang'], vvol: () => ['vvol'],
+  themes: () => ['theme', 'bg', 'frame', 'accent', 'plain'], bgs: () => ['bg'], frames: () => ['frame'], artinv: () => ['artHaut', 'artBas'], flags: () => ['lang'], vvol: () => ['vvol'],
   evtable: () => EVENTS.flatMap((k) => [`ev.${k}`, `evs.${k}`]),
 };
 const KEYS = {
@@ -214,6 +219,7 @@ const KEYS = {
   anchor: () => [...Object.values(ANCHOR_LABELS), 'anchor.hint'],
   themes: () => THEMES.flatMap(([v]) => [`theme.${v}`, `theme.${v}.sub`]),
   bgs: () => BGS.map((b) => `bg.${b}`),
+  artinv: () => ['art.inv'],
   frames: () => FRAME_NAMES.map((f) => `frame.${f}`),
   evtable: () => [...EVENTS.map((k) => `ev.${k}`), ...EVO.map((o) => o[1]), ...EVS.map((s) => `snd.${s}`), 'col.event', 'col.screen', 'col.sound', 'snd.play', 'why.nosound'],
   vvol: () => ['opt.vvol', 'voice.sample'],
