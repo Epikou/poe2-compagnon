@@ -118,6 +118,7 @@ pub fn resolve_build(store: &Store, data: &Path, legacy: &Path, name: &str, clas
 /// Reglages qui restent ceux de l'application, quel que soit le personnage.
 pub fn keep_app_wide(target: &mut Settings, from: &Settings) {
     target.lang = from.lang.clone();
+    target.vlang = from.vlang.clone();
     target.tuto = from.tuto;
     target.advanced = from.advanced;
     target.log_path = from.log_path.clone();

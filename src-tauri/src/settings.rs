@@ -112,6 +112,8 @@ pub struct Settings {
     /// Lecture a voix haute : generale, volume, puis par type de texte.
     pub voice: bool,
     pub vvol: u32,
+    /// Langue de la voix : « auto » suit celle de l'application.
+    pub vlang: String,
     pub vstory: bool,
     pub vtown: bool,
     pub vbonus: bool,
@@ -181,7 +183,7 @@ fn defaults() -> Value {
         "x": null, "y": null, "rw": null, "rh": null,
         "hgame": "compact", "hctl": "normal", "hmode": "line", "hsym": "auto", "hfs": 15, "hx": null, "hy": null, "hrw": null, "hrh": null, "gx": null, "gy": null, "grw": null, "grh": null, "pickstart": true,
         "mx": null, "my": null, "tuto": false, "advanced": false,
-        "accent": "", "cTitle": "", "cLevel": "", "cPlay": "", "cTime": "", "cMore": "", "voice": true, "vvol": 80, "vstory": true, "vtown": true, "vbonus": true, "vadvice": true, "vbuild": true, "svol": 70,
+        "accent": "", "cTitle": "", "cLevel": "", "cPlay": "", "cTime": "", "cMore": "", "voice": true, "vvol": 80, "vlang": "auto", "vstory": true, "vtown": true, "vbonus": true, "vadvice": true, "vbuild": true, "svol": 70,
         "when": {"zone": "both", "miss": "both", "build": "both", "pts": "both", "adv": "both", "lore": "both", "time": "both", "skills": "town"},
         "panels": [], "perInput": true, "input": "new", "alt": null
     })
@@ -199,6 +201,7 @@ fn choices(key: &str) -> Option<&'static [&'static str]> {
         "mode" | "hmode" => &["line", "panel"],
         "hgame" | "hctl" => &["off", "compact", "normal", "full"],
         "hsym" => &["auto", "ps", "xbox"],
+        "vlang" => &["auto", "fr", "us"],
         "theme" => &["reliquaire", "givre", "vaal", "sobre", "wraeclast", "exile"],
         "bg" => &["none", "pierre", "ardoise", "obsidienne", "muraille", "cuir", "parchemin", "fer", "fer-rouille", "bois-noirci", "damas", "damas-cramoisi", "brocart"],
         "frame" => &["none", "gothique", "volute", "rinceaux", "tresse", "enluminure", "fer-forge"],
@@ -537,7 +540,9 @@ mod tests {
         assert!(!s.tuto && !s.advanced && s.mx.is_none() && s.my.is_none());
         assert!(EVENTS.iter().all(|e| s.evs[*e] == "none"));
         assert!(s.voice && s.vstory && s.vtown && s.vbonus && s.vadvice && s.vbuild && s.panels.is_empty());
-        assert_eq!((s.vvol, s.svol, s.accent.as_str()), (80, 70, ""));
+        assert_eq!((s.vvol, s.svol, s.accent.as_str(), s.vlang.as_str()), (80, 70, "", "auto"));
+        assert_eq!(merge_with_defaults(json!({"vlang":"us"})).vlang, "us");
+        assert_eq!(merge_with_defaults(json!({"vlang":"klingon"})).vlang, "auto");
     }
 
     #[test]

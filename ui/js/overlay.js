@@ -9,7 +9,7 @@ import { applyLook } from './look.js';
 import { clampSize, rowsWidth, rowsWant, rowLayout, foldPlan, barLimit, stackClasses, isDrag, lineHeight, densOf, panelCols, expandStep, popUp, DENS } from './layout.js';
 import { startMarquee } from './marquee.js';
 import { view, store } from './panels.js';
-import { tellNews, speak, speaks, loadVoice, stopVoice, hasStory, hostVoice } from './voice.js';
+import { tellNews, speak, speaks, voiceLang, loadVoice, stopVoice, hasStory, hostVoice } from './voice.js';
 import { broadcast } from './bridge.js';
 import { padFlat, padStart, padNext, padKeep, padIndex } from './pad.js';
 
@@ -604,7 +604,7 @@ listen('snapshot', (e) => {
   if (PANEL === 0 && C) tellNews(snap, C);
   draw();
 });
-listen('settings-changed', (e) => { ALL = e.payload; C = view(ALL, PANEL); if (PANEL === 0) { if (!C.voice || !speaks(C)) stopVoice(); hasStory(snap, C).then((has) => sayVoice({ has })); } apply(); });
+listen('settings-changed', (e) => { const before = voiceLang(C); ALL = e.payload; C = view(ALL, PANEL); if (PANEL === 0) { if (!C.voice || !speaks(C) || before !== voiceLang(C)) stopVoice(); hasStory(snap, C).then((has) => sayVoice({ has })); } apply(); });
 listen('update-available', () => handle.classList.add('dot'));
 listen('alerts', (e) => {
   if (!C) return; // alerte arrivee avant les reglages (panneau tout juste cree)

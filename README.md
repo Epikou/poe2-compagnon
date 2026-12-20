@@ -25,7 +25,7 @@ Le Compagnon POE2 s'affiche par-dessus **Path of Exile 2** et te dit l'essentiel
 | **Palier de build** | La compétence à prendre, dès que ton niveau le permet. Un clic sur ✓ passe à la suivante. |
 | **Points passifs** | Le prochain point à placer, dans l'ordre de ton build. |
 | **Conseil** | Un mot quand tu meurs souvent au même endroit ou que tu avances trop vite. |
-| **Récit** | L'histoire des actes 1 à 4, racontée au fil de tes pas et **lue à voix haute** (en français). Rien n'est dévoilé à l'avance. |
+| **Récit** | L'histoire des actes 1 à 4, racontée au fil de tes pas et **lue à voix haute**, en français ou en anglais. Rien n'est dévoilé à l'avance. |
 
 ## À ton goût
 
@@ -81,14 +81,14 @@ Comme le journal ne dit pas tout, c'est toi qui indiques le personnage que tu jo
 
 - Les noms de compétences et de points passifs sont en anglais.
 - Le récit et les repères s'arrêtent à l'acte 4 pour l'instant.
-- La voix n'existe qu'en français.
+- La voix existe en français et en anglais, pas en espagnol.
 - Les builds fournis pour le Mercenaire et la Chasseresse n'ont pas d'ordre de points passifs.
 
 Un problème, une idée ? [Ouvre un ticket](https://github.com/Epikou/poe2-compagnon/issues).
 
 ## English
 
-**Compagnon POE2** is a Windows overlay for Path of Exile 2. It shows your level against the zone, what not to miss in acts 1 to 4, your next build step and passive point, and the story so far. The interface is available in English, French and Spanish; the voice-over is French only.
+**Compagnon POE2** is a Windows overlay for Path of Exile 2. It shows your level against the zone, what not to miss in acts 1 to 4, your next build step and passive point, and the story so far. The interface is available in English, French and Spanish; the story is read aloud in English or French.
 
 It only reads the game's `Client.txt` log, read-only. It never reads game memory, changes game files or sends input to the game.
 

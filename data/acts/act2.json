@@ -6,12 +6,15 @@
    "tips": [],
    "chapter": {
     "title": {
+     "us": "Eastward",
      "fr": "Vers l'est"
     },
     "short": {
+     "us": "Oriana fled east with the Seed; you follow her trail.",
      "fr": "Oriana a fui vers l'est avec la Graine ; tu suis sa piste."
     },
     "long": {
+     "us": "Geonor is dead, but Ogham is not saved. Countess Oriana abandoned him in the middle of the fight, and fled with the Seed. The trail leads east, to the plains of the Vastiri. The Hooded One travels with you. He is counting on the Maraketh, a people of caravans who do not take honour lightly. One of their caravans has stopped on the road.",
      "fr": "Géonor est mort, mais Ogham n'est pas sauvé. La comtesse Oriana l'a abandonné en plein combat et s'est enfuie avec la Graine. La piste mène vers l'est, aux plaines du Vastiri. L'Encapuchonné voyage avec toi. Il compte sur les Maraketh, un peuple de caravanes qui ne plaisante pas avec l'honneur. L'une d'elles est arrêtée sur la route."
     }
    }
@@ -57,12 +60,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Quarry",
      "fr": "La carrière"
     },
     "short": {
+     "us": "The Ardura caravan took you aboard; the first lead is this quarry.",
      "fr": "La caravane des Arduras t'a pris à bord ; première piste, cette carrière."
     },
     "long": {
+     "us": "You cleared the road, and the Ardura caravan made room for you aboard. Sekhema Asala leads it. Her people swore to contain the Corruption wherever it returns, and it has returned: the dead rise, and the beasts are changing. Oriana has found allies in the desert. The first lead is this quarry, held by the Faridun.",
      "fr": "Tu as dégagé la route, et la caravane des Arduras t'a fait une place à bord. La Sekhema Asala la dirige. Son peuple a juré de contenir la Corruption partout où elle reparaît, et elle est revenue : les morts se lèvent, les bêtes changent. Oriana s'est trouvé des alliés dans le désert. La première piste est cette carrière, aux mains des Faridun."
     }
    }
@@ -71,12 +77,15 @@
    "tips": [],
    "chapter": {
     "title": {
+     "us": "The Mine",
      "fr": "La mine"
     },
     "short": {
+     "us": "The tunnels of the mine go deeper, and the Faridun are hiding something there.",
      "fr": "Les galeries de la mine descendent plus bas, et les Faridun y cachent quelque chose."
     },
     "long": {
+     "us": "The Faridun are the children the Maraketh abandoned to the desert. They survived, and they have not forgiven. In their quarry, sickness is everywhere, and the work has never stopped. The tunnels go deeper still. What the Faridun keep down there, no one outside knows.",
      "fr": "Les Faridun sont les enfants que les Maraketh abandonnaient au désert. Ils ont survécu, et ils n'ont pas pardonné. Dans leur carrière, la maladie est partout et le travail n'a jamais cessé. Les galeries descendent plus bas encore. Ce que les Faridun y gardent, personne au-dehors ne le sait."
     }
    }
@@ -85,12 +94,15 @@
    "tips": [],
    "chapter": {
     "title": {
+     "us": "The Gates",
      "fr": "Les Portes"
     },
     "short": {
+     "us": "Asala wants to stop the Faridun before Deshar; first you must pass these gates.",
      "fr": "Asala veut arrêter les Faridun avant Deshar ; il faut passer ces portes."
     },
     "long": {
+     "us": "In the mine, you freed Risu, a Faridun locked away by her own people. She says a foreign countess raised their old leader, Jamanra, from the dead, and brought them the Beast. They feed it with the honoured dead of the Maraketh. Asala wants to stop them before they defile Deshar, the city of the departed. First, you must pass these gates.",
      "fr": "Dans la mine, tu as libéré Risu, une Faridun enfermée par les siens. Elle dit qu'une comtesse étrangère a relevé leur ancien meneur, Jamanra, et leur a amené la Bête. Ils la nourrissent avec les morts honorés des Maraketh. Asala veut les arrêter avant qu'ils ne souillent Deshar, la cité des défunts. Il faut d'abord passer ces portes."
     }
    }
@@ -99,12 +111,15 @@
    "tips": [],
    "chapter": {
     "title": {
+     "us": "The Gates",
      "fr": "Les Portes"
     },
     "short": {
+     "us": "Asala wants to stop the Faridun before Deshar; first you must pass these gates.",
      "fr": "Asala veut arrêter les Faridun avant Deshar ; il faut passer ces portes."
     },
     "long": {
+     "us": "In the mine, you freed Risu, a Faridun locked away by her own people. She says a foreign countess raised their old leader, Jamanra, from the dead, and brought them the Beast. They feed it with the honoured dead of the Maraketh. Asala wants to stop them before they defile Deshar, the city of the departed. First, you must pass these gates.",
      "fr": "Dans la mine, tu as libéré Risu, une Faridun enfermée par les siens. Elle dit qu'une comtesse étrangère a relevé leur ancien meneur, Jamanra, et leur a amené la Bête. Ils la nourrissent avec les morts honorés des Maraketh. Asala veut les arrêter avant qu'ils ne souillent Deshar, la cité des défunts. Il faut d'abord passer ces portes."
     }
    }
@@ -132,12 +147,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Passage",
      "fr": "Le passage"
     },
     "short": {
+     "us": "The Gates are shut: Risu offers a secret passage.",
      "fr": "Les Portes sont closes : Risu propose un passage secret."
     },
     "long": {
+     "us": "The Halani Gates are shut, and they will not be taken head-on. Risu has offered another way. Long ago, a woman named Balbala betrayed the Maraketh by using this passage. The Faridun have handed down its secret for generations. Asala is wary. If Risu is lying, you will know it before anyone else.",
      "fr": "Les Portes d'Halani sont closes, et on ne les prendra pas de front. Risu a proposé un autre chemin. Autrefois, une femme nommée Balbala a trahi les Maraketh en empruntant ce passage. Les Faridun s'en transmettent le secret depuis des générations. Asala se méfie. Si Risu ment, tu le sauras avant tout le monde."
     }
    }
@@ -183,12 +201,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Tusks of Ekbab",
      "fr": "Les défenses d'Ekbab"
     },
     "short": {
+     "us": "To remake the Horn of the Vastiri, you need the tusks of Ekbab.",
      "fr": "Pour refaire le Cor du Vastiri, il faut les défenses d'Ekbab."
     },
     "long": {
+     "us": "Jamanra has taken refuge behind a storm that no one can cross. Zarka, the storyteller, knows a remedy: the Horn of the Vastiri, which once commanded the winds. It must be made anew. For that, she asks for the tusks of a mastodon, those of Ekbab, the mount of a heroine of legend. The giants have always come here to die.",
      "fr": "Jamanra s'est réfugié derrière une tempête que nul ne peut traverser. Zarka, la conteuse, connaît un remède : le Cor du Vastiri, qui commandait aux vents. Il faut le refaire. Pour cela, elle demande des défenses de mastodonte, celles d'Ekbab, la monture d'une héroïne de légende. Les géants viennent mourir ici depuis toujours."
     }
    }
@@ -216,12 +237,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Pits",
      "fr": "Les fosses"
     },
     "short": {
+     "us": "The tusks of Ekbab lie at the bottom of these pits.",
      "fr": "Les défenses d'Ekbab reposent au fond de ces fosses."
     },
     "long": {
+     "us": "The Lost-men live among the bones, and they let no one through. You crossed their land in spite of them. The remains of Ekbab lie at the bottom of these pits, with those of his whole herd. You need his tusks for the Horn. In this desert, the dead who are disturbed have learned to rise again.",
      "fr": "Les Hommes perdus vivent parmi les os, et ils ne laissent passer personne. Tu as franchi leurs terres malgré eux. Les restes d'Ekbab reposent au fond de ces fosses, avec ceux de tout son troupeau. Il te faut ses défenses pour le Cor. Dans ce désert, les morts qu'on dérange ont pris l'habitude de se relever."
     }
    }
@@ -285,12 +309,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The City of Waters",
      "fr": "La cité des eaux"
     },
     "short": {
+     "us": "The essence of water may be hidden in Keth, the old capital beneath the sand.",
      "fr": "L'essence de l'eau serait cachée à Keth, l'ancienne capitale ensablée."
     },
     "long": {
+     "us": "A storm protects Jamanra, and only the Horn of the Vastiri can scatter it. To remake it, Zarka needs the essence of water. She believes it is hidden in Keth. It was the capital of the Maraketh, a city of gardens and rivers. The sand has covered everything. The snakes have stayed.",
      "fr": "Une tempête protège Jamanra, et seul le Cor du Vastiri peut la dissiper. Pour le refaire, Zarka a besoin de l'essence de l'eau. Elle la croit cachée à Keth. C'était la capitale des Maraketh, une ville de jardins et de rivières. Le sable a tout recouvert. Les serpents sont restés."
     }
    }
@@ -336,12 +363,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "Beneath the Sand",
      "fr": "Sous le sable"
     },
     "short": {
+     "us": "Beneath the ruins of Keth, a whole city is still sleeping.",
      "fr": "Sous les ruines de Keth, une ville entière dort encore."
     },
     "long": {
+     "us": "Keth did not vanish, it sank. Beneath the ruins you have just crossed, there are still streets, squares, and houses closed for centuries. The shrine where the essence of water sleeps is deeper still. The people here never left their city.",
      "fr": "Keth n'a pas disparu, elle s'est enfoncée. Sous les ruines que tu viens de traverser, il reste des rues, des places, des maisons fermées depuis des siècles. Le sanctuaire où dort l'essence de l'eau est plus bas encore. Les habitants n'ont jamais quitté leur ville."
     }
    }
@@ -387,12 +417,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Shrine",
      "fr": "Le sanctuaire"
     },
     "short": {
+     "us": "The essence of water is here, and the altars are the way to it.",
      "fr": "L'essence de l'eau est là, et on l'atteint par les autels."
     },
     "long": {
+     "us": "You crossed the dead city to its places of worship. Zarka told you what she knew, and it is little: the essence of water is here, and the altars are the way to it. The tales of her people say no more. For a storyteller, that is strange. As if someone had chosen to forget.",
      "fr": "Tu as traversé la ville morte jusqu'à ses lieux de culte. Zarka t'a dit ce qu'elle savait, et c'est peu : l'essence de l'eau est là, et on l'atteint par les autels. Les récits de son peuple n'en disent pas plus. Pour une conteuse, c'est étrange. Comme si quelqu'un avait choisi d'oublier."
     }
    }
@@ -420,12 +453,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Giants",
      "fr": "Les géants"
     },
     "short": {
+     "us": "The first fire is kept in this valley; you are Asala's emissary.",
      "fr": "Le premier feu est gardé dans cette vallée ; tu es l'émissaire d'Asala."
     },
     "long": {
+     "us": "To remake the Horn and lift Jamanra's storm, you also need a fire, the very first one. It is kept in this valley. An old pact forbids Asala from coming to claim it. So you are her emissary, and she advised you not to linger. Here, the hills have faces.",
      "fr": "Pour refaire le Cor et lever la tempête de Jamanra, il faut aussi un feu, le tout premier. Il est gardé dans cette vallée. Un vieux pacte interdit à Asala de venir le réclamer. Tu es donc son émissaire, et elle t'a conseillé de ne pas t'attarder. Ici, les collines ont des visages."
     }
    }
@@ -453,12 +489,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Grotto",
      "fr": "La grotte"
     },
     "short": {
+     "us": "With three seals lit, the mountain opened on the fire you seek.",
      "fr": "Trois sceaux activés, la montagne s'est ouverte sur le feu que tu cherches."
     },
     "long": {
+     "us": "Three seals closed the heart of the valley. You woke them one after another, and the mountain opened. A race of giants lived in Wraeclast before mankind, and this is what remains of it. The fire Zarka asked you for burns in there. It is probably not alone.",
      "fr": "Trois sceaux fermaient le cœur de la vallée. Tu les as activés l'un après l'autre, et la montagne s'est ouverte. Une race de géants a vécu sur Wraeclast avant les hommes, et voici ce qu'il en reste. Le feu que Zarka t'a demandé brûle là-dedans. Il n'est sans doute pas seul."
     }
    }
@@ -504,12 +543,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The City of the Dead",
      "fr": "La cité des morts"
     },
     "short": {
+     "us": "The Horn brought down the storm: the road to Deshar is clear.",
      "fr": "Le Cor a fait tomber la tempête : la route de Deshar est libre."
     },
     "long": {
+     "us": "Zarka has put together the Horn of the Vastiri. She calls it imperfect, but it was enough: you sounded it, and the storm fell. The road to Deshar is clear. There, the Maraketh offer their dead to the sun, and the Faridun come to steal them to feed the Beast. Asala will strike from the side. You will climb through the tombs.",
      "fr": "Zarka a assemblé le Cor du Vastiri. Elle le dit imparfait, mais il a suffi : tu l'as fait sonner, et la tempête est tombée. La route de Deshar est libre. Les Maraketh y offrent leurs morts au soleil, et les Faridun viennent les voler pour nourrir la Bête. Asala les prendra de flanc. Toi, tu montes par les tombes."
     }
    }
@@ -537,12 +579,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "Mourning",
      "fr": "Le deuil"
     },
     "short": {
+     "us": "The Faridun have broken the peace of the path of the dead.",
      "fr": "Les Faridun ont rompu la paix du chemin des morts."
     },
     "long": {
+     "us": "The Maraketh have always climbed this path carrying their dead. You walk slowly here, and you carry no weapon. The Faridun have broken that peace. The departed no longer rest, and some of them bar the way to those who come to defend them. The towers are at the very top.",
      "fr": "Depuis toujours, les Maraketh montent ce chemin en portant leurs morts. On y marche lentement, et on n'y porte pas d'arme. Les Faridun ont rompu cette paix. Les défunts ne reposent plus, et certains barrent la route à ceux qui viennent les défendre. Les tours sont tout en haut."
     }
    }
@@ -570,12 +615,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Spires",
      "fr": "Les cimes"
     },
     "short": {
+     "us": "At the top of the necropolis, the Faridun steal the most honoured dead.",
      "fr": "Au sommet de la nécropole, les Faridun volent les morts les plus honorés."
     },
     "long": {
+     "us": "This is the top of the necropolis. It is here, closest to the sky, that the Maraketh lay those they honour most. So it is here that the Faridun come to help themselves. Every body they carry off makes the Beast stronger. It must end today.",
      "fr": "Voici le sommet de la nécropole. C'est ici, au plus près du ciel, que les Maraketh déposent ceux qu'ils honorent le plus. C'est donc ici que les Faridun viennent se servir. Chaque corps qu'ils emportent rend la Bête plus forte. Il faut que cela s'arrête aujourd'hui."
     }
    }
@@ -603,12 +651,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Dreadnought",
      "fr": "Le Cuirassé"
     },
     "short": {
+     "us": "You have just leapt aboard the war caravan of the Faridun.",
      "fr": "Tu viens de sauter à bord de la caravane de guerre des Faridun."
     },
     "long": {
+     "us": "Deshar has been taken back, but the Faridun are already on the march. Their war caravan is crossing the Vastiri. Risu saw it being built: it was meant to give her people a better life, and Jamanra made it a weapon. The Ardura caught up with it at full speed. You have just leapt aboard. Jamanra is ahead, and the Beast is with him.",
      "fr": "Deshar est reprise, mais les Faridun sont déjà en marche. Leur caravane de guerre traverse le Vastiri. Risu l'a vue naître : elle devait offrir une vie meilleure à son peuple, et Jamanra en a fait une arme. Les Arduras l'ont rattrapée en pleine course. Tu viens de sauter à bord. Jamanra est devant, et la Bête avec lui."
     }
    }

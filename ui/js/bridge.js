@@ -9,7 +9,7 @@ export const DEFAULTS = {
   ev: { zone: 'hl', level: 'flash', palier: 'hl', death: 'flash', under: 'hl', perm: 'hl', advice: 'hl', lore: 'hl' }, evs: { zone: 'none', level: 'none', palier: 'none', death: 'none', under: 'none', perm: 'none', advice: 'none', lore: 'none' }, hold: 12, toast: true, lang: 'us',
   anchor: 'left', vanchor: 'top', pop: 'up', lock: false, ontop: true, autohide: true, pdir: 'down', rows: 1, scroll: false, plain: '', gameonly: true, w: {}, pw: 420, ph: 0, lw: 0,
   logPath: null, journalPath: null, autoCheckUpdates: true, buildSource: 'default', x: null, y: null, rw: null, rh: null, hgame: 'compact', hctl: 'normal', hmode: 'line', hsym: 'auto', hfs: 15, hx: null, hy: null, hrw: null, hrh: null, gx: null, gy: null, grw: null, grh: null, pickstart: true, mx: null, my: null, tuto: false, advanced: false,
-  accent: '', cTitle: '', cLevel: '', cPlay: '', cTime: '', cMore: '', voice: true, vvol: 80, vstory: true, vtown: true, vbonus: true, vadvice: true, vbuild: true, svol: 70, perInput: true, input: 'new', alt: null, panels: [], dens: 'normal', peek: 6,
+  accent: '', cTitle: '', cLevel: '', cPlay: '', cTime: '', cMore: '', voice: true, vvol: 80, vlang: 'auto', vstory: true, vtown: true, vbonus: true, vadvice: true, vbuild: true, svol: 70, perInput: true, input: 'new', alt: null, panels: [], dens: 'normal', peek: 6,
   when: { zone: 'both', miss: 'both', build: 'both', pts: 'both', adv: 'both', lore: 'both', time: 'both', skills: 'town' },
 };
 

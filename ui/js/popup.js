@@ -8,7 +8,7 @@ import { sample, playTuto, onVoiceState, speaks, stopVoice, loadVoice, storyActs
 import { THEME, FRAMES, themeOf, themePatch, applyLook, look, artUrl } from './look.js';
 import { view, setIn, addPanel, addPanelWhy, removePanel, panelIds } from './panels.js';
 import { FLAGS, FLAG_NAMES, THEMES, BGS, FRAME_NAMES, LINKS, EVENTS, BAD_EVENTS, EVO, EVS, SECS, ANCHORS, ANCHOR_LABELS,
-  CHECK_ROWS, visibleMenu, disabledWhy, nextWhen, buildGaps, isNinja, sectionOwner, toggleSection, panelNumber, opensTo, openPatch, resetLayout, focusTarget } from './menu.js';
+  CHECK_ROWS, VOICE_LANGS, visibleMenu, disabledWhy, nextWhen, buildGaps, isNinja, sectionOwner, toggleSection, panelNumber, opensTo, openPatch, resetLayout, focusTarget } from './menu.js';
 import { moveSection } from './layout.js';
 import { PRESETS, presetOf, tryPreset, undoPreset } from './presets.js';
 import { TUTO_STEPS } from './tuto.js';
@@ -644,7 +644,7 @@ const BLOCKS = {
   // Ce que la voix sait faire dans la langue choisie. `always` : le dire aussi quand tout va bien (tutoriel).
   voicenote(it, always = false) {
     const p = el('p', 'hint vnote');
-    syncers.push(() => { const ok = C.lang === 'fr'; p.textContent = t(ok ? 'voice.ok' : 'voice.hint'); p.classList.toggle('warn', !ok); p.hidden = ok && !always; });
+    syncers.push(() => { const ok = speaks(C); p.textContent = t(ok ? 'voice.ok' : 'voice.hint'); p.classList.toggle('warn', !ok); p.hidden = ok && !always; });
     return p;
   },
   helpplace() {
@@ -825,8 +825,8 @@ function line(it) {
     input.setAttribute('aria-label', t(b));
     input.onchange = () => set(a, input.checked);
     row.append(label, ctl(input));
-    // La voix n'existe qu'en francais : ailleurs, son interrupteur se montre coupe (le choix du joueur est garde).
-    syncers.push(() => { input.checked = !!get(a) && !(it.fr && C.lang !== 'fr'); });
+    // Dans une langue sans lecture, son interrupteur se montre coupe (le choix du joueur est garde).
+    syncers.push(() => { input.checked = !!get(a) && !(it.voix && !speaks(C)); });
   } else if (type === 'range') {
     label.innerHTML = esc(t(b)) + (g ? `<small>${esc(t(g))}</small>` : '');
     const input = el('input');
@@ -851,7 +851,7 @@ function line(it) {
 function item(it) {
   const node = line(it);
   if (it.sub) node.classList.add('sub');
-  if (it.off || it.fr) syncers.push(() => {
+  if (it.off || it.voix) syncers.push(() => {
     const why = disabledWhy(it, V(), C);
     node.classList.toggle('dis', !!why);
     node.title = why ? t(why) : '';
@@ -963,15 +963,15 @@ const TUTO_BODY = {
   voice: () => {
     const box = el('div');
     const play = el('button', 'act go');
-    const fr = C.lang === 'fr';
     const label = (on) => { play.textContent = `${on ? '■' : '▶'} ${t(on ? 'tuto.voice.stop' : 'tuto.voice.play')}`; };
     label(false);
-    play.disabled = !fr;
+    syncers.push(() => { play.disabled = !speaks(C); });
     play.onclick = () => playTuto(C);
     onVoiceState((on) => label(on));
     const lore = el('div', 'bcard vlore');
     lore.innerHTML = `<i class="vplay"></i><small>${esc(t('tuto.voice.lore'))}</small>`;
-    box.append(play, BLOCKS.voicenote(null), item(Object.assign(['sw', 'voice', 'opt.voice'], { fr: true })), item(Object.assign(['vvol'], { fr: true, off: (v) => !v.voice, why: 'why.voice' })), lore);
+    box.append(play, BLOCKS.voicenote(null), item(Object.assign(['sw', 'voice', 'opt.voice'], { voix: true })),
+      item(Object.assign(['seg', 'vlang', VOICE_LANGS, 'opt.vlang', 'opt.vlang.sub'], { off: (v) => !v.voice, why: 'why.voice' })), item(Object.assign(['vvol'], { voix: true, off: (v) => !v.voice, why: 'why.voice' })), lore);
     return box;
   },
   menu: () => {

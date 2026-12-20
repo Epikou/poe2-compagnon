@@ -40,7 +40,10 @@ for f in sorted(glob.glob(os.path.join(ROOT, "data", "acts", "act*.json"))):
         if owner in have:
             zones[zid] = owner
 
-index = {"lang": lang, **({"tuto": "tuto"} if "tuto" in have else {}), "zones": zones, "villes": {}, "bonus": {}, "reste": {}, "conseils": {}, "annonces": {}}
+# Les langues completes : un dossier qui porte les memes lectures.
+root = os.path.dirname(out)
+langs = [d for d in sorted(os.listdir(root)) if os.path.isdir(os.path.join(root, d)) and have <= {f[:-4] for f in os.listdir(os.path.join(root, d))}]
+index = {"langs": langs, **({"tuto": "tuto"} if "tuto" in have else {}), "zones": zones, "villes": {}, "bonus": {}, "reste": {}, "conseils": {}, "annonces": {}}
 for name in sorted(have):
     if name.startswith("ville_"):
         index["villes"][name[6:]] = name

@@ -51,12 +51,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Kin",
      "fr": "La Marmaille"
     },
     "short": {
+     "us": "A weapon able to kill the Beast lies broken in pieces across these islands.",
      "fr": "Une arme capable de tuer la Bête est brisée en morceaux dans cet archipel."
     },
     "long": {
+     "us": "Doryani followed you into the present, and he found his city in ruins. He knows of a weapon that can kill the Beast, broken in pieces across these islands. Captain Makoru is taking you there. On this island live the Kin, creatures gone wild with rage. They tear sulphur from the mountain for a tyrant who, they say, never stops growing.",
      "fr": "Doryani t'a suivi dans le présent, et il a trouvé sa cité en ruine. Il connaît une arme capable de tuer la Bête, brisée en morceaux dans cet archipel. La capitaine Makoru t'y conduit. Sur cette île vit la Marmaille, des êtres devenus enragés. Ils arrachent du soufre à la montagne pour un tyran qui, dit-on, ne cesse de grandir."
     }
    }
@@ -84,12 +87,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Volcano",
      "fr": "Le volcan"
     },
     "short": {
+     "us": "If a piece of the weapon is here, the master of the Kin has it.",
      "fr": "Si un morceau de l'arme est ici, le maître de la Marmaille le garde."
     },
     "long": {
+     "us": "The tunnels sink into the mountain, and the Kin dig there without rest. Something is stirring them up, down below. They fear their master as much as they serve him. If a piece of the weapon is on this island, it is with him. You must go down to him.",
      "fr": "Les galeries s'enfoncent dans la montagne, et la Marmaille y creuse sans repos. Quelque chose les excite, là-dessous. Ils craignent leur maître autant qu'ils le servent. Si un morceau de l'arme se trouve sur cette île, il est auprès de lui. Il faut descendre jusqu'à lui."
     }
    }
@@ -130,12 +136,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Mist",
      "fr": "La brume"
     },
     "short": {
+     "us": "An island hidden in the mist draws ships onto its reefs.",
      "fr": "Une île cachée dans la brume attire les navires sur ses récifs."
     },
     "long": {
+     "us": "The Karui say that an island hides in the mist. It draws ships onto its reefs, and their crews never come home. Makoru agreed to take you there, but she warned you: the ship might never leave again. Wrecks cover the shore. In the fog, voices are calling.",
      "fr": "Les Karuis racontent qu'une île se cache dans la brume. Elle attire les navires sur ses récifs, et leurs équipages ne rentrent pas. Makoru a accepté de t'y mener, mais elle t'a prévenu : le navire pourrait ne jamais repartir. Des épaves couvrent la côte. Dans le brouillard, des voix appellent."
     }
    }
@@ -163,12 +172,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "Journey's End",
      "fr": "La fin du voyage"
     },
     "short": {
+     "us": "You followed the shore from wreck to wreck; someone lives here.",
      "fr": "Tu as suivi la côte d'épave en épave ; quelqu'un vit ici."
     },
     "long": {
+     "us": "You followed the shore, from wreck to wreck. The voices fall silent when you come near, and begin again behind you. The mist shows things that are not there. And yet, someone lives here: there are tracks, and they are recent. The sailors' maps end at this place.",
      "fr": "Tu as suivi la côte, d'épave en épave. Les voix se taisent quand on s'en approche et reprennent derrière toi. La brume montre des choses qui ne sont pas là. Pourtant, quelqu'un vit ici : il y a des traces, et elles sont récentes. Les cartes des marins s'arrêtent à cet endroit."
     }
    }
@@ -227,12 +239,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "Paradise",
      "fr": "Le paradis"
     },
     "short": {
+     "us": "Karui settlers made their home on this island, then vanished.",
      "fr": "Des colons karuis se sont installés sur cette île, puis ont disparu."
     },
     "long": {
+     "us": "The sand is pale, the water is warm, and nothing seems to threaten anyone. Karui settlers came to make their home here. They vanished. Kanu shrugs. Rhodri speaks of a siren in the caves, and he is only half joking. The beaches are beautiful, and there is no one left to enjoy them.",
      "fr": "Le sable est clair, l'eau est tiède, et rien ne semble menacer personne. Des colons karuis sont venus s'installer ici. Ils ont disparu. Kanu hausse les épaules. Rhodri, lui, parle d'une sirène dans les grottes, et il ne plaisante qu'à moitié. Les plages sont belles, et il n'y a personne pour en profiter."
     }
    }
@@ -278,12 +293,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Song",
      "fr": "Le chant"
     },
     "short": {
+     "us": "A very gentle song rises from the caves, and the settlers followed it.",
      "fr": "Un chant très doux monte des grottes, et les colons l'ont suivi."
     },
     "long": {
+     "us": "You can hear it from the beach: a song, very gentle, rising from the caves. The settlers heard it too. They followed it, and they went in. You know what happened to them, or you can guess. The most troubling part is that you want to go closer anyway.",
      "fr": "On l'entend depuis la plage : un chant, très doux, qui monte des grottes. Les colons l'ont entendu aussi. Ils l'ont suivi, et ils sont entrés. Tu sais ce qui leur est arrivé, ou tu le devines. Le plus inquiétant, c'est que tu as envie de t'approcher quand même."
     }
    }
@@ -311,12 +329,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Sacred Place",
      "fr": "Le lieu sacré"
     },
     "short": {
+     "us": "Matiki led you to the domain of Hinekora, the Mother of Death.",
      "fr": "Matiki t'a conduit au domaine d'Hinekora, la Mère de la Mort."
     },
     "long": {
+     "us": "Matiki, an elder of the Tukohama tribe, owes you his freedom. To thank you, he led you where strangers are never taken. Here begins the domain of Hinekora, the Mother of Death. Makoru cannot believe it. She herself no longer has the right to set foot here. What is asked of you is courage.",
      "fr": "Matiki, un ancien de la tribu de Tukohama, te doit sa liberté. Pour te remercier, il t'a conduit là où l'on ne mène pas les étrangers. Ici commence le domaine d'Hinekora, la Mère de la Mort. Makoru n'en revient pas. Elle-même n'a plus le droit d'y mettre les pieds. Ce qu'on attend de toi, c'est du courage."
     }
    }
@@ -362,12 +383,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Ancestors",
      "fr": "Les ancêtres"
     },
     "short": {
+     "us": "Your spirit went down among the ancestors of the Karui, who are watching you.",
      "fr": "Ton esprit est descendu chez les ancêtres des Karuis, qui t'observent."
     },
     "long": {
+     "us": "Hinekora judged that you could enter. Your body stayed up there, and your spirit went down. The Karui never fully leave their own: their dead remain here, and guide the living. They speak only to those who are worthy. For now, they are watching you.",
      "fr": "Hinekora a jugé que tu pouvais entrer. Ton corps est resté là-haut, et ton esprit est descendu. Les Karuis ne quittent pas tout à fait les leurs : leurs morts demeurent ici et conseillent les vivants. Ils ne parlent qu'à ceux qui en sont dignes. Pour l'instant, ils t'observent."
     }
    }
@@ -395,12 +419,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Arena",
      "fr": "L'arène"
     },
     "short": {
+     "us": "Yama the White is defeated; the arena of the ancestors is open to you.",
      "fr": "Yama le Blanc est vaincu ; l'arène des ancêtres t'est ouverte."
     },
     "long": {
+     "us": "Yama the White guarded the way, and you defeated him before the eyes of the dead. The arena of the ancestors is open to you. Navali, who speaks for Hinekora, is waiting at the top. The Mother of Death sees further than the living. She says little, and her words often become clear only when it is too late.",
      "fr": "Yama le Blanc gardait le passage, et tu l'as vaincu sous les yeux des morts. L'arène des ancêtres t'est ouverte. Navali, qui parle pour Hinekora, attend au sommet. La Mère de la Mort voit plus loin que les vivants. Elle parle peu, et ses mots ne s'éclairent souvent qu'une fois qu'il est trop tard."
     }
    }
@@ -441,12 +468,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Prison",
      "fr": "La prison"
     },
     "short": {
+     "us": "Here the Eternal Empire locked away those it wanted to forget.",
      "fr": "L'Empire éternel enfermait ici ceux qu'il voulait oublier."
     },
     "long": {
+     "us": "Here the Eternal Empire locked away those it wanted to forget. Then the Cataclysm destroyed the Empire, and no one came to open the doors. That was three hundred years ago. Sailors swear that you can still hear chains, and sometimes a roar. The cages are at sea level. When the tide came in, they would fill.",
      "fr": "L'Empire éternel enfermait ici ceux qu'il voulait oublier. Puis le Cataclysme a détruit l'Empire, et personne n'est venu ouvrir les portes. C'était il y a trois cents ans. Les marins jurent qu'on entend encore des chaînes, et parfois un rugissement. Les cages sont au niveau de la mer. À marée haute, elles se remplissaient."
     }
    }
@@ -474,12 +504,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Very Bottom",
      "fr": "Tout en bas"
     },
     "short": {
+     "us": "In the deepest part of the island, something is still locked away.",
      "fr": "Au plus profond de l'île, quelque chose est encore enfermé."
     },
     "long": {
+     "us": "The cages above were meant for men. Solitary Confinement was built for something else. It was dug in the deepest part of the island, with thicker walls, and doors made never to open again. The roars come from there. Three hundred years have passed, and something is still locked inside.",
      "fr": "Les cages du haut étaient pour les hommes. Le Mitard a été bâti pour autre chose. On l'a creusé au plus profond de l'île, avec des murs plus épais et des portes faites pour ne jamais se rouvrir. Les rugissements viennent de là. Trois cents ans ont passé, et quelque chose y est encore enfermé."
     }
    }
@@ -507,12 +540,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Birds",
      "fr": "Les oiseaux"
     },
     "short": {
+     "us": "Young Karui once came here to steal an egg and become adults.",
      "fr": "Les jeunes Karuis venaient ici voler un œuf pour devenir adultes."
     },
     "long": {
+     "us": "Long ago, young Karui came here to steal an egg. You went home with it, and you were an adult. Then the birds changed. They grew larger, and fierce, and the game became deadly. Kanu left too young to take the test. Today, you are the one climbing towards the nests.",
      "fr": "Autrefois, les jeunes Karuis venaient ici voler un œuf. On rentrait avec, et on était adulte. Puis les oiseaux ont changé. Ils sont devenus plus grands, et féroces, et le jeu est devenu mortel. Kanu est parti trop jeune pour passer l'épreuve. Aujourd'hui, c'est toi qui montes vers les nids."
     }
    }
@@ -540,12 +576,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Treasure",
      "fr": "Le trésor"
     },
     "short": {
+     "us": "Four pieces of a map point to this strip of land: time to dig.",
      "fr": "Quatre morceaux de carte désignent cette pointe de terre : il faut creuser."
     },
     "long": {
+     "us": "Four pieces of a map, gathered from island to island. Rhodri worked them out, and they point to this strip of land. Dannig came with his explosives, which says a lot about his methods. There is no world to save today. Only a hole to dig.",
      "fr": "Quatre morceaux de carte, ramassés d'île en île. Rhodri les a déchiffrés, et ils désignent cette pointe de terre. Dannig est venu avec ses explosifs, ce qui en dit long sur ses méthodes. Il n'est pas question de sauver le monde, aujourd'hui. Juste de creuser."
     }
    }
@@ -591,12 +630,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "Utopia",
      "fr": "L'Utopie"
     },
     "short": {
+     "us": "The writing of the Precursors speaks of a forge; Kanu believes it is in Arastas.",
      "fr": "L'écriture des Précurseurs parle d'une forge ; Kanu la croit à Arastas."
     },
     "long": {
+     "us": "The pieces of the weapon bear a script, that of the Precursors. It speaks of a forge. Kanu thinks he knows where: Arastas, the island of the Twilight Order. These people promise a world without gods and without Corruption. Makoru accuses them of stealing other people's children. Kanu says they made him welcome. Perhaps both of them are telling the truth.",
      "fr": "Les morceaux de l'arme portent une écriture, celle des Précurseurs. Elle parle d'une forge. Kanu croit savoir où : Arastas, l'île de l'Ordre du Crépuscule. Ces gens promettent un monde sans dieux et sans Corruption. Makoru les accuse de voler les enfants des autres. Kanu dit qu'ils l'ont bien accueilli. Tous deux disent peut-être vrai."
     }
    }
@@ -605,12 +647,15 @@
    "tips": [],
    "chapter": {
     "title": {
+     "us": "The Excavation",
      "fr": "Les fouilles"
     },
     "short": {
+     "us": "The welcome was a trap; the Order also seeks the forge of the Precursors.",
      "fr": "L'accueil était un piège ; l'Ordre cherche aussi la forge des Précurseurs."
     },
     "long": {
+     "us": "The welcome was a trap. The missionary Lorandis wanted the pieces of the weapon, and the Order tried to take them from you by force. You held your ground, and Torvian is dead. The dig site lies open before you. The Order has been digging here for a long time, and it seeks the same thing as you: the forge of the Precursors.",
      "fr": "L'accueil était un piège. Le missionnaire Lorandis voulait les morceaux de l'arme, et l'Ordre a tenté de te les prendre par la force. Tu as tenu, et Torvian est mort. Le chantier est ouvert devant toi. L'Ordre creuse ici depuis longtemps, et il cherche la même chose que toi : la forge des Précurseurs."
     }
    }
@@ -619,12 +664,15 @@
    "tips": [],
    "chapter": {
     "title": {
+     "us": "The Fever",
      "fr": "La fièvre"
     },
     "short": {
+     "us": "Tavakai has seized the weapon; Rhodri asks you to bring his captain back.",
      "fr": "Tavakai s'est emparé de l'arme ; Rhodri te demande de ramener sa capitaine."
     },
     "long": {
+     "us": "The weapon has been forged anew, and you no longer have it. Tavakai, the chieftain of the Tukohama tribe, seized it to save his people. He went home with his daughter, Makoru. But the weapon spreads the Corruption. Those who live near it lose their minds. Rhodri has taken the helm. He asked you to bring his captain back.",
      "fr": "L'arme est reforgée, et tu ne l'as plus. Tavakai, le chef de la tribu de Tukohama, s'en est emparé pour sauver les siens. Il est rentré chez lui avec sa fille, Makoru. Mais l'arme répand la Corruption. Ceux qui vivent près d'elle perdent la raison. Rhodri a pris la barre. Il t'a demandé de ramener sa capitaine."
     }
    }
@@ -652,12 +700,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Chieftain",
      "fr": "Le chef"
     },
     "short": {
+     "us": "Kaimana begged you to stop Tavakai, who is here with the weapon and his daughter.",
      "fr": "Kaimana t'a supplié d'arrêter Tavakai, retranché ici avec l'arme et sa fille."
     },
     "long": {
+     "us": "The village attacked you without knowing who you were. Kaimana, the healer, is one of the few who kept her mind. She begged you to stop Tavakai. He has shut himself in here, with the weapon and his daughter. He is not an enemy. He is a father who wanted to protect his people, and who no longer hears anyone.",
      "fr": "Le village t'a attaqué sans te reconnaître. Kaimana, la guérisseuse, est l'une des rares à avoir gardé sa tête. Elle t'a supplié d'arrêter Tavakai. Il s'est retranché ici, avec l'arme et sa fille. Ce n'est pas un ennemi. C'est un père qui voulait protéger son peuple, et qui n'entend plus personne."
     }
    }

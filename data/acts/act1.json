@@ -6,12 +6,15 @@
    "tips": [],
    "chapter": {
     "title": {
+     "us": "The Gallows",
      "fr": "La potence"
     },
     "short": {
+     "us": "You slipped the noose, and the river carried you far from the executioners.",
      "fr": "Tu as échappé à la corde, et la rivière t'a emporté loin des bourreaux."
     },
     "long": {
+     "us": "Count Geonor rules over Ogham, and hangs those who stand in his way. Your name was on the list. You slipped the noose by a hair, and the river carried you far from the executioners. Now you lie on an unknown shore, with no weapon, with nothing. Further up the bank, there is a palisade, and a little light.",
      "fr": "Le comte Géonor règne sur Ogham et fait pendre ceux qui le gênent. Ton nom était sur la liste. Tu as échappé à la corde de justesse, et la rivière t'a emporté loin des bourreaux. Te voilà sur une berge inconnue, sans arme, sans rien. Plus haut sur la rive, il y a une palissade et un peu de lumière."
     }
    }
@@ -57,12 +60,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Encampment",
      "fr": "Le campement"
     },
     "short": {
+     "us": "The camp opened its gate to you; in return, you go to clear the woods.",
      "fr": "Le camp t'a ouvert sa porte ; en échange, tu pars nettoyer les bois."
     },
     "long": {
+     "us": "Behind the palisade live those the Count has driven out. Renly, the blacksmith, leads the camp without ever having wanted to. Una speaks to the spirits, and watches over the others. Since a shadow began to flow from the Manor, the beasts have gone mad and food is scarce. They opened their gate to you. In return, you set out to clear the woods around them.",
      "fr": "Derrière la palissade vivent ceux que le comte a chassés. Renly, le forgeron, tient le camp sans l'avoir voulu. Una parle aux esprits et veille sur les autres. Depuis qu'une ombre s'écoule du Manoir, les bêtes sont enragées et la nourriture manque. Ils t'ont ouvert leur porte. En échange, tu pars nettoyer les bois alentour."
     }
    }
@@ -90,12 +96,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Burrow",
      "fr": "La tanière"
     },
     "short": {
+     "us": "Renly asked you to find the Devourer, which digs beneath Clearfell.",
      "fr": "Renly t'a demandé de trouver le Dévoreur, qui creuse sous la Clairière."
     },
     "long": {
+     "us": "Something is digging beneath Clearfell. The people of the camp call it the Devourer. It bursts from the ground, strikes and vanishes, and no one dares go out for food any more. Renly asked you to find it. Its burrow opens before you, a hole of mud that sinks beneath the forest.",
      "fr": "Quelque chose creuse sous la Clairière. Les gens du camp l'appellent le Dévoreur. Il surgit du sol, frappe et disparaît, et plus personne n'ose sortir chercher à manger. Renly t'a demandé de le trouver. Sa tanière s'ouvre devant toi, un trou de boue qui s'enfonce sous la forêt."
     }
    }
@@ -141,12 +150,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Sick Forest",
      "fr": "La forêt malade"
     },
     "short": {
+     "us": "You walk in the footsteps of the Count, who came back mad from the Grelwood.",
      "fr": "Tu marches sur les traces du comte, revenu fou du Grelbois."
     },
     "long": {
+     "us": "Una remembers the day everything changed. The Count led his men into the Grelwood, and he came back mad. She wants to know what he found there. She dreams of this place too: a shadow, and blue eyes. You walk in the Count's footsteps, among trees that no longer grow straight.",
      "fr": "Una se souvient du jour où tout a changé. Le comte a mené ses hommes dans le Grelbois, et il en est revenu fou. Elle veut savoir ce qu'il y a trouvé. Elle rêve aussi de cet endroit : une ombre, des yeux bleus. Tu marches sur les traces du comte, entre des arbres qui ne poussent plus droit."
     }
    }
@@ -174,12 +186,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Red Vale",
      "fr": "La Vallée rouge"
     },
     "short": {
+     "us": "Only ancient runes can free the shadow bound to the tree.",
      "fr": "Il faut de vieilles runes pour libérer l'ombre liée à l'arbre."
     },
     "long": {
+     "us": "In the heart of the Grelwood, a shadow is bound to a tree by seals of runes. It begs to be set free. To break those seals, you need runes as old as they are. Una knows where to look: the Red Vale, where the Ezomytes once gave battle. Renly will forge whatever you bring back.",
      "fr": "Au cœur du Grelbois, une ombre est liée à un arbre par des sceaux de runes. Elle supplie qu'on la libère. Pour briser ces sceaux, il faut des runes aussi vieilles qu'eux. Una sait où en chercher : la Vallée rouge, où les Ézomytes ont livré bataille autrefois. Renly forgera ce que tu rapporteras."
     }
    }
@@ -207,12 +222,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Man in the Tree",
      "fr": "L'homme de l'arbre"
     },
     "short": {
+     "us": "Only the ring of an ancient count can heal the Hooded One.",
      "fr": "Seule la bague d'un ancien comte peut guérir l'Encapuchonné."
     },
     "long": {
+     "us": "The shadow was a man, wounded but alive. The camp has taken him in, and they call him the Hooded One. His wound will not close: Geonor bound him, and only the hand of a count can undo that bond. Una knows an old cemetery where ancient counts lie at rest. One of them wore a ring. The way leads through this forest, which the spirits of the wood have opened to you.",
      "fr": "L'ombre était un homme, blessé mais vivant. Le camp l'a recueilli, et on l'appelle l'Encapuchonné. Sa plaie ne se referme pas : Géonor l'a lié, et seule la main d'un comte peut défaire ce lien. Una connaît un vieux cimetière où reposent d'anciens comtes. L'un d'eux portait une bague. Le chemin passe par cette forêt, que les esprits du bois t'ont ouverte."
     }
    }
@@ -240,12 +258,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Cemetery",
      "fr": "Le cimetière"
     },
     "short": {
+     "us": "You seek the ring of a count among the tombs of the Eternal Empire.",
      "fr": "Tu cherches la bague d'un comte parmi les tombeaux de l'Empire éternel."
     },
     "long": {
+     "us": "Before the counts, Ogham belonged to the Eternal Empire. It left its dead here, and its tombs. You crossed the Grim Tangle to find the ring of a count, the only thing that can heal the Hooded One. The paths are silent. In this land, silence does not mean the dead are sleeping.",
      "fr": "Avant les comtes, Ogham appartenait à l'Empire éternel. Il a laissé ici ses morts et ses tombeaux. Tu as traversé l'Enchevêtrement pour trouver la bague d'un comte, la seule chose qui puisse guérir l'Encapuchonné. Les allées sont silencieuses. Dans ce pays, le silence ne veut pas dire que les morts dorment."
     }
    }
@@ -291,12 +312,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Praetor",
      "fr": "Le Préteur"
     },
     "short": {
+     "us": "Half of the key stayed with the Praetor, in his mausoleum.",
      "fr": "Une moitié de la clé est restée auprès du Préteur, dans son mausolée."
     },
     "long": {
+     "us": "At the cemetery, a man named Lachlann is looking for his family. He accuses the Praetor, Draven, of taking them and locking them behind a gate. The key was broken in two. One half stayed with the Praetor, in this mausoleum where his soldiers still stand guard, long after the fall of their empire.",
      "fr": "Au cimetière, un homme nommé Lachlann cherche sa famille. Il accuse le préteur Draven de l'avoir enlevée et enfermée derrière une grille. La clé a été brisée en deux. Une moitié est restée auprès du Préteur, dans ce mausolée où ses soldats montent encore la garde, bien après la chute de leur empire."
     }
    }
@@ -324,12 +348,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Consort",
      "fr": "La Consort"
     },
     "short": {
+     "us": "Asinia, the Praetor's companion, keeps half of the key.",
      "fr": "Asinia, la compagne du Préteur, garde une moitié de la clé."
     },
     "long": {
+     "us": "Lachlann speaks of Asinia with disgust. She was the companion of Praetor Draven, and he believes she was a witch. He says she cursed the graves of the clans, so that their dead would never find peace. She keeps one half of the key. Her tomb stands before you, and the door is not sealed.",
      "fr": "Lachlann parle d'Asinia avec dégoût. Elle était la compagne du préteur Draven, et il la tient pour une sorcière. Il dit qu'elle a maudit les tombes des clans pour que leurs morts ne trouvent jamais la paix. Elle garde une moitié de la clé. Son tombeau est devant toi, et la porte n'est pas scellée."
     }
    }
@@ -411,12 +438,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Seed",
      "fr": "La Graine"
     },
     "short": {
+     "us": "The Seed of Corruption is at the Manor, and the road begins in these woods.",
      "fr": "La Graine de Corruption est au Manoir, et la route commence par ces bois."
     },
     "long": {
+     "us": "Lachlann's family had been dead for a long time, and so had he. He had once been Count of Ogham. His ring broke the bond, and the Hooded One spoke at last. He was guarding a Seed of Corruption, and Geonor stole it from him. All the evil that gnaws at this land comes from it. It is at the Manor. The road begins in these woods, where the Count used to hunt.",
      "fr": "La famille de Lachlann était morte depuis longtemps, et lui aussi. Il avait été comte d'Ogham. Sa bague a rompu le lien, et l'Encapuchonné a enfin parlé. Il gardait une Graine de Corruption, et Géonor la lui a volée. Tout le mal qui ronge ce pays vient d'elle. Elle est au Manoir. La route commence par ces bois, où le comte venait chasser."
     }
    }
@@ -462,12 +492,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Altars",
      "fr": "Les autels"
     },
     "short": {
+     "us": "Finn asks you to go to Freythorn, and to break the altars there.",
      "fr": "Finn te demande d'aller voir Freyépine, et d'y briser les autels."
     },
     "long": {
+     "us": "Finn has no clan, but he has friends in Freythorn, a village built in the trees. Strangers have settled there. They raised altars, and the villagers began to pray with them. Since then, there has been no news. Finn asks you to go and see, and to break those altars if they are still standing.",
      "fr": "Finn n'a pas de clan, mais il a des amis à Freyépine, un village bâti dans les arbres. Des étrangers s'y sont installés. Ils ont dressé des autels, et les habitants se sont mis à prier avec eux. Depuis, plus de nouvelles. Finn te demande d'aller voir, et de briser ces autels s'ils tiennent encore debout."
     }
    }
@@ -513,12 +546,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Fields",
      "fr": "Les champs"
     },
     "short": {
+     "us": "Una asks you to find the lute her mother carved.",
      "fr": "Una te demande de retrouver le luth que sa mère avait sculpté."
     },
     "long": {
+     "us": "These fields once fed the whole land. Una grew up here. The Count had her father arrested over a late harvest, and she was never able to return. She asks you for only one thing: to find the lute her mother carved. The house is somewhere among the furrows, on the road to the village.",
      "fr": "Ces champs nourrissaient tout le pays. Una a grandi ici. Son père a été arrêté par le comte pour une récolte en retard, et elle n'a jamais pu revenir. Elle te demande une seule chose : retrouver le luth que sa mère avait sculpté. La maison est quelque part entre les sillons, sur la route du village."
     }
    }
@@ -564,12 +600,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Village",
      "fr": "Le village"
     },
     "short": {
+     "us": "Renly has had no news from Ogham Village; you go to see.",
      "fr": "Renly est sans nouvelles du village d'Ogham ; tu vas voir."
     },
     "long": {
+     "us": "Renly comes from Ogham Village. He left his forge there, his tools, and people he loves. For weeks now, no one has come from it, and no message either. He asked you to go and see if they need help. Even from afar, the air already smells of ash.",
      "fr": "Renly vient du village d'Ogham. Il y a laissé sa forge, ses outils et des gens qu'il aime. Depuis des semaines, personne n'en est arrivé, et aucun message non plus. Il t'a demandé d'aller voir s'ils ont besoin d'aide. De loin, déjà, l'air sent la cendre."
     }
    }
@@ -597,12 +636,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Ramparts",
      "fr": "Les remparts"
     },
     "short": {
+     "us": "The village burned on the Count's orders: he must be driven out.",
      "fr": "Le village a brûlé sur ordre du comte : il faut le chasser."
     },
     "long": {
+     "us": "The village burned on the Count's orders. Leitis, who lost her husband, told you everything. One night Geonor came home with a living thing that had to be fed. Prisoners dig beneath the Manor, then they are hanged, then they are given to it. Renly does not like the idea, but he said it aloud: the Count must be driven out. His walls stand before you.",
      "fr": "Le village a brûlé sur ordre du comte. Leitis, qui a perdu son mari, t'a tout raconté. Géonor est rentré une nuit avec une chose vivante qu'il fallait nourrir. Les prisonniers creusent sous le Manoir, puis on les pend, puis on les lui donne. Renly n'aime pas cette idée, mais il l'a dite : il faut chasser le comte. Ses murs sont devant toi."
     }
    }
@@ -648,12 +690,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Manor",
      "fr": "Le Manoir"
     },
     "short": {
+     "us": "Geonor hides in his home, but the true danger is the Seed.",
      "fr": "Géonor se terre dans sa demeure, mais le vrai danger est la Graine."
     },
     "long": {
+     "us": "The ramparts are behind you. Geonor hides in his home, with Countess Oriana, who came from the desert, and who whispers his fears in his ear. The Hooded One warned you: the danger is not the Count, it is the Seed. Where it takes root, life is twisted. And beneath the Manor, they have been digging for a long time.",
      "fr": "Les remparts sont derrière toi. Géonor se terre dans sa demeure, avec la comtesse Oriana, venue du désert, qui lui souffle ses peurs à l'oreille. L'Encapuchonné t'a prévenu : le danger n'est pas le comte, c'est la Graine. Là où elle prend racine, la vie se déforme. Et sous le Manoir, on creuse depuis longtemps."
     }
    }

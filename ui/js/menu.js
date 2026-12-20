@@ -6,6 +6,7 @@ import { view, setIn, panelIds } from './panels.js';
 import { THEME, BGS, FRAME_NAMES, themeOf, onAccent } from './look.js';
 import { PRESETS } from './presets.js';
 import { PAD_KEYS } from './pad.js';
+import { speaks } from './voice.js';
 
 export const FLAGS = {
   us: '<svg viewBox="0 0 34 22"><rect width="34" height="22" fill="#fff"/><g fill="#b22234"><rect width="34" height="1.7"/><rect y="3.4" width="34" height="1.7"/><rect y="6.8" width="34" height="1.7"/><rect y="10.2" width="34" height="1.7"/><rect y="13.6" width="34" height="1.7"/><rect y="17" width="34" height="1.7"/><rect y="20.3" width="34" height="1.7"/></g><rect width="14" height="11.9" fill="#3c3b6e"/><g fill="#fff"><circle cx="3" cy="3" r=".8"/><circle cx="7" cy="3" r=".8"/><circle cx="11" cy="3" r=".8"/><circle cx="5" cy="6" r=".8"/><circle cx="9" cy="6" r=".8"/><circle cx="3" cy="9" r=".8"/><circle cx="7" cy="9" r=".8"/><circle cx="11" cy="9" r=".8"/></g></svg>',
@@ -60,8 +61,10 @@ const D = (it, off, why) => Object.assign(it, { off, why });
 const S = (it) => Object.assign(it, { sub: true });
 const noFx = (v) => !v.fx;
 const noVoice = (v) => !v.voice;
-/** La voix n'existe qu'en francais : dans une autre langue, ces lignes sont grisees. */
-const F = (it) => Object.assign(it, { fr: true });
+/** Langues de la voix ; « auto » suit la langue de l'application. */
+export const VOICE_LANGS = [['auto', 'opt.auto'], ['fr', 'vlang.fr'], ['us', 'vlang.us']];
+/** Reglages de la voix : grises dans une langue sans lecture. */
+const F = (it) => Object.assign(it, { voix: true });
 const sobre = (v) => v.theme === 'sobre';
 
 /** Taille et place d'origine : panneau principal, puis panneau supplementaire. */
@@ -122,7 +125,8 @@ export const MENU = [
   ]],
   ['tab.sound', [
     ['h', 'h.sounds'], ['range', 'svol', 'opt.svol', 0, 100, 5, '%', 'opt.svol.sub'], ['evtable'],
-    ['h', 'h.voice'], ['voicenote'], F(['sw', 'voice', 'opt.voice']), F(D(['vvol'], noVoice, 'why.voice')),
+    ['h', 'h.voice'], ['voicenote'], F(['sw', 'voice', 'opt.voice']),
+    D(['seg', 'vlang', VOICE_LANGS, 'opt.vlang', 'opt.vlang.sub'], noVoice, 'why.voice'), F(D(['vvol'], noVoice, 'why.voice')),
     F(D(['lbl', 'voice.what'], noVoice, 'why.voice')),
     F(S(D(['sw', 'vstory', 'opt.vstory'], noVoice, 'why.voice'))), F(S(D(['sw', 'vtown', 'opt.vtown'], noVoice, 'why.voice'))),
     F(S(D(['sw', 'vbonus', 'opt.vbonus'], noVoice, 'why.voice'))), F(S(D(['sw', 'vadvice', 'opt.vadvice'], noVoice, 'why.voice'))),
@@ -162,7 +166,7 @@ export function visibleMenu(advanced) {
 
 /** Pourquoi ce reglage est sans effet (cle de traduction), ou null s'il sert. `v` : le panneau regle ; `all` : tous les reglages. */
 export function disabledWhy(it, v, all) {
-  if (it.fr && v.lang !== 'fr') return 'voice.hint';
+  if (it.voix && !speaks(v)) return 'voice.hint';
   return it.off && it.off(v, all) ? it.why : null;
 }
 

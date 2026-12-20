@@ -330,9 +330,9 @@ mod tests {
     }
 
     /// Les quatre actes livres : chaque fichier se lit, chaque zone existe dans le bon acte,
-    /// chaque recit a un titre, une phrase et un texte en francais, et aucun identifiant n'est en double.
+    /// chaque recit a un titre, une phrase et un texte en francais et en anglais, et aucun identifiant n'est en double.
     #[test]
-    fn shipped_acts_1_to_4_have_french_chapters_and_no_duplicate_id() {
+    fn shipped_acts_1_to_4_have_chapters_in_both_voices_and_no_duplicate_id() {
         let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
         let data = GameData::load(&dir).unwrap();
         let mut seen = std::collections::HashSet::new();
@@ -352,9 +352,13 @@ mod tests {
                 let Some(ch) = &content.chapter else { continue };
                 chapters += 1;
                 for (what, text) in [("titre", &ch.title), ("phrase", &ch.short), ("texte", &ch.long)] {
-                    assert!(text.get("fr").is_some_and(|t| !t.trim().is_empty()), "{id} : {what} francais manquant");
+                    for lang in ["fr", "us"] {
+                        assert!(text.get(lang).is_some_and(|t| !t.trim().is_empty()), "{id} : {what} manquant ({lang})");
+                    }
                 }
-                assert!(ch.short["fr"].split_whitespace().filter(|w| w.chars().any(char::is_alphanumeric)).count() <= 15, "{id} : phrase courte trop longue");
+                for lang in ["fr", "us"] {
+                    assert!(ch.short[lang].split_whitespace().filter(|w| w.chars().any(char::is_alphanumeric)).count() <= 15, "{id} : phrase courte trop longue ({lang})");
+                }
                 assert_eq!(data.content(id).and_then(|c| c.chapter.as_ref()), Some(ch), "{id} : recit charge");
             }
             assert_eq!(chapters, expected, "acte {act}");

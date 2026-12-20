@@ -61,12 +61,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Marsh",
      "fr": "Le marécage"
     },
     "short": {
+     "us": "The Hooded One needs the knowledge of the Vaal; Utzaal lies beyond the marsh.",
      "fr": "L'Encapuchonné a besoin du savoir des Vaal ; Utzaal est au-delà du marais."
     },
     "long": {
+     "us": "Jamanra died by Asala's hand, but Oriana fled with the Beast. That evening, the Hooded One confessed the truth to you. He is a god, and it was he who created the Beast. To defeat it, he needs the knowledge of the Vaal, a vanished people who mastered the Corruption. Their last city, Utzaal, lies beyond this marsh.",
      "fr": "Jamanra est mort de la main d'Asala, mais Oriana a fui avec la Bête. Ce soir-là, l'Encapuchonné t'a avoué la vérité. Il est un dieu, et c'est lui qui a créé la Bête. Pour la vaincre, il lui faut le savoir des Vaal, un peuple disparu qui maîtrisait la Corruption. Leur dernière cité, Utzaal, se trouve au-delà de ce marais."
     }
    }
@@ -130,12 +133,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Aqueduct",
      "fr": "L'aqueduc"
     },
     "short": {
+     "us": "To drain the lake that drowns Utzaal, you must find the old canals.",
      "fr": "Pour vider le lac qui noie Utzaal, il faut retrouver les anciens canaux."
     },
     "long": {
+     "us": "Utzaal is there, at the bottom of a poisoned lake. Only a ziggurat rises above it, and relic hunters have pitched their camp there. Alva, who knows the Vaal better than anyone, dreams of seeing the city. To drain the lake, you must find the old canals. Servi, the guide, warned you: the jungle belongs to the Orok.",
      "fr": "Utzaal est là, au fond d'un lac empoisonné. Seule une ziggourat dépasse, et des chasseurs de reliques y ont planté leur camp. Alva, qui connaît les Vaal mieux que personne, rêve de voir la cité. Pour vider le lac, il faut retrouver les anciens canaux. Servi, la guide, t'a prévenu : la jungle appartient aux Orok."
     }
    }
@@ -163,12 +169,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Crypts",
      "fr": "Les Cryptes"
     },
     "short": {
+     "us": "Servi wants to know where the venom of the Orok comes from.",
      "fr": "Servi veut savoir d'où vient le venin des Orok."
     },
     "long": {
+     "us": "The Orok poison their weapons, and the hunters of the camp are dying of it. Servi wants to know where that venom comes from. She thinks it is drawn from these crypts, where the tribe worships a snake with three heads. Bring her something to study. She did not say what she meant to do with it.",
      "fr": "Les Orok empoisonnent leurs armes, et les chasseurs du camp en meurent. Servi veut savoir d'où vient ce venin. Elle pense qu'on le tire de ces cryptes, où la tribu vénère un serpent à trois têtes. Rapporte-lui de quoi l'étudier. Elle n'a pas dit ce qu'elle comptait en faire."
     }
    }
@@ -196,12 +205,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Barrens",
      "fr": "Les landes"
     },
     "short": {
+     "us": "A large Soul Core is needed to relight the altar of the canals.",
      "fr": "Il faut un grand Noyau d'âme pour rallumer l'autel des canaux."
     },
     "long": {
+     "us": "The entrance to the canals is under water, and the altar that controls it has gone dark. It needs a large Soul Core. Alva explained what that is: a red crystal, filled with the lives of people who were sacrificed. One may remain in a forgotten ruin, on the far side of these barrens. Warriors live here in swarms, like insects.",
      "fr": "L'entrée des canaux est noyée, et l'autel qui la commande est éteint. Il lui faut un grand Noyau d'âme. Alva a expliqué ce que c'est : un cristal rouge, rempli de la vie de gens sacrifiés. Il en reste peut-être un dans une ruine oubliée, de l'autre côté de ces landes. Des guerriers y vivent en essaim, comme des insectes."
     }
    }
@@ -260,12 +272,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Wetlands",
      "fr": "Les marécages"
     },
     "short": {
+     "us": "The ruin you seek is behind these wetlands.",
      "fr": "La ruine que tu cherches est derrière ces marécages."
     },
     "long": {
+     "us": "The barrens are behind you. The ruin you seek lies beyond these wetlands, and the camp knows nothing more. Those who went to see it never came back to tell the tale. The water is low, the tracks are fresh, and whatever left them belongs to no known kind.",
      "fr": "Les landes sont passées. La ruine que tu cherches est derrière ces marécages, et le camp n'en sait pas davantage. Ceux qui sont partis la voir ne sont jamais revenus le raconter. L'eau est basse, les traces sont fraîches, et ce qui les a laissées n'appartient à aucune espèce connue."
     }
    }
@@ -293,12 +308,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Trial",
      "fr": "L'épreuve"
     },
     "short": {
+     "us": "An ultimatum carved in stone opens this temple; nothing forces you to enter.",
      "fr": "Un ultimatum gravé dans la pierre ouvre ce temple ; rien ne t'oblige à entrer."
     },
     "long": {
+     "us": "The Chimera carried an ultimatum carved in stone. It opens this temple. No one comes here for the Vaal, or for the Beast. They come to test themselves against rules that change in every room, before a master who watches. Nothing forces you to enter. That is exactly what makes the offer so troubling.",
      "fr": "La Chimère portait un ultimatum gravé dans la pierre. Il ouvre ce temple. On n'y cherche ni les Vaal ni la Bête. On y vient se mesurer à des règles qui changent à chaque salle, devant un maître qui regarde. Rien ne t'oblige à entrer. C'est justement ce qui rend l'offre inquiétante."
     }
    }
@@ -344,12 +362,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Machine",
      "fr": "La machine"
     },
     "short": {
+     "us": "This is the workshop of Jiquani, architect of the Vaal, and it was never looted.",
      "fr": "Voici l'atelier de Jiquani, l'architecte des Vaal, que personne n'a pillé."
     },
     "long": {
+     "us": "The Chimera guarded this door, and you defeated it. This is the workshop of Jiquani, the architect of the Vaal. No one has looted it. It makes Alva's voice tremble. The doors open with small Soul Cores, and men of stone are waiting in the corridors. They seem to have stayed at their posts.",
      "fr": "La Chimère gardait cette porte, et tu l'as vaincue. Voici l'atelier de Jiquani, l'architecte des Vaal. Personne ne l'a pillé. Alva en a la voix qui tremble. Les portes s'ouvrent avec de petits Noyaux d'âme, et des hommes de pierre attendent dans les couloirs. Ils ont l'air d'être restés à leur poste."
     }
    }
@@ -377,12 +398,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Core",
      "fr": "Le Noyau"
     },
     "short": {
+     "us": "The large Soul Core is further down, in the sanctum.",
      "fr": "Le grand Noyau d'âme est plus bas, dans le sanctuaire."
     },
     "long": {
+     "us": "The men of stone were workers. The Vaal made them walk with the lives of their own citizens. That is how their empire began to empty. The large Soul Core is further down, in the sanctum. Without it, the lake will stay full. Something so precious was not left without a guardian.",
      "fr": "Les hommes de pierre étaient des ouvriers. Les Vaal les faisaient marcher avec la vie de leurs propres citoyens. C'est ainsi que leur empire a commencé à se vider. Le grand Noyau d'âme est plus bas, dans le sanctuaire. Sans lui, le lac restera plein. Une chose aussi précieuse n'a pas été laissée sans gardien."
     }
    }
@@ -410,12 +434,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Canals",
      "fr": "Les canaux"
     },
     "short": {
+     "us": "The entrance has risen from the water; the canals must be opened one by one.",
      "fr": "L'entrée est sortie de l'eau ; il faut ouvrir les canaux un par un."
     },
     "long": {
+     "us": "The altar took the large Soul Core, and the entrance rose from the water. The Vaal had turned a whole river aside to water their lands. There is one thing Alva does not understand: why build something that could drown your own city? The controls are at the very end. You will have to open the canals one by one.",
      "fr": "L'autel a pris le grand Noyau d'âme, et l'entrée est sortie de l'eau. Les Vaal avaient détourné un fleuve entier pour irriguer leurs terres. Alva ne comprend pas une chose : pourquoi bâtir un système capable de noyer sa propre cité ? Les commandes sont tout au bout. Il faudra ouvrir les canaux un par un."
     }
    }
@@ -461,12 +488,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Queen of the Bog",
      "fr": "La reine des marais"
     },
     "short": {
+     "us": "Servi wants the death of Ignagduk, the witch queen of the Azak.",
      "fr": "Servi veut la mort d'Ignagduk, la reine-sorcière des Azaks."
     },
     "long": {
+     "us": "Servi rarely speaks of herself. This time, she told you about Ignagduk, the witch queen of the Azak. Children were taken, and none came home. Servi is not asking for answers, nor for an apology. She wants that woman dead. The bog begins here.",
      "fr": "Servi parle rarement d'elle-même. Cette fois, elle t'a parlé d'Ignagduk, la reine-sorcière des Azaks. Des enfants ont été enlevés, et aucun n'est rentré. Servi ne demande pas une enquête ni des excuses. Elle veut la mort de cette femme. La tourbière commence ici."
     }
    }
@@ -494,12 +524,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Drowned City",
      "fr": "La cité engloutie"
     },
     "short": {
+     "us": "The lake is empty; an idol is missing to open the temple of the sun.",
      "fr": "Le lac s'est vidé ; il manque une idole pour ouvrir le temple du soleil."
     },
     "long": {
+     "us": "The lake is empty. For the first time in almost two thousand years, Utzaal sees daylight again. Oswald cannot believe it, and Servi sees a bad omen. Beneath the ziggurat, a temple of the sun hides a device that could be used against the Beast. Its door is sealed, and the key is missing: a small idol, lost in the city.",
      "fr": "Le lac s'est vidé. Pour la première fois depuis près de deux mille ans, Utzaal revoit le jour. Oswald n'en revient pas, Servi y voit un mauvais présage. Sous la ziggourat, un temple du soleil cache un appareil qui pourrait servir contre la Bête. Sa porte est scellée, et il manque la clé : une petite idole, perdue dans la cité."
     }
    }
@@ -527,12 +560,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Golden Forge",
      "fr": "La forge d'or"
     },
     "short": {
+     "us": "Oswald told you about buildings where the Vaal kept their treasures.",
      "fr": "Oswald t'a parlé de bâtiments où les Vaal gardaient leurs trésors."
     },
     "long": {
+     "us": "Oswald does not believe in legends, but he believes in gold. He told you about buildings adorned with statues of monkeys, where the Vaal kept their treasures. Here is one of them. Water has flooded the rest of the city. Here, the heat strikes your face, as if the furnaces had never cooled.",
      "fr": "Oswald ne croit pas aux légendes, mais il croit à l'or. Il t'a parlé de bâtiments ornés de statues de singes, où les Vaal gardaient leurs trésors. En voici un. L'eau a envahi le reste de la cité. Ici, la chaleur te prend au visage, comme si les fours n'avaient jamais refroidi."
     }
    }
@@ -578,12 +614,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Depths",
      "fr": "Les bas-fonds"
     },
     "short": {
+     "us": "The idol must have sunk down to these sewers.",
      "fr": "L'idole a dû couler jusqu'à ces égouts."
     },
     "long": {
+     "us": "You crossed the temple district without finding the idol. Everything the lake held sank down in the end, into these sewers. The key to the temple must be here too. Two thousand years of mud, remains and Corruption have gathered here. Something feeds on it.",
      "fr": "Tu as traversé le quartier des temples sans trouver l'idole. Tout ce que le lac contenait a fini par couler vers le bas, dans ces égouts. La clé du temple doit y être aussi. Deux mille ans de boue, de restes et de Corruption se sont accumulés ici. Quelque chose s'en nourrit."
     }
    }
@@ -592,12 +631,15 @@
    "tips": [],
    "chapter": {
     "title": {
+     "us": "The Captive Sun",
      "fr": "Le soleil enfermé"
     },
     "short": {
+     "us": "The idol opened the door; the device is at the top of the temple.",
      "fr": "L'idole a ouvert la porte ; l'appareil est au sommet du temple."
     },
     "long": {
+     "us": "Alva set down the idol, and the door opened. Heat came out of the dark. No one has entered here since the fall of the Vaal, and yet something is still burning. The device is at the top. Alva is waiting outside, until you make the place safe. This was the temple of the sun. Perhaps it has kept it.",
      "fr": "Alva a posé l'idole, et la porte s'est ouverte. Une chaleur est sortie du noir. Personne n'est entré ici depuis la chute des Vaal, et pourtant quelque chose brûle encore. L'appareil est au sommet. Alva attend dehors, le temps que tu rendes l'endroit sûr. Ce temple était celui du soleil. Il l'a peut-être gardé."
     }
    }
@@ -643,12 +685,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Past",
      "fr": "Le passé"
     },
     "short": {
+     "us": "A portal opened on Utzaal as it once was, alive.",
      "fr": "Un portail s'est ouvert sur Utzaal telle qu'elle était, vivante."
     },
     "long": {
+     "us": "The device demanded Vaal blood. Alva discovered that hers would do. A portal opened on Utzaal as it once was, alive and powerful, shortly before its end. Over there, scholars know of the Beast, and they can still be questioned. Servi wanted this passage closed again. As for the Vaal, they are not expecting visitors.",
      "fr": "L'appareil demandait du sang vaal. Alva a découvert que le sien convenait. Un portail s'est ouvert sur Utzaal telle qu'elle était, vivante, puissante, peu avant sa fin. Là-bas, des savants connaissent la Bête, et on peut encore les interroger. Servi voulait qu'on referme ce passage. Les Vaal, eux, n'attendent pas de visiteurs."
     }
    }
@@ -694,12 +739,15 @@
    ],
    "chapter": {
     "title": {
+     "us": "The Heart of Power",
      "fr": "Le cœur du pouvoir"
     },
     "short": {
+     "us": "The Vaal have taken Alva; your only lead is the Aggorat.",
      "fr": "Les Vaal ont pris Alva ; ta seule piste est l'Aggorat."
     },
     "long": {
+     "us": "The Vaal have taken Alva. The Viper Napuatzi handed her over to Doryani, the Queen's thaumaturge, and paid for it with her life. Your only lead is the Aggorat, the heart of the city. That is where they make their sacrifices. Alva spent her life studying these people. Now she is in their hands.",
      "fr": "Les Vaal ont pris Alva. La Vipère Napuatzi l'a livrée à Doryani, le thaumaturge de la reine, et l'a payé de sa vie. Ta seule piste est l'Aggorat, le cœur de la cité. C'est là que l'on sacrifie. Alva a passé sa vie à étudier ce peuple. Elle est maintenant entre ses mains."
     }
    }
@@ -708,12 +756,15 @@
    "tips": [],
    "chapter": {
     "title": {
+     "us": "The Thaumaturge",
      "fr": "Le thaumaturge"
     },
     "short": {
+     "us": "You must free Alva, and take Doryani alive.",
      "fr": "Il faut libérer Alva et prendre Doryani vivant."
     },
     "long": {
+     "us": "Doryani works here, beneath the Aggorat. No man knows more than he does about the Beast, and he is holding Alva. You must free her, and take him alive, because the Hooded One needs what he knows. Outside, the city goes about its day. It does not know that its days are numbered. You do.",
      "fr": "Doryani travaille ici, sous l'Aggorat. Aucun homme n'en sait plus que lui sur la Bête, et il tient Alva. Il faut la libérer, et le prendre vivant, car l'Encapuchonné a besoin de ce qu'il sait. Dehors, la cité suit son cours. Elle ignore que ses jours sont comptés. Toi, tu le sais."
     }
    }

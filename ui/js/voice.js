@@ -1,8 +1,14 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
 // Voix du conteur : des fichiers audio prepares a l'avance (aucune synthese dans l'application).
 
-/** Les lectures n'existent que dans une langue : dans une autre, la voix se tait (le reglage du joueur, lui, est garde). */
-export const speaks = (settings, m) => !settings?.lang || settings.lang === (m?.lang || 'fr');
+/** Les langues lues a voix haute : memes lectures, memes noms de fichier, un dossier par langue. */
+export const VOICES = ['fr', 'us'];
+/** La langue de la voix : celle que le joueur a choisie, sinon celle de l'application. */
+export const voiceLang = (settings) => (VOICES.includes(settings?.vlang) ? settings.vlang : settings?.lang);
+/** Dans une langue sans lecture, la voix se tait (le reglage du joueur, lui, est garde). */
+export const speaks = (settings, m) => !voiceLang(settings) || (m?.langs || VOICES).includes(voiceLang(settings));
+/** Le fichier d'une lecture, dans la langue de la voix. */
+export const voiceFile = (id, settings) => `./voix/${VOICES.includes(voiceLang(settings)) ? voiceLang(settings) : VOICES[0]}/${id}.ogg`;
 
 /** Les lectures a enchainer pour ces alertes. `manifest` : ce qui existe en audio. */
 export function voiceFor(alerts, snap, settings, manifest, rand = Math.random, toldAt = () => -Infinity) {
@@ -157,17 +163,17 @@ export function loadVoice() {
   return loading;
 }
 
-function next(volume, mine) {
+function next(settings, mine) {
   if (mine !== run) return;
   const id = queue.shift();
   chaining = false;
   currentId = id || null;
   if (!id) { current = null; tell(); return; }
-  const a = new Audio(`./voix/fr/${id}.ogg`);
+  const a = new Audio(voiceFile(id, settings));
   current = a;
-  a.volume = Math.max(0, Math.min(1, volume));
+  a.volume = Math.max(0, Math.min(1, (settings?.vvol ?? 80) / 100));
   let done = false;
-  const then = (wait) => { if (done) return; done = true; if (queue.length) { chaining = true; tell(); } setTimeout(() => next(volume, mine), wait); };
+  const then = (wait) => { if (done) return; done = true; if (queue.length) { chaining = true; tell(); } setTimeout(() => next(settings, mine), wait); };
   a.onended = () => then(700);
   a.onerror = () => then(0);
   a.onplay = a.onpause = tell;
@@ -189,7 +195,7 @@ function begin(settings) {
   if (current) return;
   const mine = run;
   current = {}; // reserve : rien d'autre ne demarre pendant l'attente
-  setTimeout(() => { if (mine === run) { current = null; next((settings.vvol ?? 80) / 100, mine); } }, 900);
+  setTimeout(() => { if (mine === run) { current = null; next(settings, mine); } }, 900);
 }
 
 const skillsKey = (who) => `voix-competences:${who}`;
@@ -232,7 +238,7 @@ export async function sample(settings) {
   const m = manifest || (await loadVoice());
   const id = sampleId(m);
   stopVoice();
-  if (id && speaks(settings, m)) { queue = [id]; next((settings.vvol ?? 80) / 100, run); }
+  if (id && speaks(settings, m)) { queue = [id]; next(settings, run); }
 }
 
 /** Tutoriel : fait entendre la voix ; un second clic l'arrete. */
@@ -240,7 +246,7 @@ export async function playTuto(settings) {
   const m = manifest || (await loadVoice());
   const again = currentId === m?.tuto;
   stopVoice();
-  if (m?.tuto && !again && speaks(settings, m)) { queue = [m.tuto]; next((settings.vvol ?? 80) / 100, run); }
+  if (m?.tuto && !again && speaks(settings, m)) { queue = [m.tuto]; next(settings, run); }
 }
 
 /** Bouton du recit : met en pause, reprend, ou relit le recit courant depuis le debut. */
@@ -254,7 +260,7 @@ export async function toggleStory(snap, settings) {
   if (!id || !speaks(settings, m)) return;
   stopVoice();
   queue = [id];
-  next((settings?.vvol ?? 80) / 100, run);
+  next(settings, run);
 }
 
 /** Lit cette liste, dans l'ordre, a la place de tout ce qui etait en cours ou en attente. */
@@ -263,7 +269,7 @@ export async function playList(ids, settings) {
   if (!list.length) { stopVoice(); return; }
   stopVoice(true);
   queue = list;
-  next((settings?.vvol ?? 80) / 100, run);
+  next(settings, run);
 }
 
 /**

@@ -1,11 +1,12 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { setLang, DICTS } from '../i18n.js';
 import { DEFAULTS } from '../bridge.js';
 import { viewModel, secHtml, townSkills, SECTIONS } from '../sections.js';
 import { MENU, SECS, COLORS, disabledWhy, labelKeys, toggleSection } from '../menu.js';
 import { look, contrast } from '../look.js';
-import { voiceFor, newsIds, speaks } from '../voice.js';
+import { voiceFor, newsIds, speaks, voiceFile } from '../voice.js';
 import { TUTO_STEPS, tutoKeys } from '../tuto.js';
 
 beforeEach(() => setLang('fr'));
@@ -69,24 +70,53 @@ describe('une couleur par element', () => {
   });
 });
 
-describe('la voix n\'existe qu\'en francais', () => {
-  const m = { lang: 'fr', zones: { z: 'z' }, annonces: { palier: ['a'] } };
+describe('la voix existe en francais et en anglais', () => {
+  const m = { langs: ['fr', 'us'], zones: { z: 'z' }, annonces: { palier: ['a'] } };
   const s = { storyZone: 'z', zone: { id: 'z' } };
-  it('muette dans une autre langue, sans toucher au reglage', () => {
-    for (const lang of ['us', 'es']) {
-      const C = { ...DEFAULTS, lang };
-      expect(speaks(C, m)).toBe(false);
-      expect(voiceFor(['lore'], s, C, m)).toEqual([]);
-      expect(newsIds(['palier'], C, m)).toEqual([]);
-      expect(C.voice).toBe(true);
-    }
-    expect(voiceFor(['lore'], s, { ...DEFAULTS, lang: 'fr' }, m)).toEqual(['z']);
+  it('muette en espagnol, sans toucher au reglage', () => {
+    const C = { ...DEFAULTS, lang: 'es' };
+    expect(speaks(C, m)).toBe(false);
+    expect(voiceFor(['lore'], s, C, m)).toEqual([]);
+    expect(newsIds(['palier'], C, m)).toEqual([]);
+    expect(C.voice).toBe(true);
   });
-  it('le menu grise la voix et dit pourquoi', () => {
+  it('chaque langue lit ses propres fichiers', () => {
+    for (const lang of ['fr', 'us']) {
+      const C = { ...DEFAULTS, lang };
+      expect(voiceFor(['lore'], s, C, m)).toEqual(['z']);
+      expect(newsIds(['palier'], C, m, () => 0)).toEqual(['a']);
+      expect(voiceFile('z', C)).toBe(`./voix/${lang}/z.ogg`);
+    }
+  });
+  it('la langue de la voix se choisit a part ; sans choix, elle suit celle de l application', () => {
+    expect(DEFAULTS.vlang).toBe('auto');
+    const file = (lang, vlang) => voiceFile('z', { ...DEFAULTS, lang, vlang });
+    expect(file('us', 'auto')).toBe('./voix/us/z.ogg');
+    expect(file('fr', 'auto')).toBe('./voix/fr/z.ogg');
+    expect(file('fr', 'us')).toBe('./voix/us/z.ogg');
+    expect(file('us', 'fr')).toBe('./voix/fr/z.ogg');
+    const es = { ...DEFAULTS, lang: 'es', vlang: 'us' };
+    expect(speaks(es, m)).toBe(true);
+    expect(voiceFor(['lore'], s, es, m)).toEqual(['z']);
+    const row = MENU.find(([n]) => n === 'tab.sound')[1].find(([k, p]) => k === 'seg' && p === 'vlang');
+    expect(row[2].map((o) => o[0])).toEqual(['auto', 'fr', 'us']);
+    expect(disabledWhy(row, { ...DEFAULTS, lang: 'es' }, DEFAULTS)).toBeNull(); // jamais grise par la langue : c'est lui qui la change
+  });
+  it('le menu ne grise la voix que dans une langue sans lecture, et dit pourquoi', () => {
     const it0 = MENU.find(([n]) => n === 'tab.sound')[1].find(([k, p]) => k === 'sw' && p === 'voice');
-    expect(disabledWhy(it0, DEFAULTS, DEFAULTS)).toBe('voice.hint');
-    expect(disabledWhy(it0, { ...DEFAULTS, lang: 'fr' }, { ...DEFAULTS, lang: 'fr' })).toBeNull();
+    const why = (lang) => disabledWhy(it0, { ...DEFAULTS, lang }, { ...DEFAULTS, lang });
+    expect(why('es')).toBe('voice.hint');
+    expect(why('fr')).toBeNull();
+    expect(why('us')).toBeNull();
     expect(labelKeys()).toContain('voice.hint');
+  });
+  it('toutes les lectures annoncees existent dans chaque langue', () => {
+    const index = JSON.parse(readFileSync('ui/public/voix/index.json', 'utf8'));
+    expect(index.langs).toEqual(['fr', 'us']);
+    const { langs, ...groups } = index;
+    const ids = Object.values(groups).flatMap((g) => (typeof g === 'string' ? [g] : Object.values(g).flat()));
+    expect(new Set(ids).size).toBe(176);
+    for (const lang of langs) for (const id of ids) expect(existsSync(`ui/public/voix/${lang}/${id}.ogg`), `${lang} ${id}`).toBe(true);
   });
 });
 
