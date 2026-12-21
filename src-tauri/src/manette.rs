@@ -181,6 +181,13 @@ pub fn watch(app: AppHandle) {
                 if sticks != 0 && now & sticks == sticks && before & sticks != sticks {
                     let _ = app.emit_to("edition", "edition-touche", "hide");
                 }
+                // A / ✕ : valide une etape du tutoriel ; B / ○ : comme Echap (ferme ce qui est ouvert, sinon sort). Pas pendant le choix d'un raccourci.
+                if !capturing() && combo & pad::A == 0 && pressed & pad::A != 0 {
+                    let _ = app.emit_to("edition", "edition-touche", "valider");
+                }
+                if !capturing() && combo & pad::B == 0 && pressed & pad::B != 0 && now & !pad::B & combo == 0 {
+                    let _ = app.emit_to("edition", "edition-pad", "back");
+                }
             } else if AWAY.load(Relaxed) && !active && !picking {
                 // Un autre jeu ou programme est devant : la manette ne nous concerne pas.
             } else if picking {
@@ -356,7 +363,7 @@ pub fn tuto_done(app: AppHandle) {
     ask(&app, true);
 }
 
-/// Le tutoriel a ete vu (fini ou passe) : seul ce drapeau est enregistre, rien d'autre ne change.
+/// Le tutoriel a ete vu (fini) : seul ce drapeau est enregistre, rien d'autre ne change.
 #[tauri::command]
 pub fn tuto_seen(app: AppHandle) -> Result<(), String> {
     let state = app.state::<Shared>();
@@ -365,7 +372,60 @@ pub fn tuto_seen(app: AppHandle) -> Result<(), String> {
         return Ok(());
     }
     a.settings.tuto = true;
-    a.save_settings().map_err(|e| e.to_string())
+    a.save_settings().map_err(|e| e.to_string())?;
+    let _ = app.emit("settings-changed", &a.settings);
+    Ok(())
+}
+
+/// Un tutoriel est a l'ecran : silence partout (sons, voix, lecteur). Ce qui arrive pendant n'est pas rejoue apres.
+static TUTO_ON: AtomicBool = AtomicBool::new(false);
+
+#[tauri::command]
+pub fn tuto_actif(app: AppHandle, on: bool) {
+    TUTO_ON.store(on, Relaxed);
+    let _ = app.emit("silence", on);
+    if on {
+        let _ = app.emit_to(crate::media::LABEL, "media-pause", ());
+    }
+}
+
+/// La langue n'a jamais ete choisie (premier lancement) : on la demande avant tout le reste.
+static LANG: AtomicBool = AtomicBool::new(false);
+
+pub fn must_ask_lang(s: &Settings) -> bool {
+    !s.lang_asked && !s.tuto
+}
+
+/// La question de la langue, dans la fenetre du milieu.
+pub fn ask_lang(app: &AppHandle) {
+    if LANG.swap(true, Relaxed) {
+        return;
+    }
+    let _ = app.emit_to("choix", "lang-open", ());
+}
+
+/// La question de la langue est a l'ecran : tout le reste attend.
+pub fn asking_lang() -> bool {
+    LANG.load(Relaxed)
+}
+
+/// La langue choisie : enregistree, toutes les pages la prennent, puis le reste peut venir (journal, tutoriel, personnage).
+#[tauri::command]
+pub fn lang_pick(app: AppHandle, lang: String) -> Result<(), String> {
+    if !["fr", "us", "es"].contains(&lang.as_str()) {
+        return Err("langue inconnue".into());
+    }
+    {
+        let state = app.state::<Shared>();
+        let mut a = state.lock().unwrap_or_else(|p| p.into_inner());
+        a.settings.lang = lang;
+        a.settings.lang_asked = true;
+        a.save_settings().map_err(|e| e.to_string())?;
+        let _ = app.emit("settings-changed", &a.settings);
+    }
+    LANG.store(false, Relaxed);
+    dismiss(&app);
+    Ok(())
 }
 
 /// Place de la fenetre : la question au milieu, le message du plein ecran pres du haut.
@@ -399,7 +459,7 @@ pub fn pick_close(app: AppHandle) {
 
 /// Le personnage ou le mode d'ecran a change : la question en cours n'a plus lieu d'etre. Celle du journal, elle, reste.
 pub fn withdraw(app: &AppHandle) {
-    if !asking_log() {
+    if !asking_log() && !asking_lang() {
         dismiss(app);
     }
 }
@@ -414,6 +474,8 @@ pub fn dismiss(app: &AppHandle) {
 /// La cache sans rendre la main au jeu. Rend vrai si elle etait ouverte.
 pub fn conceal(app: &AppHandle) -> bool {
     LOG.store(false, Relaxed);
+    // Cachee avant d'avoir repondu (plein ecran) : la langue sera redemandee.
+    LANG.store(false, Relaxed);
     if !PICKING.swap(false, Relaxed) {
         return false;
     }

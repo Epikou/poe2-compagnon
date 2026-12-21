@@ -120,6 +120,7 @@ pub fn keep_app_wide(target: &mut Settings, from: &Settings) {
     target.lang = from.lang.clone();
     target.vlang = from.vlang.clone();
     target.tuto = from.tuto;
+    target.lang_asked = from.lang_asked;
     target.advanced = from.advanced;
     target.log_path = from.log_path.clone();
     target.journal_path = from.journal_path.clone();

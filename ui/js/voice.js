@@ -300,8 +300,15 @@ export function oublier() {
   if (disque) try { localStorage.removeItem(MEMO); } catch { /* sans gravite */ }
 }
 
+/** Silence (tutoriel a l'ecran, ou pas encore vu) : rien n'est lu, et ce qui aurait ete lu compte comme entendu (rien n'est rejoue apres). */
+let silence = false;
+export function setSilence(on) {
+  silence = !!on;
+  if (silence) stopVoice();
+}
 /** Met ces lectures en attente, sauf un sujet qui y est deja. `first` : avant les autres (jamais par-dessus la phrase en cours). */
 function enFile(list, settings, first = false) {
+  if (silence) { for (const x of list) if (x.cles) noter(x.who, x.cles); return; }
   const neuves = list.filter((x) => !queue.some((q) => q.cles?.[0] === x.cles[0]));
   if (first) queue.unshift(...neuves); else queue.push(...neuves);
   if (neuves.length) begin(settings);

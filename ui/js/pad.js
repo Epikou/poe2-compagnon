@@ -64,6 +64,28 @@ export const GLYPHS = {
     no: round(txt('B', 12, 16.2, 12), 'b-b'),
   },
 };
+// Les autres boutons qu'un raccourci peut prendre : formes generiques (gachettes, bumpers, croix directionnelle).
+const shoulder = (s) => svg(28, 20, `<path d="M3 17.500V9.500C3 5.500 6 2.500 10 2.500h8c4 0 7 3 7 7v8z" ${S} stroke-width="1.6"/>${txt(s, 14, 14.6, 8.5)}`);
+const trigger = (s) => svg(24, 24, `<path d="M4 22.500V9C4 4.800 7.500 1.500 12 1.500S20 4.800 20 9v13.500z" ${S} stroke-width="1.6"/>${txt(s, 12, 16.5, 8.5)}`);
+const dpad = (rot) => svg(24, 24, `<path d="M9 2.500h6v6.500h6.500v6H15v6.500H9V15H2.500V9H9z" ${S} stroke-width="1.4" opacity=".6"/><path d="M12 4.500l-2.600 3.400h5.200z" fill="currentColor" transform="rotate(${rot} 12 12)"/>`);
+const PLUS = {
+  ps: { X: round(`<rect x="7.500" y="7.500" width="9" height="9" ${S} stroke-width="1.900"/>`, 'b-square'), Y: round(`<path d="M12 6.500l5.200 9H6.800z" ${S} stroke-width="1.900"/>`, 'b-tri'), LB: shoulder('L1'), RB: shoulder('R1'), LT: trigger('L2'), RT: trigger('R2') },
+  xbox: { X: round(txt('X', 12, 16.2, 12), 'b-x'), Y: round(txt('Y', 12, 16.2, 12), 'b-y'), LB: shoulder('LB'), RB: shoulder('RB'), LT: trigger('LT'), RT: trigger('RT') },
+};
+const FLECHES = { UP: dpad(0), RIGHT: dpad(90), DOWN: dpad(180), LEFT: dpad(270) };
+/** Le dessin d'un bouton nomme comme l'application (START, BACK, L3, A, LB...). */
+export function bouton(nom, family = 'xbox') {
+  const f = family === 'ps' ? 'ps' : 'xbox';
+  const g = GLYPHS[f];
+  return { START: g.start, BACK: g.back, L3: g.l3, R3: g.r3, A: g.ok, B: g.no }[nom] || PLUS[f][nom] || FLECHES[nom] || `<kbd class="kc">${escHtml(nom)}</kbd>`;
+}
+const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/** Une touche du clavier : un petit capuchon avec son nom. */
+export const touche = (nom) => `<kbd class="kc">${escHtml(nom === 'Escape' ? 'Échap' : nom)}</kbd>`;
+/** Un raccourci tel qu'on le montre : les boutons de la manette dessines (« START+BACK »), ou la touche du clavier. */
+export const raccourciHtml = (valeur, family) => (!valeur ? '' : valeur.includes('+')
+  ? `<span class="hk">${valeur.split('+').map((b) => bouton(b, family)).join('<i class="pl">+</i>')}</span>`
+  : touche(valeur));
 const COMMON = { lr: move('M4.500 7.500v9L0 12zM25.500 7.500v9L30 12z'), ud: move('M11.500 3h7L15 0zM11.500 21h7L15 24z') };
 const ICONS = {
   gear: svg(16, 16, '<path d="M6.600 1h2.800l.4 2 1.300.6 1.800-1.100 2 2-1.100 1.800.6 1.300 2 .4v2.800l-2 .4-.6 1.300 1.100 1.800-2 2-1.800-1.100-1.300.6-.4 2H6.600l-.4-2-1.300-.6-1.800 1.100-2-2 1.100-1.800-.6-1.300-2-.4V6.600l2-.4.600-1.300L1.100 3.100l2-2 1.800 1.100 1.300-.6zM8 5.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z" fill-rule="evenodd" fill="currentColor"/>', 'ico'),
@@ -85,9 +107,14 @@ export const padFamily = (kind, sym) => (sym === 'ps' || sym === 'xbox' ? sym : 
 export const helpDens = (ctx, settings) => (ctx === 'game' ? settings.hgame : ctx === 'ctl' ? settings.hctl : 'normal');
 
 /** Le contenu de l'aide. En compact : les boutons colles et une icone, rien d'autre. */
-export function helpHtml(ctx, family, dens) {
-  const glyph = (k) => COMMON[k] || GLYPHS[family][k];
-  const items = HELP[ctx].map(([keys, icon, label]) => {
+export function helpHtml(ctx, family, dens, combos = null) {
+  const glyph = (k) => COMMON[k] || GLYPHS[family][k] || bouton(k, family);
+  // Les raccourcis tels que le joueur les a regles (un raccourci coupe n'est pas montre).
+  const regle = (keys, label) => {
+    const v = label === 'ph.menu' ? combos?.padEdit : label === 'ph.hide' ? combos?.padHide : undefined;
+    return v === undefined ? keys : v ? v.split('+') : null;
+  };
+  const items = HELP[ctx].map(([k0, icon, label]) => [regle(k0, label), icon, label]).filter(([keys]) => keys).map(([keys, icon, label]) => {
     if (dens === 'compact') return `<span class="hi">${keys.map(glyph).join('')}${ICONS[icon]}</span>`;
     const more = dens === 'full' ? `<small>${t(`${label}.more`)}</small>` : '';
     return `<span class="hi"><span class="hk">${keys.map(glyph).join('<i class="pl">+</i>')}</span><span class="hl">${t(label)}${more}</span></span>`;

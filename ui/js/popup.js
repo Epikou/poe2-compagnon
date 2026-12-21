@@ -13,7 +13,7 @@ import { view, setIn, removePanel, panelIds, mainGone, shownIds, lookOf, personn
 import { FLAGS, FLAG_NAMES, THEMES, BGS, FRAME_NAMES, LINKS, EVENTS, BAD_EVENTS, EVO, EVS, SECS, MENU, APPARENCE,
   CHECK_ROWS, VOICE_LANGS, VOIX, REPETER, FICHE, FICHE_AIDE, FICHE_MEDIA, disabledWhy, buildGaps, isNinja, sectionOwner, toggleSection, panelNumber, resetLayout } from './menu.js';
 import { moveSection } from './layout.js';
-import { padFamily, padKeysHtml } from './pad.js';
+import { padFamily, padKeysHtml, raccourciHtml, bouton, touche } from './pad.js';
 
 const root = document.getElementById('root');
 const MENU_MAX = 680;
@@ -285,12 +285,17 @@ const BLOCKS = {
       box.append(row, msg);
       syncers.push(() => {
         const v = valeur(k);
-        if (attend?.cle !== k) btn.textContent = v ? montre(v, famille) : t('keys.off');
+        // Les boutons de la manette dessines, la touche du clavier sur son capuchon.
+        if (attend?.cle !== k) { if (v) { btn.innerHTML = raccourciHtml(v, famille); btn.setAttribute('aria-label', montre(v, famille)); } else btn.textContent = t('keys.off'); }
         btn.title = t(pad ? 'keys.clickpad' : 'keys.click');
         btn.disabled = false;
         on.checked = !!v;
       });
     }
+    // ○ / B a la manette, Echap au clavier : sortir du mode edition (pas un raccourci reglable).
+    const sortie = el('p', 'hint keys-back');
+    box.append(sortie);
+    syncers.push(() => { sortie.innerHTML = esc(t('keys.back')).replace('{b}', bouton('B', famille)).replace('{esc}', touche('Échap')); });
     return box;
   },
   // Ce que la voix lit toute seule : chaque sujet se deplie sur ses parties et sa regle de repetition.

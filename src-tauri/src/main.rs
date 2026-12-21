@@ -146,7 +146,15 @@ fn watch(app: AppHandle) {
                 // L'aide manette fait partie de la configuration : montree ou cachee selon elle.
                 manette::refresh(&app);
             }
-            hunt_log(&app, &mut hunt, editing);
+            // Premier lancement : la langue avant tout (journal, tutoriel, personnage attendent).
+            let lang_first = { let a = state.lock().unwrap_or_else(|p| p.into_inner()); manette::must_ask_lang(&a.settings) };
+            if lang_first {
+                if manette::choice_ready() && !editing {
+                    manette::ask_lang(&app);
+                }
+            } else {
+                hunt_log(&app, &mut hunt, editing);
+            }
             if tick.arrived {
                 ask_at = Some(Instant::now() + ARRIVAL);
             }
@@ -163,7 +171,7 @@ fn watch(app: AppHandle) {
                 exclusive: native::exclusive_fullscreen(),
                 reduced: shrunk(opened.map(|t| t.elapsed()), native::game_minimized()),
                 // L'edition et la question du journal passent avant ; tutoriel et personnage attendent leur tour.
-                due: ask_at.is_some_and(|t| Instant::now() >= t) && manette::pages_ready() && !editing && !manette::asking_log(),
+                due: ask_at.is_some_and(|t| Instant::now() >= t) && manette::pages_ready() && !editing && !manette::asking_log() && !lang_first,
                 retry: manette::RETRY.swap(false, Relaxed),
             };
             match screen.next(seen) {
@@ -372,6 +380,8 @@ fn main() {
             manette::page_ready,
             manette::tuto_done,
             manette::tuto_seen,
+            manette::tuto_actif,
+            manette::lang_pick,
             manette::fullscreen_done,
             commands::set_autostart,
             commands::set_always_on_top,

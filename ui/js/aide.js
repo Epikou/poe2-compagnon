@@ -32,7 +32,7 @@ function draw() {
   win.style.setProperty('--alpha', (V.alpha ?? 100) / 100);
   win.style.setProperty('--calpha', (V.calpha ?? 100) / 100);
   win.style.setProperty('--balpha', (V.balpha ?? 100) / 100);
-  box.innerHTML = helpHtml(H.ctx, padFamily(H.kind, C.hsym), shown);
+  box.innerHTML = helpHtml(H.ctx, padFamily(H.kind, C.hsym), shown, C.keys);
   habit.prepare(C, lk.frame === ART ? { panneau: C.hmode === 'panel', serre: shown === 'compact', jeu: 1 } : null);
   fit();
 }

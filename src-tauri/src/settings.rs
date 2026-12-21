@@ -15,6 +15,7 @@ const PANEL_KEYS: [&str; 19] = ["rw", "rh", "dens", "mode", "rows", "pdir", "dis
 const LOOK_KEYS: [&str; 30] = ["theme", "bg", "texo", "alpha", "calpha", "balpha", "frame", "artPierre", "artOr", "artHaut", "artBas", "artCotes", "artPointes", "artTaille",
     "accent", "cTitle", "cLevel", "cPlay", "cTime", "cMore", "plain", "police", "gamecolors", "fx", "intensity", "particles", "ambient", "trans", "pulse", "toast"];
 /// La playlist du lecteur a l'installation.
+#[cfg(test)]
 pub const MEDIA_PLAYLIST: &str = "https://www.youtube.com/watch?v=hYvK824FQK8&list=PLQZuxG28VdTo"; // la meme, ecrite telle quelle dans defaults() (lu aussi par les tests des pages)
 /// Sources du lecteur media.
 const MEDIA_SOURCES: [&str; 4] = ["yt", "tw", "pc", "sp"];
@@ -137,6 +138,8 @@ pub struct Settings {
     pub my: Option<i32>,
     /// Le tutoriel du premier lancement a ete vu.
     pub tuto: bool,
+    /// La langue a ete choisie au premier lancement (avant le tutoriel).
+    pub lang_asked: bool,
     /// Menu complet (sinon : l'essentiel).
     pub advanced: bool,
     /// Couleur d'accentuation ("#rrggbb"), vide = celle du theme.
@@ -410,7 +413,7 @@ fn defaults() -> Value {
         "logPath": null, "journalPath": null, "autoCheckUpdates": true, "buildSource": "default",
         "x": null, "y": null, "rw": null, "rh": null,
         "haide": true, "hgame": "compact", "hctl": "normal", "hmode": "line", "hsym": "auto", "hfs": 15, "hx": null, "hy": null, "hrw": null, "hrh": null, "gx": null, "gy": null, "grw": null, "grh": null, "pickstart": true,
-        "mx": null, "my": null, "tuto": false, "advanced": false,
+        "mx": null, "my": null, "tuto": false, "langAsked": false, "advanced": false,
         "accent": "", "cTitle": "", "cLevel": "", "cPlay": "", "cTime": "", "cMore": "", "voice": true, "vvol": 80, "vlang": "auto", "vstory": true, "vtown": true, "vbonus": true, "vadvice": true, "vbuild": true, "svol": 70,
         "voff": ["ahead"], "vahead": 1, "vrep": {"vstory": "never", "vtown": "never", "vbonus": "never", "vadvice": "never", "vbuild": "never"},
         "panels": [], "hl": HIGHLIGHT, "voile": true, "perInput": true, "input": "new", "place": "map", "confs": {},

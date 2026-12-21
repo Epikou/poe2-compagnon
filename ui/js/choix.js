@@ -5,6 +5,7 @@ import { DICTS, setLang, t } from './i18n.js';
 import journal from '../i18n/journal.json';
 import { esc } from './sections.js';
 import { applyLook, artUrl } from './look.js';
+import { FLAGS, FLAG_NAMES } from './drapeaux.js';
 
 for (const l of Object.keys(DICTS)) Object.assign(DICTS[l], journal[l]);
 const root = document.getElementById('root');
@@ -15,14 +16,15 @@ let logView = null; // « journal introuvable » : ses elements tant qu'il est a
 let turn = 0; // chaque ouverture a son numero : une attente d'une fenetre precedente ne touche plus a rien
 let buttons = [];
 let at = 0;
+let langView = false; // la question de la langue est affichee
 
-function light(i) {
+let light = function light(i) {
   if (!buttons.length) return;
   at = (i + buttons.length) % buttons.length;
   buttons.forEach((b, k) => b.classList.toggle('padcur', k === at));
   buttons[at].scrollIntoView({ block: 'nearest' });
   if (logView) buttons[at].focus({ preventScroll: true });
-}
+};
 async function choose(name) {
   if (!open) return;
   open = false;
@@ -32,6 +34,7 @@ async function choose(name) {
 
 async function show() {
   const mine = ++turn;
+  langView = false;
   logView = null;
   mouseOnly = false;
   const C = await invoke('get_settings');
@@ -69,6 +72,7 @@ async function show() {
 /** Jeu en plein ecran : il se reduit des qu'une fenetre s'ouvre. Le message reste jusqu'a ce que le joueur ait change de mode. */
 async function warn() {
   const mine = ++turn;
+  langView = false;
   logView = null;
   mouseOnly = true;
   const C = await invoke('get_settings');
@@ -110,6 +114,7 @@ async function askLog() {
   const mine = ++turn;
   open = false;
   logView = null;
+  langView = false;
   const C = await invoke('get_settings');
   if (mine !== turn) return;
   mouseOnly = false;
@@ -184,13 +189,55 @@ function logFound() {
   setTimeout(() => { if (mine === turn) choose(null); }, 1600);
 }
 
+/** Premier lancement : la langue avant tout le reste (journal, tutoriel, personnage). Fleches, Entree, ou la manette. */
+async function askLang() {
+  const mine = ++turn;
+  logView = null;
+  mouseOnly = false;
+  const C = await invoke('get_settings');
+  if (mine !== turn) return;
+  langView = true;
+  const lk = applyLook(root, C, { menu: true });
+  document.body.classList.toggle('lightwin', lk.light);
+  document.body.classList.toggle('halo', lk.halo);
+  root.style.setProperty('--orn-titre', artUrl('ornements/feuille-aldine.svg'));
+  const box = el('div', 'menu choix langue');
+  const bar = el('div', 'tbar');
+  const titre = el('span', 'tt');
+  bar.append(titre);
+  const pane = el('div', 'pane on');
+  const sub = el('p', 'ltext');
+  const list = el('div', 'flags langs');
+  // Le titre change de langue avec le drapeau allume : chacun lit la question dans la sienne.
+  const dire = (k) => { setLang(k); titre.textContent = t('lang.ask'); sub.textContent = t('lang.sub'); };
+  buttons = ['fr', 'us', 'es'].map((k, i) => {
+    const b = el('button', 'pickrow');
+    b.innerHTML = `${FLAGS[k]}<span>${esc(FLAG_NAMES[k])}</span>`;
+    b.onclick = async () => { if (!open) return; open = false; langView = false; await invoke('lang_pick', { lang: k }); };
+    b.onmouseenter = () => light(i);
+    b.onfocus = () => dire(k);
+    list.append(b);
+    return b;
+  });
+  pane.append(sub, list);
+  box.append(el('i', 'bgl'), bar, pane);
+  root.replaceChildren(box);
+  open = true;
+  const first = Math.max(0, ['fr', 'us', 'es'].indexOf(C.lang));
+  light(first);
+  dire(['fr', 'us', 'es'][first]);
+  measure();
+}
+const lightLang = light;
+light = (i) => { lightLang(i); if (langView && buttons[at]) { setLang(['fr', 'us', 'es'][at]); root.querySelector('.tt').textContent = t('lang.ask'); root.querySelector('.ltext').textContent = t('lang.sub'); } };
+
 const STEP = { up: -1, left: -1, down: 1, right: 1 };
-Promise.all([listen('pick-open', show), listen('full-open', warn), listen('log-open', askLog), listen('log-found', logFound)]).then(() => { if (inTauri) invoke('page_ready'); });
+Promise.all([listen('pick-open', show), listen('full-open', warn), listen('log-open', askLog), listen('log-found', logFound), listen('lang-open', askLang)]).then(() => { if (inTauri) invoke('page_ready'); });
 listen('pick-pad', (e) => {
   if (!open || mouseOnly) return;
   if (STEP[e.payload]) light(at + STEP[e.payload]);
   else if (e.payload === 'ok') buttons[at]?.click();
-  else if (e.payload === 'back') choose(null);
+  else if (e.payload === 'back' && !langView) choose(null);
 });
 document.addEventListener('keydown', (e) => {
   if (logView) {
@@ -201,7 +248,7 @@ document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target?.tagName === 'BUTTON') return;
   }
   const key = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
-  if (key) { e.preventDefault(); light(at + key); } else if (e.key === 'Enter') { e.preventDefault(); buttons[at]?.click(); } else if (e.key === 'Escape') choose(null);
+  if (key) { e.preventDefault(); light(at + key); } else if (e.key === 'Enter') { e.preventDefault(); buttons[at]?.click(); } else if (e.key === 'Escape' && !langView) choose(null);
 });
 document.addEventListener('contextmenu', (e) => { if (inTauri && !(logView && e.target === logView.input)) e.preventDefault(); });
-if (!inTauri) { document.body.style.background = '#1c2226'; if (location.search.includes('full')) warn(); else if (location.search.includes('log')) askLog(); else show(); }
+if (!inTauri) { document.body.style.background = '#1c2226'; if (location.search.includes('full')) warn(); else if (location.search.includes('lang')) askLang(); else if (location.search.includes('log')) askLog(); else show(); }

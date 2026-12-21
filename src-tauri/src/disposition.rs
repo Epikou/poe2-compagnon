@@ -569,7 +569,7 @@ mod tests {
     #[test]
     fn the_base_configuration_holds_nothing_personal() {
         let raw = START.to_lowercase();
-        for word in ["users", "appdata", "client.txt", "\\\\", "c:/", "d:/", "@", "logpath", "journalpath", "buildsource", "\"lang\"", "vlang", "\"tuto\"", "\"advanced\"", "characters", "update", "\"mx\"", "\"my\""] {
+        for word in ["users", "appdata", "client.txt", "\\\\", "c:/", "d:/", "@", "logpath", "journalpath", "buildsource", "\"lang\"", "vlang", "\"tuto\"", "\"advanced\"", "characters", "update", "\"mx\"", "\"my\"", "langasked"] {
             assert!(!raw.contains(word), "la configuration de base contient {word}");
         }
         // Les seules adresses : celles du lecteur par defaut.

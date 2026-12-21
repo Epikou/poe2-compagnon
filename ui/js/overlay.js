@@ -10,7 +10,7 @@ import { habilleur } from './cadre.js';
 import { clampSize, zoomSize, rowsWidth, rowsWant, rowLayout, partage, foldPlan, barLimit, stackClasses, isDrag, lineHeight, densOf, panelCols, expandStep, popUp, DENS } from './layout.js';
 import { startMarquee } from './marquee.js';
 import { view, store, panelIds, blankPanel } from './panels.js';
-import { tellNews, speak, speaks, voiceLang, loadVoice, stopVoice, hasStory, hostVoice, sectionVoices, voices, volume, garderMemoire, oublier } from './voice.js';
+import { tellNews, speak, speaks, voiceLang, loadVoice, stopVoice, hasStory, hostVoice, sectionVoices, voices, volume, garderMemoire, oublier, setSilence } from './voice.js';
 import { padFlat, padStart, padNext, padKeep, padIndex } from './pad.js';
 
 // Numero du panneau que cette fenetre affiche : 0 = le principal.
@@ -733,18 +733,23 @@ win.addEventListener('click', (e) => {
 }, true);
 
 // ---------- demarrage ----------
+// Silence tant que le premier tutoriel n'est pas fini, ou qu'un tutoriel est rejoue : ni son, ni voix. Rien n'est rejoue apres.
+let tutoEnCours = false;
+const muet = () => !ALL?.tuto || tutoEnCours;
+listen('silence', (e) => { tutoEnCours = !!e.payload; setSilence(muet()); });
 let advKey = '';
 let advAt = 0; // quand le conseil a change pour la derniere fois
 listen('snapshot', (e) => {
   snap = e.payload;
   const k = snap?.advice ? `${snap.advice.code}:${snap.advice.n}` : '';
   if (k !== advKey) { advKey = k; advAt = Date.now(); }
-  if (PARLE && C) tellNews(snap, C);
+  if (PARLE && C) { setSilence(muet()); tellNews(snap, C); }
   draw();
 });
 listen('settings-changed', (e) => {
   const before = voiceLang(C);
   ALL = e.payload;
+  setSilence(muet());
   // Son dernier contenu reste en place : il revient sans clignoter.
   if (enAttente()) { padReport(); return; }
   C = view(ALL, PANEL);
@@ -779,7 +784,8 @@ listen('alerts', (e) => {
   // La duree logee dans la ligne zone : c'est la zone qui signale la mort.
   const A = timeMerged(C) ? { ...C, secs: { ...C.secs, time: false } } : C;
   // Sons et voix : une seule fenetre les joue, sinon ils se superposent.
-  trigger(alerts, PARLE ? A : { ...A, svol: 0 }, win, snap?.character?.level);
+  setSilence(muet());
+  trigger(alerts, PARLE && !muet() ? A : { ...A, svol: 0 }, win, snap?.character?.level);
   if (PARLE) speak(alerts, snap, C);
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { clearTimeout(hoverT); setEx(expandStep(ex, { type: 'escape' })); closePopup(); } });

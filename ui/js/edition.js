@@ -6,9 +6,10 @@ import { invoke, listen, inTauri, DEFAULTS } from './bridge.js';
 import { setLang, t } from './i18n.js';
 import { applyLook, artUrl, themeOf } from './look.js';
 import { shownIds, mainGone, view, addPanel, addPanelWhy, lookOf } from './panels.js';
+import { padFamily } from './pad.js';
 import { ACTIVE } from './sections.js';
 import { hostVoice, loadVoice, stopVoice } from './voice.js';
-import { etapes, avance, raccourcis } from './tuto.js';
+import { etapes, avance, raccourcisHtml } from './tuto.js';
 import { nomTouche } from './raccourcis.js';
 import { MARGE, PAS, contenuEdition, menuOuvert, lieuPour, ancresChangees, conseils, autreLieu, avecConf, bilan, conf, confDe, deduit, depart, dit, enReel, etire, glisse, lignesDe, placeAide, placeCss, placeFiche, placeLibre, poser, resultat, separe, cleLecteur, lecteurIci } from './edition-regles.js';
 
@@ -616,9 +617,10 @@ $('#qr').onclick = () => { question(false); window.focus(); };
 function touche(ev) {
   if (!edit) return;
   if (visite) {
-    // Pendant le tutoriel : Echap le passe ; le raccourci explique le fait avancer ; rien d'autre ne bouge.
-    if (ev.key === 'Escape') tutoFin();
-    else { const k = nomTouche(ev); const keys = e.S.keys || {}; if (k && k === keys.edit) tutoGeste('edit'); else if (k && k === keys.hide) tutoGeste('hide'); }
+    // Pendant le tutoriel : on ne peut pas en sortir ; le raccourci explique le fait avancer ; Entree valide le bouton de la bulle.
+    if (ev.key === 'Enter' || ev.key === ' ') { tutoGeste('bouton'); ev.preventDefault(); return; }
+    const k = nomTouche(ev); const keys = e.S.keys || {};
+    if (k && k === keys.edit) tutoGeste('edit'); else if (k && k === keys.hide) tutoGeste('hide');
     ev.preventDefault();
     return;
   }
@@ -654,7 +656,9 @@ function info(a, b, ok = false) {
 // (clic sur l'element, ou le raccourci). Il ne change rien : ni la disposition, ni un reglage, ni ce qui est affiche.
 const T = $('#tuto');
 let visite = null; // { liste, i, premier, rect, t }
-const padIci = () => (separees() ? e.input === 'pad' : !!D.pad);
+const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+/** Un texte traduit, ses {raccourcis} remplaces par leurs dessins. */
+const avecIcones = (txt, k) => esc(txt).replace(/\{(\w+)\}/g, (m, n) => k[n] ?? m);
 /** L'element qu'une etape allume, tel qu'il est vraiment a l'ecran ; null : aucun. */
 function tutoCible(nom) {
   const vu = (o) => (o?.vu && o.c.classList.contains('vu') ? o.c : null);
@@ -670,8 +674,12 @@ function tutoCible(nom) {
 function tutoStart(premier) {
   if (!edit || !e) return;
   fermeFiche(); fermeGrille();
+  // Manette branchee au demarrage : la version manette ; sinon clavier et souris.
+  const pad = !!D.pad;
   const la = { icone: !!tutoCible('icone'), aide: !!tutoCible('aide'), media: !!tutoCible('media') };
-  visite = { liste: etapes(la, e.S.keys), i: 0, premier, rect: null };
+  visite = { liste: etapes(la, e.S.keys, pad), i: 0, premier, rect: null, pad };
+  // Silence : ni son, ni voix, ni lecteur tant que le tutoriel n'est pas fini.
+  invoke('tuto_actif', { on: true }).catch(() => {});
   E.classList.add('tuto');
   tutoDessine();
   clearInterval(visite.t);
@@ -685,19 +693,18 @@ function tutoArret() {
 }
 function tutoDessine() {
   const s = visite.liste[visite.i];
-  const r = raccourcis(e.S.keys, padIci(), D.kind === 'ps' ? 'ps' : 'xbox');
-  const k = { edit: r.edit || t('tuto.none'), hide: r.hide || t('tuto.none') };
+  const r = raccourcisHtml(e.S.keys, visite.pad, padFamily(D.kind, e.S.hsym));
+  const k = { ...r, edit: r.edit || esc(t('tuto.none')), hide: r.hide || esc(t('tuto.none')) };
   T.querySelector('.th').textContent = t(`tuto.${s.id}.h`);
-  T.querySelector('.tp').textContent = t(`tuto.${s.id}.p`, k);
+  T.querySelector('.tp').innerHTML = avecIcones(t(`tuto.${s.id}.p`), k);
+  // Ce qu'il faut faire : a la manette, A / ✕ vaut le clic et le bouton.
+  const quoi = s.geste === 'edit' || s.geste === 'hide' ? s.geste : visite.pad ? 'ok' : s.geste === 'clic' ? 'clic' : '';
   const d = T.querySelector('.td');
-  d.textContent = s.geste === 'bouton' ? '' : t(`tuto.do.${s.geste}`, k);
-  d.hidden = s.geste === 'bouton';
+  d.innerHTML = quoi ? avecIcones(t(`tuto.do.${quoi}`), k) : '';
+  d.hidden = !quoi;
   const go = $('#tgo');
   go.hidden = s.geste !== 'bouton';
   go.textContent = t(visite.i === visite.liste.length - 1 ? 'tuto.end' : 'tuto.go');
-  const passe = $('#tpasse');
-  passe.textContent = t('tuto.skip');
-  passe.hidden = visite.i === visite.liste.length - 1;
   T.querySelector('.dots').innerHTML = visite.liste.map((_, i) => `<i class="${i === visite.i ? 'on' : ''}"></i>`).join('');
   T.classList.toggle('clic', s.geste === 'clic');
   tutoPlace();
@@ -734,7 +741,7 @@ function tutoPlace() {
 function tutoGeste(fait) {
   if (!visite) return;
   const s = visite.liste[visite.i];
-  if (!avance(s, fait)) return;
+  if (!avance(s, fait, visite.pad)) return;
   if (visite.i >= visite.liste.length - 1) { tutoFin(); return; }
   visite.i += 1;
   tutoDessine();
@@ -746,6 +753,7 @@ async function tutoFin() {
   tutoArret();
   e.S.tuto = true; if (avant) avant.S.tuto = true;
   try { await invoke('tuto_seen'); } catch (err) { console.error(err); }
+  invoke('tuto_actif', { on: false }).catch(() => {});
   if (premier) { await jette(); try { await invoke('tuto_done'); } catch (err) { console.error(err); } return; }
   onglet = 'apropos'; demandeCarte(); etatBarre();
 }
@@ -759,7 +767,6 @@ T.addEventListener('pointerdown', (ev) => {
 });
 T.addEventListener('contextmenu', (ev) => ev.preventDefault());
 $('#tgo').onclick = () => tutoGeste('bouton');
-$('#tpasse').onclick = () => tutoFin();
 addEventListener('resize', () => tutoPlace());
 
 // ---------- habillage, ouverture, fermeture ----------
@@ -840,9 +847,26 @@ function ouvre(data) {
 // Le contenu du jeu suit la partie : les panneaux de l'edition montrent ce que le joueur a en jeu.
 listen('snapshot', (ev) => { vrai = ev.payload; if (e) raconte(); });
 // Start + Select a la manette : comme Echap, on sort (avec la question si quelque chose n'est pas enregistre).
-listen('edition-pad', () => { if (visite) { tutoGeste('edit'); return; } if (edit && !demande()) quitte(); });
+listen('edition-pad', (ev) => {
+  if (ev.payload === 'back') { rond(); return; }
+  if (visite) { tutoGeste('edit'); return; }
+  if (edit && !demande()) quitte();
+});
 // Les raccourcis pressés pendant l'edition (clavier lu par l'application, L3 + R3) : seul le tutoriel s'en sert.
 listen('edition-touche', (ev) => { if (visite) tutoGeste(ev.payload); });
+/** ○ (B) a la manette : comme Echap. Ce qui est ouvert se ferme d'abord (question, choix d'un raccourci, liste) ; sinon on sort. Jamais pendant le tutoriel. */
+function rond() {
+  if (!edit || visite) return;
+  if (demande()) { question(false); window.focus(); return; }
+  if (POPG.classList.contains('on')) { fermeGrille(); return; }
+  for (const f of [carte?.f, fiche?.f]) {
+    const d = f?.contentDocument;
+    if (!d) continue;
+    const ouvert = d.querySelector('.ask') || (d.body.classList.contains('capture') ? d.body : null);
+    if (ouvert) { (ouvert === d.body ? f.contentWindow : ouvert).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return; }
+  }
+  quitte();
+}
 listen('edition-open', async (ev) => {
   try { vrai = await invoke('get_snapshot'); } catch (err) { console.error(err); }
   try { ouvre(ev.payload); } catch (err) {

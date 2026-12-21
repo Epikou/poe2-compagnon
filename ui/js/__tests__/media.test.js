@@ -45,7 +45,7 @@ describe('lecteur media', () => {
   });
   it('Start + Select fait sortir du mode edition (comme Echap)', () => {
     expect(readFileSync('src-tauri/src/manette.rs', 'utf8')).toContain('app.emit_to("edition", "edition-pad", "quit")');
-    expect(readFileSync('ui/js/edition.js', 'utf8')).toContain("if (edit && !demande()) quitte(); });");
+    expect(readFileSync('ui/js/edition.js', 'utf8')).toContain("if (edit && !demande()) quitte();");
   });
   it('comprend les liens complets colles tels quels', () => {
     expect(lienYoutube('https://youtu.be/tZ_ogSIntQU?si=ClhEgVnvad3AYmyf')).toEqual({ video: 'tZ_ogSIntQU', liste: null });
