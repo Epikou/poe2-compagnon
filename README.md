@@ -30,9 +30,9 @@ Compagnon POE2 ("companion" in French) is an overlay for **Path of Exile 2**. It
 
 ## Make it yours
 
-A discreet bar, one large panel, or several panels placed wherever you like. Six themes, twelve textures, seven frames, one of them sculpted in stone and gold, and your own colours.
+A discreet bar, one large panel, or several panels placed wherever you like. Six themes, textures, shaded backgrounds like the game's quest tracker, frames including one sculpted in stone and gold, your own colours, and **Fontin**, the game's own font. Each panel can also have **its own look**.
 
-An **edit mode** lets you place and resize everything right on top of the game, with a grid and snapping. Town and maps each have their own layout, and so do **controller** and **mouse and keyboard**: the companion switches by itself. On first launch, everything is sized for your screen.
+The **edit mode** (**F2**, the companion's yellow icon, or **Start + Select** on a controller) brings everything together: place and resize each element on top of the game, with a grid and snapping, and every setting in tabs. Town and maps each have their own layout, and so do **controller** and **mouse and keyboard**: the companion follows the last device you touch, just like the game. On first launch, everything is sized for your screen, and a **tutorial** shows you the essentials, step by step.
 
 <p align="center"><img src="images/en/themes.webp" alt="The same panel in four themes: Exile, Reliquary, Vaal and Frost" width="100%"></p>
 
@@ -50,6 +50,10 @@ Skipped a dialogue too quickly? Your whole adventure stays there to read or list
 
 <p align="center"><img src="images/en/story.webp" alt="The story window, with a play button for each chapter" width="430"></p>
 
+## Your music while you play
+
+A **media player** sits wherever you like: a **YouTube** playlist, a **Twitch** channel, a music folder from your PC, or a remote for **Spotify**. Change the link on the fly, fold it with one click, and it remembers one spot in town and one in maps. The game's sound stays yours: the companion never touches it.
+
 ## Installation
 
 1. Download **`Compagnon-POE2_…_x64-setup.exe`** from the [latest release](https://github.com/Epikou/poe2-compagnon/releases/latest).
@@ -58,13 +62,20 @@ Skipped a dialogue too quickly? Your whole adventure stays there to read or list
 
 Later updates take one click, from the *About* tab.
 
+## Shortcuts
+
+| Keyboard | Controller | Action |
+|---|---|---|
+| **F2** | **Start + Select** (Options + Create) | Open the edit mode, then return to the game |
+| **F3** | **L3 + R3** | Show or hide the companion |
+
+Each shortcut can be changed or turned off in the edit mode, *Panels* tab, *Shortcuts* group.
+
 ## With a controller
 
 | Buttons | Action |
 |---|---|
-| **Start + Select** (Options + Create) | Take control of the companion, then return to the game |
-| **L3 + R3** | Show or hide the companion |
-| **D-pad or left stick** | Move from button to button, in the panels and settings |
+| **D-pad or left stick** | Move from button to button in the panels |
 | **A / ✕** and **B / ○** | Confirm, return to the game |
 | **L2 / R2** and **L1 / R1** | Change panel, change tab |
 
@@ -74,6 +85,8 @@ Xbox and PlayStation controllers (DualShock 4, DualSense). This is brand new: le
 
 - It **only reads the game's `Client.txt` log**, read-only.
 - It does not read game memory, does not modify any game file and **never plays for you**.
+- To tell keyboard from controller, it only checks whether a few game keys are pressed (Space, WASD, ZQSD, A, E, Q): nothing is recorded, nothing is sent to the game.
+- It never touches the game's sound.
 - It asks for no account and no password. Your data stays on your computer.
 
 Since the log does not say everything, you are the one who tells it which character you are playing and which points you have already allocated.
@@ -81,6 +94,7 @@ Since the log does not say everything, you are the one who tells it which charac
 ## Known limits
 
 - Skill and passive point names are in English only.
+- Edit mode settings are made with the mouse.
 - The story and the markers stop at act 4 for now.
 - The voice exists in English and French, not in Spanish.
 - The builds included for the Mercenary and the Huntress have no passive point order.
@@ -111,7 +125,7 @@ The program is then in `target/release/compagnon-poe2.exe`.
 - **Campaign data and gem levels**: [Exile-UI](https://github.com/Lailloken/Exile-UI), by Lailloken (MIT licence).
 - **Passive tree**: Path of Building Community project (PoE2).
 - **Textures and ornaments**: Poly Haven, The Metropolitan Museum of Art, Openclipart (CC0).
-- **Fonts**: Cinzel, Source Sans 3, Spectral (SIL Open Font License).
+- **Fonts**: Fontin © Jos Buivenga ([exljbris](https://www.exljbris.com)), included with the author's permission; Cinzel, Source Sans 3, Spectral (SIL Open Font License).
 - **Class portraits**: © Grinding Gear Games.
 
 <details>

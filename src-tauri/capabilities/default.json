@@ -8,7 +8,9 @@
     "aide",
     "choix",
     "edition",
-    "panel-*"
+    "panel-*",
+    "media",
+    "icone"
   ],
   "permissions": [
     "core:default",

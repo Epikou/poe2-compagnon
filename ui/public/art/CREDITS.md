@@ -1,6 +1,6 @@
 # Crédits des ressources graphiques — `ui/public/art/`
 
-Toutes les ressources de ce dossier sont **CC0 / domaine public** (images) ou sous **SIL Open Font License 1.1** (polices), **à l'exception des icônes de classe du dossier `classes/`** (© Grinding Gear Games, voir plus bas).
+Toutes les ressources de ce dossier sont **CC0 / domaine public** (images) ou sous **SIL Open Font License 1.1** (polices), **à l'exception des icônes de classe du dossier `classes/`** (© Grinding Gear Games, voir plus bas) **et de la police Fontin** (© Jos Buivenga, embarquée avec sa permission, voir « Polices »).
 Aucune n'exige d'attribution ; elle est donnée ici par correction et pour la traçabilité.
 Hors `classes/`, rien ne vient de Path of Exile, de Grinding Gear Games ni d'un autre jeu.
 
@@ -78,6 +78,7 @@ Fichiers WOFF2 repris tels quels de Google Fonts (sous-ensembles « latin » et 
 | `cinzel-latin.woff2`, `cinzel-latin-ext.woff2`, `OFL-cinzel.txt` | Natanael Gama — The Cinzel Project Authors | Cinzel (variable, graisses 400–900) | https://fonts.google.com/specimen/Cinzel | SIL OFL 1.1 | aucune (renommage) |
 | `sourcesans3-latin.woff2`, `sourcesans3-latin-ext.woff2`, `sourcesans3-italique-latin.woff2`, `sourcesans3-italique-latin-ext.woff2`, `OFL-sourcesans3.txt` | Paul D. Hunt — Adobe | Source Sans 3 (variable, graisses 200–900, romain et italique) | https://fonts.google.com/specimen/Source+Sans+3 | SIL OFL 1.1, nom réservé « Source » | aucune (renommage du fichier ; le nom de la police n'est pas changé) |
 | `spectral-latin.woff2`, `spectral-italique-latin.woff2`, `OFL-spectral.txt` | Production Type — The Spectral Project Authors | Spectral (400 romain et italique) | https://fonts.google.com/specimen/Spectral | SIL OFL 1.1 | aucune (renommage) |
+| `Fontin-Regular.ttf`, `Fontin-Italic.ttf`, `Fontin-Bold.ttf`, `Fontin-SmallCaps.ttf`, `LICENCE-fontin.txt` | Jos Buivenga — exljbris Font Foundry (conversion TrueType : Charles Dye, 2006) | Fontin (romain, italique, gras, petites capitales) | https://www.exljbris.com/fontin.html (archive `fontin2_pc.zip`, « PC (TTF) new conversion », téléchargée le 21 décembre 2026) ; licence : https://www.exljbris.com/eula.html | exljbris Free Font License (pas une licence libre : pas de redistribution sans la permission de l'auteur) — **embarquée avec la permission de l'auteur**, donnée en décembre 2026 à condition de le mentionner : « Fontin © Jos Buivenga (exljbris) », https://www.exljbris.com | aucune (fichiers TTF tels quels, `LICENCE-fontin.txt` = `ReadMe.txt` de l'archive) |
 | `polices.css` | — | déclarations `@font-face` écrites pour ce projet | — | — | — |
 
 ## Icônes de classe — `classes/`
@@ -99,4 +100,4 @@ Fichiers WOFF2 repris tels quels de Google Fonts (sous-ensembles « latin » et 
 
 ## Texte court pour l'écran « À propos »
 
-> Textures : Poly Haven (Rob Tuytel, Dimitrios Savva, Amal Kumar, Rico Cilliers), CC0. Étoffes anciennes : The Metropolitan Museum of Art, Open Access, CC0. Cadres et ornements : Openclipart (GDJ, Firkin, RebeccaRead, molumen, Arvin61r58, Gosc, frankes, kattekrab, user_758365), CC0. Polices : Cinzel, Source Sans 3, Spectral — SIL Open Font License 1.1. Icônes de classe : © Grinding Gear Games, reprises du wiki officiel de Path of Exile 2, utilisées pour identifier les classes.
+> Textures : Poly Haven (Rob Tuytel, Dimitrios Savva, Amal Kumar, Rico Cilliers), CC0. Étoffes anciennes : The Metropolitan Museum of Art, Open Access, CC0. Cadres et ornements : Openclipart (GDJ, Firkin, RebeccaRead, molumen, Arvin61r58, Gosc, frankes, kattekrab, user_758365), CC0. Polices : Cinzel, Source Sans 3, Spectral — SIL Open Font License 1.1 ; Fontin © Jos Buivenga (exljbris) — embarquée avec la permission de l'auteur, www.exljbris.com. Icônes de classe : © Grinding Gear Games, reprises du wiki officiel de Path of Exile 2, utilisées pour identifier les classes.

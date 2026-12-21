@@ -69,6 +69,9 @@ def main(src, dst, version):
             starts[cls] = nid
         kind = "k" if n.get("isKeystone") else "n" if n.get("isNotable") else "j" if n.get("isJewelSocket") else "a" if n.get("isAttribute") else "s"
         out = {"n": n["name"], "k": kind, "c": sorted(c["id"] for c in (n.get("connections") or {}).values())}
+        # Le nom interne que le jeu ecrit dans son journal quand un point est pris (« dexterity19 »).
+        if n.get("stringId"):
+            out["i"] = n["stringId"]
         stats = [s for s in (n.get("stats") or {}).values() if isinstance(s, str)]
         if stats:
             out["s"] = stats[0].replace("\n", " ")

@@ -2,7 +2,7 @@
 // Regles de manipulation de la fenetre, sans DOM.
 
 export const LONG_PRESS_MS = 350;
-export const MIN = { line: { w: 90, h: 24 }, panel: { w: 180, h: 60 } };
+export const MIN = { line: { w: 90, h: 24 }, panel: { w: 90, h: 24 } };
 export const FS = { min: 10, max: 34 };
 /** Les trois crans de densite d'un panneau. */
 export const DENS = ['compact', 'normal', 'full'];
@@ -34,6 +34,28 @@ export function clampSize(mode, w, h, fs, rows = 1, dens) {
     return { w: clamp(w, MIN.line.w, 6000), h: dens ? lineHeight(size, dens) * n : Math.round(size * ratio * n), fs: size };
   }
   return { w: clamp(w, MIN.panel.w, 3000), h: clamp(h, MIN.panel.h, 3000), fs };
+}
+
+/**
+ * Zoom au coin : le panneau entier grandit ou retrecit, texte et largeur dans la meme proportion, sans changer la disposition.
+ * `start` : les reglages au debut du geste ({ fs, lw, pw, ph }) ; `r` : la taille de depart ; le plus grand des deux mouvements decide.
+ * Une largeur automatique (0) le reste : le texte suffit a tout agrandir.
+ */
+export function zoomSize(start, r, dx, dy, { libre = false } = {}) {
+  const kw = (r.width + dx) / r.width;
+  const kh = (r.height + dy) / r.height;
+  const k = Math.abs(kw - 1) >= Math.abs(kh - 1) ? kw : kh;
+  const fs = clamp(start.fs * k, FS.min, FS.max);
+  const q = fs / start.fs;
+  return {
+    fs,
+    // Barre verticale (`libre`) : la largeur suit le geste jusqu'au minimum, meme quand le texte est deja a sa borne.
+    lw: start.lw ? Math.max(MIN.line.w, Math.round(start.lw * (libre ? k : q))) : 0,
+    pw: start.pw ? Math.max(MIN.panel.w, Math.round(start.pw * (libre ? k : q))) : 0,
+    ph: start.ph ? Math.round(start.ph * q) : 0,
+    // largeurs de partie reglees a la main : elles grossissent comme le reste
+    w: start.w && Object.fromEntries(Object.entries(start.w).map(([n, v]) => [n, v ? Math.round(v * q) : v])),
+  };
 }
 
 export function isLongPress(downMs, upMs) {

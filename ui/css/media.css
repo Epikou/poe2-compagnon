@@ -1,0 +1,32 @@
+/*! Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE */
+/* Le lecteur media : une tete (ce qui joue, ♪, replier), l'image, les commandes. Le son du jeu n'est jamais touche. */
+body.lecteur .win{height:auto!important;max-height:none;min-width:0}
+/* en jeu, on le prend par sa tete */
+body.lecteur .tete{cursor:grab}
+.lec{position:relative;z-index:2;display:flex;flex-direction:column;gap:6px;padding:6px 8px 8px;font-size:13px}
+.tete{display:flex;align-items:center;gap:6px;min-height:22px}
+.tete .ico{color:var(--accent)}
+.tete .quoi{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.lec button{all:unset;cursor:pointer;padding:2px 7px;border-radius:5px;line-height:18px;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent)}
+.lec button:hover{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+.ecran{position:relative;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
+.ecran iframe,.ecran video,.ecran #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ecran.son{aspect-ratio:auto;height:0}
+.ecran .vide{position:absolute;inset:0;white-space:pre-line;display:grid;place-items:center;padding:10px;text-align:center;color:var(--dim);background:color-mix(in srgb,#000 70%,transparent)}
+.cmd{display:flex;align-items:center;gap:4px}
+.cmd input{flex:1;min-width:60px;accent-color:var(--accent)}
+.etat{font-size:11px;color:var(--dim);min-height:0}
+.etat:empty{display:none}
+/* mini-barre : la tete et les commandes, sans image (le son continue) */
+body.mini .ecran{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+body.mini .etat{display:none}
+/* deplie vers le haut : l'image au-dessus, la tete et les commandes en bas (le bord qui reste fixe) */
+body.haut .ecran{order:-3}body.haut .etat{order:-2}body.haut .source{order:-1}
+/* la source a la volee : un petit champ sous la tete ; il disparait en mini-barre et dans l'apercu de l'edition */
+.source{display:flex;align-items:center;gap:4px;margin:0}
+.source select,.source input{font:inherit;font-size:12px;color:var(--text);background:color-mix(in srgb,#000 35%,transparent);border:1px solid color-mix(in srgb,var(--text) 18%,transparent);border-radius:5px;padding:2px 5px;min-width:0}
+.source input{flex:1}
+.source select:focus,.source input:focus{outline:0;border-color:var(--accent)}
+.source select option{background:#15181c;color:#e8e2d4}
+body.mini .source,body.apercu .source{display:none}
+body.apercu .ecran{display:grid;place-items:center}

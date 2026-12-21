@@ -5,7 +5,7 @@ import { DICTS } from '../i18n.js';
 import { DEFAULTS } from '../bridge.js';
 
 describe('menu', () => {
-  it('six onglets', () => expect(MENU.length).toBe(6));
+  it('cinq onglets', () => expect(MENU.length).toBe(5));
   it('chaque reglage pilote existe dans les reglages par defaut', () => {
     for (const path of settingPaths()) {
       const v = path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), DEFAULTS);

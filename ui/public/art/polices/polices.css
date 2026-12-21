@@ -27,3 +27,10 @@
 
 /* Repli métrique : si Source Sans 3 ne charge pas, Segoe UI réduite pour garder les mêmes largeurs de ligne */
 @font-face{font-family:"Texte repli";src:local("Segoe UI Variable Text"),local("Segoe UI"),local("Helvetica Neue"),local("Arial");size-adjust:93%}
+
+/* A font by Jos Buivenga (exljbris) -> www.exljbris.com */
+/* Fontin, la police des quêtes du jeu : fichiers TrueType de exljbris.com (fontin2_pc.zip) repris tels quels, non modifiés (voir LICENCE-fontin.txt) */
+@font-face{font-family:"Fontin SC";font-style:normal;font-weight:400;font-display:swap;src:url(Fontin-SmallCaps.ttf) format("truetype")}
+@font-face{font-family:"Fontin";font-style:normal;font-weight:400;font-display:swap;src:url(Fontin-Regular.ttf) format("truetype")}
+@font-face{font-family:"Fontin";font-style:italic;font-weight:400;font-display:swap;src:url(Fontin-Italic.ttf) format("truetype")}
+@font-face{font-family:"Fontin";font-style:normal;font-weight:700;font-display:swap;src:url(Fontin-Bold.ttf) format("truetype")}

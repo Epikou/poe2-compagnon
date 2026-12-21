@@ -6,6 +6,10 @@ import { fitCount } from './fit.js';
 import { densOf, groupStarts } from './layout.js';
 
 export const SECTIONS = ['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore', 'time'];
+/** Retirees : le planificateur de build du jeu guide deja les points, l'ascendance et les competences. Plus rien ne les montre. */
+export const RETIRED = ['build', 'skills', 'pts', 'asc'];
+/** Ce que l'appli montre, et ce qu'on peut mettre dans un panneau. */
+export const ACTIVE = SECTIONS.filter((n) => !RETIRED.includes(n));
 const STATUS = { above: 'ok', equal: 'mid', below: 'low', unknown: 'none' };
 const MINUS = '\u2212';
 // Le crane en glyphe de texte (jamais en emoji), dans une police de symboles.
@@ -80,7 +84,7 @@ export function viewModel(snapshot, settings, ui = {}) {
   const ATTR = { Strength: 'attr.str', Dexterity: 'attr.dex', Intelligence: 'attr.int' };
   for (const x of [p, ...(p?.next || [])]) if (x && ATTR[x.stat]) x.stat = t('attr.pick', { a: t(ATTR[x.stat]) });
   const big = (kind) => kind === 'n' || kind === 'k' || kind === 'j';
-  // Seuls les points que le joueur peut placer maintenant sont montres.
+  // Seuls les points que le joueur peut placer maintenant sont montres ; ou (ville, map, menu du jeu), la disposition le dit.
   if (p && p.due > 0) {
     vm.pts = {
       undo: p.number > 1, undoTitle: t('pts.undo'),
@@ -100,7 +104,7 @@ export function viewModel(snapshot, settings, ui = {}) {
   const chapters = snap.chapters || [];
   // Le recit montre est celui de la zone ou l'on vient d'entrer, sinon le plus avance.
   const cur = chapters[snap.currentChapter] || chapters[chapters.length - 1];
-  if (cur) vm.lore = { title: pick(cur.title), short: pick(cur.short), hint: t('lore.hint'), fresh: !!ui?.fresh };
+  if (cur) vm.lore = { title: pick(cur.title), short: pick(cur.short), long: pick(cur.long), hint: t('lore.hint'), fresh: !!ui?.fresh };
 
   const deaths = snap.sessionDeaths || 0;
   vm.time = {
@@ -109,6 +113,9 @@ export function viewModel(snapshot, settings, ui = {}) {
   };
   return vm;
 }
+
+/** Parties retirees : rien a montrer ni a lire, quoi que dise l'etat (le code reste en sommeil). */
+export const retire = (vm) => Object.assign(vm, { build: null, skills: [], pts: null, asc: null });
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -164,20 +171,20 @@ const R = {
     const z = vm.zone;
     const tone = z.delta == null ? '' : toneOf(z.delta);
     const delta = z.delta == null ? '' : ` <span class="delta ${tone} num">${fmtDelta(z.delta)}</span>`;
-    const name = `<span class="zn">${esc(z.name)}</span>`;
+    // `blk` : un bloc qui va a la ligne d'un seul tenant en disposition verticale (le nom ; son niveau et l'ecart ; l'acte ; la jauge et l'etat).
+    const name = `<span class="blk zn">${esc(z.name)}</span>`;
     const tail = o.tail ? ` <span class="ztime">${o.tail}</span>` : '';
-    if (dens === 'compact') {
-      // Sans niveau de zone (ville, zone inconnue) il n'y a rien a comparer : on montre le nom.
-      if (z.zlv == null) return { html: name + tail };
-      return { html: `<span class="dim arr">▸</span> <span class="zl num">${esc(z.zlv)}</span>${delta}${xtra(o, esc(z.name), 'zn')}${tail}` };
-    }
     // Le nom et son ecart forment un bloc (`zh`) qui passe avant la duree : elle va a la ligne plutot que de le couper.
-    const head = `<span class="zh">${name}${z.zlv != null ? ` <span class="zl dim num">(${esc(z.zlv)})</span>` : ''}${delta}</span>`;
-    if (dens === 'normal') return { html: head + tail };
+    const lvd = `${z.zlv != null ? `<span class="zl dim num">(${esc(z.zlv)})</span>` : ''}${delta}`;
+    const head = `<span class="zh">${name}${lvd ? `${z.zlv != null ? ' ' : ''}<span class="blk zlg">${lvd}</span>` : ''}</span>`;
+    // Compact : le nom, son niveau et l'ecart. Normal : en plus l'acte et le niveau de la zone. Etendu : en plus la jauge et l'etat.
+    if (dens === 'compact') return { html: head + tail };
+    if (dens === 'normal') return { html: o.line ? `${head}${z.sub ? ` <span class="zsep dim">·</span> <span class="blk zsub dim">${esc(z.sub)}</span>` : ''}${tail}` : two(head + tail, esc(z.sub)) };
     const gi = gaugeIndex(z.delta);
     const gauge = gi < 0 ? '' : `<span class="gauge ${tone}">${[0, 1, 2, 3, 4].map((i) => `<i${i === gi ? ' class="on"' : ''}></i>`).join('')}</span>`;
     const st = z.statusText ? `<span class="stt ${tone}">${esc(z.statusText)}</span>` : '';
-    return { html: title(o, 'zone') + two(head + tail, [esc(z.sub), gauge, st].filter(Boolean).join(' ')) };
+    const etat = [gauge, st].filter(Boolean).join(' ');
+    return { html: title(o, 'zone') + two(head + tail, [z.sub ? `<span class="blk zsub">${esc(z.sub)}</span>` : '', etat ? `<span class="blk zst">${etat}</span>` : ''].filter(Boolean).join(' ')) };
   },
 
   miss(vm, dens, o) {
@@ -185,12 +192,13 @@ const R = {
     const acts = (x, i) => (o.bubble ? '' : tipActs(x, undo && i === 0));
     if (!items.length) return { state: 'hide', html: '' };
     const rest = items.length > 1 ? `+${items.length - 1}` : '';
+    // Compact : la premiere chose et « +N ». Normal : chaque chose avec sa recompense. Etendu : en plus le detail.
     if (dens === 'compact') {
-      const pills = perm > 0 ? `${pill(perm, 'p')} <span class="lbl">${esc(t('d.bonus'))}</span>${picks > 0 ? ` ${pill(`+${picks}`, 'hollow')}` : ''}` : pill(picks, 'hollow');
-      return { html: pills + xtra(o, tipHtml(items[0]), 'tip') + (o.line ? '' : tipActs(items[0], undo)) };
+      if (o.line) return { html: `<span class="tip">${tipHtml(items[0])}${acts(items[0], 0)}</span>`, more: rest };
+      return { html: `<div class="item">${tipHtml(items[0])}${acts(items[0], 0)}${rest ? ` <span class="dim more">${rest}</span>` : ''}</div>`, more: rest };
     }
     if (dens === 'normal') {
-      if (o.line) return { html: `<span class="tip">${tipHtml(items[0])}${acts(items[0], 0)}</span>`, more: rest };
+      if (o.line) return { html: `<div class="its">${items.map((x, i) => `<div class="it">${i ? `<i class="grip isep" data-i="${i}"></i>` : ''}<div class="itx"><span class="tip">${tipHtml(x)}</span></div>${vm.say?.[`miss:${x.id}`] ? `<a class="vplay own" data-act="voice" data-v="${esc(`miss:${x.id}`)}"></a>` : ''}${acts(x, i)}</div>`).join('')}</div>` };
       return { html: items.map((x, i) => `<div class="item">${tipHtml(x)}${acts(x, i)}</div>`).join('') };
     }
     // Etendu en barre : tout, cote a cote ; un texte coupe defile dans sa colonne, les boutons restent visibles.
@@ -245,21 +253,27 @@ const R = {
     if (!a) return { state: 'hide', html: '' };
     const text = a.dim ? dim(a.text) : esc(a.text);
     if (dens === 'compact') {
-      if (!a.short) return { state: 'icon', tone: a.tone, html: xtra(o, text).trim() };
-      return { tone: a.tone, html: `<span class="short ${a.tone}">${skull(esc(a.short))}</span>${xtra(o, text)}` };
+      // Compact : le mot court seul ; la phrase attend le cran normal.
+      if (!a.short) return { state: 'icon', tone: a.tone, html: '' };
+      return { tone: a.tone, html: `<span class="short ${a.tone}">${skull(esc(a.short))}</span>` };
     }
-    return { tone: a.dim ? '' : a.tone, html: (dens === 'full' ? title(o, 'adv') : '') + text };
+    // Etendu : la phrase et son titre (en barre, le titre la precede, discret).
+    const nom = dens === 'full' && o.line && !o.bubble ? `<span class="dim">${esc(t('d.t.adv'))} ·</span> ` : '';
+    return { tone: a.dim ? '' : a.tone, html: (dens === 'full' ? title(o, 'adv') : '') + nom + text };
   },
 
   lore(vm, dens, o) {
     const l = vm.lore;
     if (!l) return { state: 'hide', html: '' };
     const name = l.title || l.short;
-    if (dens === 'compact') return { state: 'icon', html: xtra(o, esc(name), 'lt').trim() };
-    if (dens === 'normal') return { html: `<span class="lt">${esc(name)}</span>` };
-    if (o.line) return { html: two(`<span class="lt">${esc(name)}</span>`, l.title ? esc(l.short) : '') };
-    const all = o.bubble ? '' : `<a class="all" data-act="story">${esc(t('d.lore.all'))} ›</a>`;
-    return { html: `${title(o, 'lore')}<div class="item"><b class="lt">${esc(name)}</b>${l.title && l.short ? `<small>${esc(l.short)}</small>` : ''}</div>${all}` };
+    // Compact : le titre et une icone qui ouvre l'histoire. Normal : le resume et le lien ecrit. Etendu : le texte entier (celui de la voix).
+    const livre = '<svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 3.5c2-.8 4-.8 6 .6 2-1.4 4-1.4 6-.6V13c-2-.8-4-.8-6 .6-2-1.4-4-1.4-6-.6z"/><path d="M8 4.1v9.5"/></svg>';
+    const all = o.bubble ? '' : dens === 'compact' ? ` <a class="all icone" data-act="story" title="${esc(t('story.title'))}">${livre}</a>` : ` <a class="all" data-act="story">${esc(t('story.title'))} ›</a>`;
+    const head = `<span class="lt">${esc(name)}</span>${all}`;
+    if (dens === 'compact') return { html: head };
+    const text = dens === 'full' && l.long ? l.long : l.title ? l.short : '';
+    if (o.line) return { html: dens === 'full' ? two(head, esc(text)) : `${head}${text ? ` <span class="ltx dim">${esc(text)}</span>` : ''}` };
+    return { html: `${dens === 'full' ? title(o, 'lore') : ''}<div class="item"><b class="lt">${esc(name)}</b>${text ? `<small>${esc(text)}</small>` : ''}</div>${all}` };
   },
 
   time(vm, dens, o) {
@@ -294,6 +308,7 @@ export function peekTarget(alerts, vm, settings, advChanged = false) {
   if (!(settings?.peek ?? PEEK_DEFAULT) || densOf(settings?.dens) === 'full' || !vm || vm.message) return null;
   const has = (a) => alerts.includes(a);
   const list = [];
+  if (has('tree') && vm.pts) list.push('pts');
   if (has('palier') && vm.build) list.push('build');
   if (has('zone') && vm.miss?.perm > 0) list.push('miss');
   if (has('death') && vm.adv && !vm.adv.dim && (advChanged || has('advice'))) list.push('adv');

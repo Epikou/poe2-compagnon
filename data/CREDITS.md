@@ -5,7 +5,7 @@ Liste des zones, guide de campagne et niveaux d'accès des gemmes : **Exile-UI**
 https://github.com/Lailloken/Exile-UI
 
 ## Images et ornements
-Textures : Poly Haven (Rob Tuytel, Dimitrios Savva, Amal Kumar, Rico Cilliers), CC0. Étoffes anciennes : The Metropolitan Museum of Art, Open Access, CC0. Cadres et ornements : Openclipart (GDJ, Firkin, RebeccaRead, molumen, Arvin61r58, Gosc, frankes, kattekrab, user_758365), CC0. Polices : Cinzel, Source Sans 3, Spectral — SIL Open Font License 1.1.
+Textures : Poly Haven (Rob Tuytel, Dimitrios Savva, Amal Kumar, Rico Cilliers), CC0. Étoffes anciennes : The Metropolitan Museum of Art, Open Access, CC0. Cadres et ornements : Openclipart (GDJ, Firkin, RebeccaRead, molumen, Arvin61r58, Gosc, frankes, kattekrab, user_758365), CC0. Polices : Cinzel, Source Sans 3, Spectral — SIL Open Font License 1.1 ; Fontin © Jos Buivenga (exljbris) — embarquée avec la permission de l'auteur, www.exljbris.com.
 
 Aucune de ces images ne vient de Path of Exile ni d'un autre jeu, à l'exception des icônes de classe (voir « Icônes de classe »). Le détail, fichier par fichier, est dans `art/CREDITS.md`.
 
@@ -15,7 +15,7 @@ Niveau d'accès des gemmes de compétence et d'esprit : **Exile-UI**, par Laillo
 ## Polices
 Cinzel, Source Sans 3 et Spectral sont fournies avec le compagnon (SIL Open Font License 1.1 ; le texte de la licence accompagne chaque famille).
 
-Les thèmes « Wraeclast » et « Exilé » utilisent en plus la police Fontin (exljbris) **si elle est installée sur l'ordinateur**. Elle n'est pas fournie avec le compagnon : sa licence ne permet pas de l'intégrer à un logiciel distribué. Sans elle, ces thèmes gardent les polices fournies.
+La police Fontin (petites capitales, romain, italique et gras), celle des quêtes du jeu, est fournie avec le compagnon et sert par défaut (Apparence › Texte › Police). Auteur : **Jos Buivenga (exljbris Font Foundry)**, https://www.exljbris.com/fontin.html ; conversion TrueType de Charles Dye. Fichiers repris tels quels de l'archive officielle `fontin2_pc.zip`, non modifiés. **Fontin © Jos Buivenga (exljbris) — embarquée avec la permission de l'auteur** (accord donné en décembre 2026, à condition de le mentionner) : https://www.exljbris.com. Licence d'origine : exljbris Free Font License (https://www.exljbris.com/eula.html), jointe dans `art/polices/LICENCE-fontin.txt` ; la police reste la propriété de Jos Buivenga.
 
 ## Jeu
 Path of Exile 2 est une marque de Grinding Gear Games. Ce compagnon n'est ni affilié à Grinding Gear Games ni approuvé par eux. Il ne lit que le journal `Client.txt` du jeu, en lecture seule.

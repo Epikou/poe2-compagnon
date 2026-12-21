@@ -115,6 +115,19 @@ pub struct Build {
     /// Page d'ou vient le build (poe.ninja), pour la rouvrir.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub url: String,
+    /// Personnage poe.ninja dont vient le build (« DJZark ») ; vide pour un code colle.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub author: String,
+    /// Nom complet de sa ligue (« Conquerors of Wraeclast »).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub league: String,
+    /// Niveau du personnage du build ; 0 s'il n'est pas connu.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub level: u32,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
 }
 
 impl Build {

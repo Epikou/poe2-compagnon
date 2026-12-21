@@ -14,7 +14,9 @@ export const CHOIX = [
   ['artTaille', ['petite', 'normale', 'grande'], 'normale'],
 ];
 /** Marge du contenu de chaque cote, selon la taille des ornements des bouts. */
-const MARGE = { petite: 21, normale: 27, grande: 32 };
+const MARGE = { petite: 15, normale: 19, grande: 23 };
+/** Part de la pointe de cote qui reste a l'interieur : le reste sort du cadre, le texte s'approche du bord. */
+const POINTE = 0.4;
 /** Marge transparente que la fenetre a deja autour d'elle (#desk, overlay.css). */
 const DEJA = 4;
 
@@ -41,15 +43,19 @@ export function mesures(C, { panneau = false, jeu = 0, serre = false } = {}) {
   const t = e.artTaille;
   const cotes = e.artCotes === 'avec';
   const prise = cotes ? avance(e, t) : 12;
-  const fleur = (quoi, bord) => (quoi === 'rien' ? null : `${quoi}-${bord}`);
+  // En barre, la grosse fleur devient la petite : elle ne double pas la hauteur d'une ligne.
+  const fleur = (quoi, bord) => (quoi === 'rien' ? null : `${!panneau && quoi === 'grosse' ? 'petite' : quoi}-${bord}`);
   const [h, b] = [fleur(e.artHaut, 'h'), fleur(e.artBas, 'b')];
   const prof = (f) => (f ? PROFONDEUR[`${t}-${f}`] : 0);
   const marge = (p, min) => {
     if (!panneau) return Math.max(4, Math.ceil(p + 1 - jeu));
-    return serre ? Math.max(6, p + 2) : Math.max(min, p + 5);
+    // Panneau : le texte commence juste sous l'ornement, sans vide en plus.
+    return serre ? Math.max(6, p + 2) : Math.max(min - 3, p + 2);
   };
   const large = Math.max(0, ...[h, b].filter(Boolean).map((f) => PIECES[nom(e, t, f)][2]));
-  return { cotes, h, b, x: cotes ? MARGE[t] : 13, t: marge(prof(h), 13), bas: marge(prof(b), 12), min: 2 * prise + (large ? large + 8 : 10) };
+  const pointes = cotes && e.artPointes !== 'aucune';
+  const dedans = Math.ceil(MARGE[t] * POINTE);
+  return { cotes, h, b, x: pointes ? dedans + 1 : cotes ? 7 : 9, sort: pointes ? MARGE[t] - dedans : 0, t: marge(prof(h), 13), bas: marge(prof(b), 12), min: 2 * prise + (large ? large + 8 : 10) };
 }
 
 /** Les pieces a poser autour d'une fenetre de `W` x `H`, et ce qui en depasse (gauche, haut, droite, bas) au-dela de la marge d'origine. */
@@ -69,7 +75,7 @@ export function pieces(C, m, W, H) {
       const y = Math.max(H + b[1], M);
       pose(fb, X + b[0], y, b[2], H + b[1] + b[3] - y, { fh: b[3], bas: true });
       const [fc, k] = p('coeur');
-      if (e.artPointes === 'deux' || e.artPointes === (c === 'g' ? 'gauche' : 'droite')) pose(fc, X + k[0], M + k[1], k[2], k[3]);
+      if (e.artPointes === 'deux' || e.artPointes === (c === 'g' ? 'gauche' : 'droite')) pose(fc, X + k[0] + (c === 'g' ? -1 : 1) * (m.sort || 0), M + k[1], k[2], k[3]);
     }
   } else {
     // sans ornement de cote : un de carre a chaque angle

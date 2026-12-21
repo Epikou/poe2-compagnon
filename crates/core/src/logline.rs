@@ -8,8 +8,12 @@ pub enum LogEvent {
     GameStart,
     /// Entree dans une zone : niveau et identifiant interne (minuscules), independants de la langue.
     Zone { level: u32, id: String },
-    /// Nom de la zone dans la langue du jeu.
+    /// Nom de la zone dans la langue du jeu : le joueur voit le monde (ou la carte de l'acte).
     SceneName(String),
+    /// Un ecran plein est ouvert par-dessus le monde (l'arbre des passifs, par exemple).
+    Panel,
+    /// Un point de l'arbre pris (ou rendu), par son nom interne au jeu (`dexterity19`).
+    Passive { id: String, taken: bool },
     LevelUp { name: String, class: String, level: u32 },
     Death { name: String },
     Whois { name: String, class: String, level: u32 },
@@ -21,11 +25,17 @@ pub enum LogEvent {
     Loaded,
     /// Coupure : retour a l'ecran titre.
     Disconnected,
+    /// La boutique du jeu s'ouvre (`[EShop Request]`, `[EShopResource] Attempting…`) : on y tape, on n'y joue pas.
+    Shop,
+    /// Le jeu ouvre son clavier a l'ecran (une recherche a la manette) : seule sa presence compte, jamais le texte.
+    VirtualKeyboard,
 }
 
 const GAME_START: &str = "***** LOG FILE OPENING *****";
 const ZONE_PREFIX: &str = "Generating level ";
 const SCENE_PREFIX: &str = "[SCENE] Set Source [";
+const PASSIVE_ON: &str = "Successfully allocated passive skill id: ";
+const PASSIVE_OFF: &str = "Successfully unallocated passive skill id: ";
 
 /// Formes des lignes de personnage, une entree par langue du jeu.
 struct Lang {
@@ -104,10 +114,23 @@ fn zone(b: &str) -> Option<LogEvent> {
 
 fn scene(b: &str) -> Option<LogEvent> {
     let name = b.strip_prefix(SCENE_PREFIX)?.strip_suffix(']')?;
+    if name == "(unknown)" {
+        return Some(LogEvent::Panel);
+    }
     if name.is_empty() || name.starts_with('(') {
         return None;
     }
     Some(LogEvent::SceneName(name.to_string()))
+}
+
+/// `Successfully allocated passive skill id: dexterity19, name: Attribut`
+fn passive(b: &str) -> Option<LogEvent> {
+    let (rest, taken) = match b.strip_prefix(PASSIVE_ON) {
+        Some(r) => (r, true),
+        None => (b.strip_prefix(PASSIVE_OFF)?, false),
+    };
+    let id = rest.split_once(", name: ").map_or(rest, |(id, _)| id).trim();
+    (!id.is_empty() && !id.contains(char::is_whitespace)).then(|| LogEvent::Passive { id: id.to_string(), taken })
 }
 
 /// Ligne systeme a propos d'un personnage. `s` est ce qui suit le `: ` initial.
@@ -159,7 +182,15 @@ pub fn parse_line(line: &str) -> Option<LogEvent> {
     if let Some(rest) = b.strip_prefix(": ") {
         return character(rest);
     }
-    zone(b).or_else(|| scene(b)).or_else(|| login(b)).or_else(|| loading(b))
+    zone(b).or_else(|| scene(b)).or_else(|| passive(b)).or_else(|| login(b)).or_else(|| loading(b)).or_else(|| shop(b))
+}
+
+/// La boutique et le clavier a l'ecran. `[EShop CallForAction]` revient tout le temps, meme en jeu : il ne dit rien.
+fn shop(b: &str) -> Option<LogEvent> {
+    if b.starts_with("[EShop Request]") || b.starts_with("[EShopResource] Attempting") {
+        return Some(LogEvent::Shop);
+    }
+    b.starts_with("Core::OpenVirtualKeyboard called").then_some(LogEvent::VirtualKeyboard)
 }
 
 /// `[LOADING SCREEN] (Campement) Duration = 1.28 seconds`, ou `Abnormal disconnect: …`
@@ -192,9 +223,24 @@ mod tests {
     }
 
     #[test]
+    fn passive_lines_give_the_internal_id_taken_or_refunded() {
+        assert_eq!(
+            parse_line(&l("Successfully allocated passive skill id: dexterity19, name: Attribut")),
+            Some(LogEvent::Passive { id: "dexterity19".into(), taken: true })
+        );
+        assert_eq!(
+            parse_line(&l("Successfully unallocated passive skill id: ranger_huntress_notable2, name: Instincts affûtés")),
+            Some(LogEvent::Passive { id: "ranger_huntress_notable2".into(), taken: false })
+        );
+        // Une ligne de discussion qui l'imite n'est pas un evenement.
+        assert_eq!(parse_line(&l("#Joueur: Successfully allocated passive skill id: x, name: y")), None);
+        assert_eq!(parse_line(&l("Successfully allocated passive skill id: , name: Rien")), None);
+    }
+
+    #[test]
     fn scene_line_gives_name_but_not_unknown() {
         assert_eq!(parse_line(&l("[SCENE] Set Source [La Clairière]")), Some(LogEvent::SceneName("La Clairière".into())));
-        assert_eq!(parse_line(&l("[SCENE] Set Source [(unknown)]")), None);
+        assert_eq!(parse_line(&l("[SCENE] Set Source [(unknown)]")), Some(LogEvent::Panel));
         assert_eq!(parse_line(&l("[SCENE] Set Source [(null)]")), None);
     }
 
@@ -286,5 +332,15 @@ mod tests {
         assert_eq!(parse_line(&l(": Testeur (Moine) a atteint le niveau 99999999999999999999.")), None);
         assert_eq!(parse_line("2026/12/18 05:00:00 1 a [DEBUG Client 1] Generating level x area \"G1_2\" with seed 1"), None);
         assert_eq!(parse_line("2026/12/18 05:00:00 1 a [DEBUG Client 1] Generating level 2 area \"G1_2"), None);
+    }
+
+    #[test]
+    fn the_shop_and_the_on_screen_keyboard_are_seen_but_never_what_is_typed() {
+        assert_eq!(parse_line(&l("[EShop Request] Attempting to request site settings")), Some(LogEvent::Shop));
+        assert_eq!(parse_line(&l("[EShopResource] Attempting to request shop data")), Some(LogEvent::Shop));
+        assert_eq!(parse_line(&l("[EShop CallForAction] Load starts at 40695402")), None, "revient meme en jeu");
+        assert_eq!(parse_line(&l("[EShopResource] Loaded cached shop data from disk")), None);
+        assert_eq!(parse_line(&l("Core::OpenVirtualKeyboard called with mode '0', default text '', title 'Rechercher'")), Some(LogEvent::VirtualKeyboard));
+        assert_eq!(parse_line(&l(": Core::OpenVirtualKeyboard called")), None, "une ligne de discussion n'est jamais un evenement");
     }
 }

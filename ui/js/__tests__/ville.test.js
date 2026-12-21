@@ -51,14 +51,14 @@ describe('import : le lien poe.ninja d\'abord', () => {
   it('dit ce qui manque, seulement si quelque chose manque', () => {
     const full = { steps: 5, passives: 120, ascendancy: 8, skills: 7, quests: 5 };
     expect(buildGaps(full, false)).toEqual([]);
-    expect(buildGaps({ ...full, steps: 0, skills: 0, ascendancy: 0, quests: 0 }, false)).toEqual(['skills', 'ascend', 'quests']);
+    expect(buildGaps({ ...full, steps: 0, skills: 0, ascendancy: 0, quests: 0 }, false), "seul l'arbre compte").toEqual([]);
     expect(buildGaps({ ...full, passives: 0 }, false)).toEqual(['tree']);
   });
   it('un personnage poe.ninja encore jeune n\'a pas d\'ascendance : ce n\'est pas un manque', () => {
     expect(buildGaps({ steps: 2, passives: 12, ascendancy: 0, skills: 2, quests: 0 }, true)).toEqual([]);
   });
   it('les textes conseillent le lien, pas le code', () => {
-    for (const l of ['us', 'es', 'fr']) for (const k of ['find.hint', 'tuto.build.p']) {
+    for (const l of ['us', 'es', 'fr']) for (const k of ['find.hint']) {
       expect(DICTS[l][k], `${l} ${k}`).toMatch(/link|enlace|lien/i);
       expect(DICTS[l][k]).not.toMatch(/Path of Building/);
     }

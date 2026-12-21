@@ -22,7 +22,7 @@ impl SessionJournal {
             LogEvent::Zone { .. } => ("zone", None),
             LogEvent::LevelUp { name, .. } => ("level", Some(name.as_str())),
             LogEvent::Death { name } => ("death", Some(name.as_str())),
-            LogEvent::SceneName(_) | LogEvent::Whois { .. } | LogEvent::UnknownCharacterLine | LogEvent::Login | LogEvent::Loaded | LogEvent::Disconnected => return,
+            LogEvent::SceneName(_) | LogEvent::Panel | LogEvent::Passive { .. } | LogEvent::Whois { .. } | LogEvent::UnknownCharacterLine | LogEvent::Login | LogEvent::Loaded | LogEvent::Disconnected | LogEvent::Shop | LogEvent::VirtualKeyboard => return,
         };
         let line = json!({ "ts": ts, "type": kind, "zone": zone_id, "level": level, "character": character });
         if let Some(dir) = self.path.parent() {

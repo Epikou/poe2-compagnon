@@ -52,12 +52,12 @@ describe('plusieurs panneaux', () => {
     const s = removePanel(addPanel(addPanel(roomy)), 1);
     expect(panelIds(s)).toEqual([0, 2]);
     expect(view(s, 9).panelId).toBe(0);
-    expect(panelIds(removePanel(s, 0))).toEqual([0, 2]);
+    expect(panelIds(removePanel(s, 0))).toEqual([0], 'le suivant prend la place du principal');
   });
-  it('six panneaux supplementaires au plus', () => {
+  it('un panneau par contenu : quatre panneaux supplementaires au plus avec cinq contenus', () => {
     let s = { ...base, secs: { ...base.secs, miss: false, build: false, pts: false, adv: false, lore: false } };
     for (let i = 0; i < 10; i++) s = addPanel(s);
-    expect(s.panels.length).toBe(6);
+    expect(s.panels.length).toBe(4);
   });
 });
 

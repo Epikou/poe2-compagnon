@@ -4,11 +4,11 @@ import { DEFAULTS } from '../bridge.js';
 import { DICTS, setLang, t } from '../i18n.js';
 import { exemple } from '../exemple.js';
 import { viewModel, SECTIONS } from '../sections.js';
-import { confDe, depart, conf, poser, separe, resultat, bilan, dit, placeCss, placeAide, enReel, placeLibre, lignesDe, colle, glisse, etire, placeFiche, HELP_KEYS } from '../edition-regles.js';
+import { menuOuvert, lieuPour, ancresChangees, conseils, autreLieu, confDe, depart, conf, poser, separe, resultat, bilan, dit, placeCss, placeAide, enReel, placeLibre, lignesDe, colle, glisse, etire, placeFiche, HELP_KEYS } from '../edition-regles.js';
 
 const copie = (o) => JSON.parse(JSON.stringify(o));
 const secs = (...on) => Object.fromEntries(SECTIONS.map((n) => [n, on.includes(n)]));
-const panneau = (id, o = {}) => ({ id, dens: 'normal', mode: 'panel', rows: 1, pdir: 'down', secs: secs('pts'), order: [...SECTIONS], fs: 15, anchor: 'left', vanchor: 'top', w: {}, pw: 300, ph: 0, lw: 0, x: 10, y: 20, rw: 308, rh: 101, ...o });
+const panneau = (id, o = {}) => ({ id, dens: 'normal', mode: 'panel', rows: 1, pdir: 'down', disp: 'h', secs: secs('pts'), order: [...SECTIONS], fs: 15, anchor: 'left', vanchor: 'top', w: {}, pw: 300, ph: 0, lw: 0, x: 10, y: 20, rw: 308, rh: 101, ...o });
 const aide = Object.fromEntries(HELP_KEYS.map((k) => [k, DEFAULTS[k]]));
 const uneConf = (x, panels = [panneau(1)]) => ({ main: panneau(1, { mode: 'line', secs: secs('zone'), x }), panels, help: { ...aide } });
 /** Configuration active a la racine, les trois autres en attente. */
@@ -59,7 +59,7 @@ describe('les quatre configurations', () => {
     const e = faire();
     e.S.perInput = false;
     const r = resultat(e);
-    expect([r.perInput, r.input, Object.keys(r.confs).sort()]).toEqual([false, 'pad', ['pad/map', 'pad/town']]);
+    expect([r.perInput, r.input, Object.keys(r.confs).sort()]).toEqual([false, 'pad', ['pad/map', 'pad/menu', 'pad/town']]);
   });
   it('separer de nouveau : l\'autre commande part d\'une copie', () => {
     const e = faire({ settings: { perInput: false, confs: { 'pad/town': uneConf(102) } } });
@@ -67,7 +67,7 @@ describe('les quatre configurations', () => {
     expect(e.S.x).toBe(102);
     e.S.x = 1;
     expect(conf(e, 'pad', 'town').main.x).toBe(102);
-    expect(Object.keys(resultat(e).confs).length).toBe(4);
+    expect(Object.keys(resultat(e).confs).length).toBe(6);
   });
   it('sans separation, la commande branchee ne change rien a ce qu\'on voit', () => {
     const e = faire({ pad: false, settings: { perInput: false, confs: { 'pad/town': uneConf(102) } } });
@@ -83,6 +83,29 @@ describe('les quatre configurations', () => {
     for (const k of ['pad/town', 'mouse/town', 'mouse/map']) expect(r.confs[k]).toEqual(avant.confs[k]);
     expect([r.hl, r.hsym]).toEqual([avant.hl, avant.hsym]);
     expect(d.settings).toEqual(avant);
+  });
+});
+
+describe('la disposition des menus du jeu', () => {
+  it('ouverte quand un menu est ouvert ; absente, elle part de la map', () => {
+    const e = faire({ place: 'menu' });
+    expect([e.place, e.S.x]).toEqual(['menu', 101]);
+    expect(conf(e, 'mouse', 'menu').main.x).toBe(104);
+  });
+  it('gardee a part, et enregistree avec les autres', () => {
+    const e = faire({ settings: { confs: { 'pad/town': uneConf(102), 'mouse/town': uneConf(103), 'mouse/map': uneConf(104), 'pad/menu': uneConf(105) } } });
+    poser(e, 'pad', 'menu');
+    expect(e.S.x).toBe(105);
+    e.S.x = 9;
+    poser(e, 'pad', 'map');
+    expect(resultat(e).confs['pad/menu'].main.x).toBe(9);
+    expect(Object.keys(resultat(e).confs).sort()).toEqual(['mouse/map', 'mouse/menu', 'mouse/town', 'pad/map', 'pad/menu', 'pad/town']);
+  });
+  it('« copier » depuis un menu prend la map', () => expect(autreLieu('menu')).toBe('map'));
+  it('nommee dans les trois langues', () => {
+    for (const lang of ['fr', 'us', 'es']) { setLang(lang); expect(t('ed.menu')).not.toBe('ed.menu'); }
+    setLang('fr');
+    expect(dit([{ quoi: 'n', n: 1, ou: 'pad/menu' }], t, true)).toBe('Manette, menu : 1 panneau modifié');
   });
 });
 
@@ -234,5 +257,106 @@ describe('le pont, dans une iframe du mode edition', () => {
       await b.broadcast('x', 2); await b.listen('y', () => {});
       expect(vus).toEqual([[true, 'get_settings', { a: 1 }], ['x', 2], [true, 'y']]);
     } finally { delete globalThis.window; vi.resetModules(); }
+  });
+});
+
+describe('supprimer le dernier panneau en edition', () => {
+  const avant = (o = {}) => ({ ...copie(DEFAULTS), anchor: 'left', vanchor: 'top', panels: [], ...o });
+  it('le principal retire ne fait pas planter le redessin', () => {
+    const n = { ...avant(), secs: secs() };
+    expect(() => ancresChangees(avant(), n)).not.toThrow();
+    expect(ancresChangees(avant(), n)).toEqual([]);
+  });
+  it('un cote change est toujours vu, sur le principal comme sur un autre', () => {
+    const prec = avant({ panels: [panneau(2)] });
+    const n = { ...prec, vanchor: 'bottom', panels: [panneau(2, { anchor: 'right' })] };
+    expect(ancresChangees(prec, n)).toEqual([0, 2]);
+  });
+});
+
+describe('les zones conseillees des menus du jeu', () => {
+  it("seulement dans l'onglet Menu", () => {
+    expect(conseils('menu').length).toBeGreaterThan(3);
+    expect([conseils('town'), conseils('map')]).toEqual([[], []]);
+  });
+  it("des rectangles dans l'ecran, en part de sa taille, qui ne se chevauchent pas", () => {
+    const z = conseils('menu');
+    for (const r of z) { expect(r.x >= 0 && r.y >= 0 && r.x + r.w <= 1 && r.y + r.h <= 1 && r.w > 0 && r.h > 0, JSON.stringify(r)).toBe(true); }
+    const croise = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    z.forEach((a, i) => z.slice(i + 1).forEach((b) => expect(croise(a, b), JSON.stringify([a, b])).toBe(false)));
+  });
+  it("la colonne de gauche va du bord jusqu'au panneau du personnage ; plus rien le long du bord droit", () => {
+    const z = conseils('menu');
+    expect(z.some((r) => r.x <= 0.003 && r.x + r.w >= 0.047 && r.y <= 0.138 && r.y + r.h >= 0.887)).toBe(true);
+    expect(z.filter((r) => r.x + r.w > 0.96 && r.y < 0.866 && r.y + r.h > 0.245)).toEqual([]);
+  });
+  it('laissent libre la droite du bandeau du haut, ou le jeu a un element', () => {
+    const r = { x: 0.58, y: 0.112, w: 0.2375, h: 0.019 };
+    expect(conseils('menu').filter((z) => z.x < r.x + r.w && r.x < z.x + z.w && z.y < r.y + r.h && r.y < z.y + z.h)).toEqual([]);
+  });
+  it("laissent libre le centre de l'ecran, ou le jeu montre ses menus", () => {
+    expect(conseils('menu').some((r) => r.x < 0.5 && r.x + r.w > 0.5 && r.y < 0.5 && r.y + r.h > 0.5)).toBe(false);
+  });
+});
+
+describe('le lieu Menu : manette seulement', () => {
+  it('au clavier, le jeu ne signale pas ses menus : pas de disposition Menu', () => {
+    expect(menuOuvert('pad', true)).toBe(true);
+    expect(menuOuvert('mouse', true)).toBe(false);
+    expect(menuOuvert('mouse', false)).toBe(true); // « Pareil » : une disposition commune, la manette s'en sert
+  });
+  it('passer au clavier depuis Menu ramene en ville', () => {
+    expect(lieuPour('menu', 'mouse', true)).toBe('town');
+    expect(lieuPour('menu', 'pad', true)).toBe('menu');
+    expect(lieuPour('map', 'mouse', true)).toBe('map');
+  });
+  it('le libelle dit « manette seulement », dans chaque langue', () => {
+    for (const lang of ['fr', 'us', 'es']) { setLang(lang); for (const k of ['ed.menu.pad', 'ed.menu.btn']) expect(t(k)).not.toBe(k); }
+    setLang('fr');
+  });
+});
+
+describe('contenu du mode edition', () => {
+  it('montre le vrai contenu du jeu partie par partie, l\'exemple dans chaque partie vide', async () => {
+    const { contenuEdition } = await import('../edition-regles.js');
+    const { exemple } = await import('../exemple.js');
+    const plein = { ...exemple('fr', false), zone: { id: 'g1_5', names: { fr: 'Terrains de chasse' } }, town: false, tips: [{ kind: 'pick', text: 'vrai' }] };
+    expect(contenuEdition(plein, 'fr', true)).toEqual(plein);
+    expect(contenuEdition(plein, 'fr', true)).not.toBe(plein);
+    const vrai = { zone: { id: 'g1_5', names: { fr: 'Terrains de chasse' } }, town: false, tips: [], passive: null, chapters: [], currentChapter: null, skills: [{ level: 1, name: 'Vraie', supports: [] }] };
+    const c = contenuEdition(vrai, 'fr', true);
+    expect(c.zone.id).toBe('g1_5');
+    expect(c.skills[0].name).toBe('Vraie');
+    expect(c.tips).toEqual(exemple('fr', false).tips);
+    expect(c.passive.name).toBe('Projectile Damage');
+    expect([c.chapters.length, c.currentChapter]).toEqual([1, 0]);
+    expect(vrai.tips).toEqual([]);
+    expect(contenuEdition(null, 'fr', true).zone.id).toBe('g1_town');
+    expect(contenuEdition({ zone: null }, 'fr', false).zone.id).toBe('g1_12');
+  });
+});
+
+describe('accroche fine', () => {
+  it('une grille extra fine, et on se deplace toujours sur elle, quelle que soit la grille affichee', async () => {
+    const R = await import('../edition-regles.js');
+    const fs = await import('node:fs');
+    expect(R.PAS).toBe(10);
+    expect(fs.readFileSync(new URL('../../edition.html', import.meta.url), 'utf8')).toContain('data-v="10" data-t="g10"');
+    const lignes = { ecran: { w: 1920, h: 1080 }, vx: [], vy: [] };
+    expect(R.glisse({ x: 100, y: 100, w: 200, h: 80 }, 13, 7, lignes, { grille: R.PAS })).toMatchObject({ x: 110, y: 110 });
+  });
+  it('un panneau descend jusqu\'a 90 x 24', async () => {
+    const { clampSize } = await import('../layout.js');
+    expect(clampSize('panel', 10, 10, 15)).toMatchObject({ w: 90, h: 24 });
+  });
+});
+
+describe('fiche du panneau', () => {
+  it('contenu et plus de reglages deplies au depart, la fiche a la hauteur de son contenu', async () => {
+    const fs = await import('node:fs');
+    const src = fs.readFileSync(new URL('../popup.js', import.meta.url), 'utf8');
+    // Les groupes se replient ; ce qui est deplie est retenu pendant la seance.
+    expect(src).toContain("const RETENU = 'menu-ed:ouverts';");
+    expect(src).toMatch(/Math\.min\(kind === 'fiche' \|\| kind === 'carte' \? Infinity : MENU_MAX,/);
   });
 });

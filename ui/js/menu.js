@@ -3,9 +3,8 @@
 // Tout ce qui se calcule sans ecran (structure, chemins, libelles, repartition des sections) est ici, pour etre teste.
 // Chaque entree : [type, ...]. Les libelles sont des cles de traduction.
 import { view, setIn, panelIds } from './panels.js';
-import { THEME, BGS, FRAME_NAMES, ART, themeOf, onAccent } from './look.js';
+import { THEME, BGS, OMBRES, FRAME_NAMES, ART, POLICES, themeOf, onAccent } from './look.js';
 import { CHOIX } from './cadre.js';
-import { PRESETS } from './presets.js';
 import { PAD_KEYS } from './pad.js';
 import { speaks } from './voice.js';
 
@@ -19,7 +18,7 @@ export const FLAG_NAMES = { us: 'English', es: 'Español', fr: 'Français' };
 /** Theme : nom, accent, puis les deux tons du fond (pour la vignette). Valeurs de look.js, ordre de la grille. */
 export const THEMES = ['reliquaire', 'givre', 'vaal', 'wraeclast', 'exile', 'sobre'].map((k) => [k, THEME[k].accent, THEME[k].fond, THEME[k].fond]);
 export { BGS, FRAME_NAMES, onAccent };
-/** Densite d'un panneau, et prereglages d'affichage (voir presets.js). */
+/** Densite d'un panneau. */
 export const DENS = ['compact', 'normal', 'full'];
 /** Le joueur a-t-il colle un lien poe.ninja (plutot qu'un code) ? */
 export const isNinja = (text) => /poe\.ninja\//i.test(text);
@@ -29,14 +28,12 @@ export const isNinja = (text) => /poe\.ninja\//i.test(text);
  */
 export function buildGaps(s, ninja) {
   const gaps = [];
-  if (!s.skills) gaps.push('skills');
+  // Seul l'arbre compte : il part dans le planificateur de build du jeu.
   if (!s.passives) gaps.push('tree');
-  if (!ninja && !s.ascendancy) gaps.push('ascend');
-  if (!ninja && !s.quests) gaps.push('quests');
   return gaps;
 }
 export const LINKS = [['ninja', 'poe.ninja']];
-export const EVENTS = ['zone', 'level', 'palier', 'death', 'under', 'perm', 'advice', 'lore'];
+export const EVENTS = ['zone', 'level', 'death', 'under', 'perm', 'advice', 'lore'];
 /** Evenements annonces par la version grave du son (mauvaise nouvelle). */
 export const BAD_EVENTS = ['death', 'under'];
 export const EVO = [['none', 'evo.none'], ['hl', 'evo.hl'], ['flash', 'evo.flash']];
@@ -50,14 +47,8 @@ export const ANCHORS = ['left', 'center', 'right'];
 export const VANCHORS = ['top', 'center', 'bottom'];
 export const ANCHOR_LABELS = { left: 'opt.left', center: 'opt.center', right: 'opt.right' };
 
-/** Marque un reglage comme reserve au menu avance. */
-const A = (it) => Object.assign(it, { adv: true });
-/** Celui-ci se montre aussi en mode simple tant que le journal du jeu manque : c'est la qu'on l'indique. */
-const J = (it) => Object.assign(A(it), { journal: true });
 /** Reglage sans effet dans certains cas : `off(vue)` dit quand, `why` est la cle du texte qui dit pourquoi. */
 const D = (it, off, why) => Object.assign(it, { off, why });
-/** Sous-reglage : affiche en retrait sous celui dont il depend. */
-const S = (it) => Object.assign(it, { sub: true });
 const noFx = (v) => !v.fx;
 const noVoice = (v) => !v.voice;
 /** Langues de la voix ; « auto » suit la langue de l'application. */
@@ -86,84 +77,85 @@ export const VOIX = [
   ['vtown', 'opt.vtown', []],
   ['vbonus', 'opt.vbonus', [['first', 'vq.part.first'], ['back', 'vq.part.back'], ['choice', 'vq.part.choice']]],
   ['vadvice', 'opt.vadvice', [['survive', 'vq.part.survive'], ['behind2', 'vq.part.behind2', true], ['behind1', 'vq.part.behind1', true], ['ahead', 'vq.part.ahead', true]]],
-  ['vbuild', 'opt.vbuild', [['palier', 'vq.palier'], ['keystone', 'vq.keystone'], ['skills', 'vq.skills'], ['ascend', 'vq.ascend']]],
 ];
 /** Regles de repetition d'un sujet. */
 export const REPETER = ['never', 'some', 'always'];
 
-// Types de ligne : h (titre), seg (choix : chemin, options, libelle, sous-texte), sw (interrupteur), range (curseur : chemin, libelle, min, max, pas, unite, sous-texte),
-// color (couleur + « Auto »), btn (bouton), hint (aide), et les blocs sur mesure declares dans PATHS / KEYS plus bas.
+// Types de ligne : grp (debut d'un groupe repliable : id, titre ; ['plus', titre?] ouvre son second niveau), h (titre), seg (choix : chemin, options, libelle, sous-texte),
+// sw (interrupteur), range (curseur : chemin, libelle, min, max, pas, unite, sous-texte), color (couleur + « Auto »), btn (bouton), hint (aide),
+// et les blocs sur mesure declares dans PATHS / KEYS plus bas. Le menu vit dans la barre du mode edition : un onglet a la fois.
+const G = (id, titre) => ['grp', id, titre];
+const PLUS = (titre = 'f.more') => ['plus', titre];
+/** L'apparence : la meme pour tous les panneaux, ou celle d'un seul (« Tu regles : »). */
+export const APPARENCE = [
+  G('theme', 'h.theme'), ['themes'],
+  G('fond', 'h.bg'), D(['bgs'], sobre, 'why.sobre'),
+  D(['range', 'texo', 'opt.texo', 10, 100, 5, '%'], (v) => v.bg === 'none' || OMBRES.includes(v.bg) || sobre(v), 'why.texo'),
+  // « Transparence » : l'inverse de l'opacite enregistree (alpha 100 = 0 % de transparence). A 100 % : plus de fond.
+  // directement sous la texture : un « Plus de reglages » d'une seule ligne ne sert a rien
+  Object.assign(['range', 'alpha', 'opt.alpha', 0, 100, 5, '%'], { inv: 100 }),
+  G('cadre', 'h.frame'), D(['frames'], sobre, 'why.sobre'),
+  // le cadre choisi, puis le fin trait qui borde chaque panneau (present meme sans cadre)
+  PLUS(), Object.assign(['range', 'calpha', 'opt.calpha', 0, 100, 5, '%'], { inv: 100 }),
+  Object.assign(['range', 'balpha', 'opt.balpha', 0, 100, 5, '%'], { inv: 100 }),
+  ...ART_LIGNES.slice(0, 4), R(['artinv']), ...ART_LIGNES.slice(4),
+  G('coul', 'h.colors'), ['color', 'accent', 'opt.accent', 'opt.accent.sub'],
+  PLUS('h.finecolors'), ...COLORS.map((c) => ['color', c, `opt.${c}`, `opt.${c}.sub`]),
+  ['color', 'plain', 'opt.window', 'opt.window.sub'],
+  G('texte', 'h.text'), ['seg', 'police', POLICES.map((p) => [p, `police.${p}`, `police.${p}.sub`]), 'opt.police'],
+  ['sw', 'gamecolors', 'opt.gamecolors', 'opt.gamecolors.sub'],
+  G('anim', 'h.anim'), ['sw', 'fx', 'opt.fx', 'opt.fx.sub'],
+  PLUS(), D(['range', 'intensity', 'opt.intensity', 10, 100, 10, '%'], noFx, 'why.fx'),
+  D(['sw', 'particles', 'opt.particles', 'opt.particles.sub'], noFx, 'why.fx'),
+  D(['sw', 'ambient', 'opt.ambient'], noFx, 'why.fx'),
+  D(['sw', 'trans', 'opt.trans'], noFx, 'why.fx'),
+  D(['sw', 'pulse', 'opt.pulse', 'opt.pulse.sub'], noFx, 'why.fx'),
+  D(['sw', 'toast', 'opt.toast', 'opt.toast.sub'], noFx, 'why.fx'),
+];
+/** Ce qu'une apparence personnalisee copie : tout ce que l'onglet Apparence regle. */
+export const LOOK_KEYS = ['theme', 'bg', 'texo', 'alpha', 'calpha', 'balpha', 'frame', ...CHOIX.map(([k]) => k), 'accent', ...COLORS, 'plain', 'police', 'gamecolors', 'fx', 'intensity', 'particles', 'ambient', 'trans', 'pulse', 'toast'];
+
 export const MENU = [
   ['tab.panels', [
     // chaque panneau se regle dans l'ecran d'edition ; ici, les dispositions toutes faites et ce qui vaut pour tous
-    ['edition'], ['h', 'd.preset'], ['presets'],
-    A(['h', 'h.allpanels']),
-    A(['sw', 'autohide', 'opt.autohide']), A(['sw', 'icons', 'opt.icons']),
-    A(D(['sw', 'details', 'opt.details'], (v, all = v) => ![all, ...(all.panels || [])].some((p) => p.mode === 'panel'), 'why.details')),
-    A(['sw', 'scroll', 'opt.scroll', 'opt.scroll.sub']),
-    A(['range', 'peek', 'd.peek', 0, 30, 1, ' s', 'd.peek.sub']), A(['range', 'hold', 'opt.hold', 3, 60, 1, ' s']),
-    A(['sw', 'lock', 'opt.lock', 'opt.lock.sub']), A(['sw', 'ontop', 'opt.ontop']), A(['sw', 'gameonly', 'opt.gameonly', 'opt.gameonly.sub']),
-    A(['btn', 'btn.resetlayout', 'layout']),
+    G('tous', 'h.allpanels'),
+    ['sw', 'autohide', 'opt.autohide'], ['sw', 'ontop', 'opt.ontop'], ['sw', 'gameonly', 'opt.gameonly', 'opt.gameonly.sub'],
+    PLUS(), ['sw', 'icons', 'opt.icons'], ['sw', 'scroll', 'opt.scroll', 'opt.scroll.sub'],
+    ['range', 'peek', 'd.peek', 0, 30, 1, ' s', 'd.peek.sub'],
+    ['btn', 'btn.resetlayout', 'layout'],
+    // F2 (mode edition), F3 (masquer), et les deux combinaisons de la manette ; l'icone jaune du compagnon.
+    G('keys', 'h.keys'), ['raccourcis'], ['sw', 'icone.on', 'opt.icone', 'opt.icone.sub'],
   ]],
   ['tab.build', [
-    ['h', 'h.chars'], ['chars'],
-    ['h', 'h.paste'], ['paste'],
-    ['h', 'h.find'], ['links'], ['hint', 'find.hint'],
-    ['h', 'h.curbuild'], ['bcard'],
-    ['h', 'h.checks'], ['checks'],
+    // Mes personnages d'abord (deplie a l'ouverture), puis le build en cours : son lien rouvre la page du build.
+    G('chars', 'h.chars'), ['chars'], ['sw', 'pickstart', 'opt.pickstart', 'opt.pickstart.sub'],
+    G('build', 'h.curbuild'), ['bcard'],
+    G('paste', 'h.paste'), ['paste'], ['links'],
   ]],
-  ['tab.look', [
-    ['h', 'h.theme'], ['themes'],
-    ['h', 'h.bg'], D(['bgs'], sobre, 'why.sobre'),
-    D(['range', 'texo', 'opt.texo', 10, 100, 5, '%'], (v) => v.bg === 'none' || sobre(v), 'why.texo'),
-    // « Transparence » : l'inverse de l'opacite enregistree (alpha 100 = 0 % de transparence).
-    Object.assign(['range', 'alpha', 'opt.alpha', 0, 80, 5, '%'], { inv: 100 }),
-    ['h', 'h.frame'], D(['frames'], sobre, 'why.sobre'), ...ART_LIGNES.slice(0, 4), R(['artinv']), ...ART_LIGNES.slice(4), ['hint', 'frame.hint'],
-    ['h', 'h.colors'], ['color', 'accent', 'opt.accent', 'opt.accent.sub'],
-    ...COLORS.map((c) => ['color', c, `opt.${c}`, `opt.${c}.sub`]),
-    ['color', 'plain', 'opt.window', 'opt.window.sub'],
-    A(['h', 'h.text']),
-    A(['sw', 'gamecolors', 'opt.gamecolors', 'opt.gamecolors.sub']),
-    ['h', 'h.anim'], ['sw', 'fx', 'opt.fx', 'opt.fx.sub'],
-    A(S(D(['range', 'intensity', 'opt.intensity', 10, 100, 10, '%'], noFx, 'why.fx'))),
-    A(S(D(['sw', 'particles', 'opt.particles', 'opt.particles.sub'], noFx, 'why.fx'))),
-    A(S(D(['sw', 'ambient', 'opt.ambient'], noFx, 'why.fx'))),
-    A(S(D(['sw', 'trans', 'opt.trans'], noFx, 'why.fx'))),
-    A(S(D(['sw', 'pulse', 'opt.pulse', 'opt.pulse.sub'], noFx, 'why.fx'))),
-    A(S(D(['sw', 'toast', 'opt.toast', 'opt.toast.sub'], noFx, 'why.fx'))),
-  ]],
+  ['tab.look', APPARENCE],
   ['tab.sound', [
-    ['h', 'h.voice'], ['voicenote'], F(['sw', 'voice', 'opt.voice']),
+    G('voix', 'h.voice'), ['voicenote'], F(['sw', 'voice', 'opt.voice']),
     D(['seg', 'vlang', VOICE_LANGS, 'opt.vlang', 'opt.vlang.sub'], noVoice, 'why.voice'), F(D(['vvol'], noVoice, 'why.voice')),
-    F(D(['lbl', 'voice.what'], noVoice, 'why.voice')),
-    F(D(['voixquoi'], noVoice, 'why.voice')),
-    ['h', 'h.sounds'], ['range', 'svol', 'opt.svol', 0, 100, 5, '%', 'opt.svol.sub'], ['evtable'],
-  ]],
-  ['tab.pad', [
-    ['h', 'h.pad'], ['padinfo'],
-    ['sw', 'perInput', 'opt.perInput', 'opt.perInput.sub'],
-    SYMBOLES,
-    ['h', 'h.pick'], ['sw', 'pickstart', 'opt.pickstart', 'opt.pickstart.sub'],
+    PLUS('voice.what'), F(D(['voixquoi'], noVoice, 'why.voice')),
+    G('sons', 'h.sounds'), ['range', 'svol', 'opt.svol', 0, 100, 5, '%', 'opt.svol.sub'], PLUS('h.evsounds'), ['evtable'],
   ]],
   ['tab.about', [
-    ['h', 'h.support'], ['kofi'],
-    ['h', 'h.update'], ['update'], A(['sw', 'autoCheckUpdates', 'opt.autocheck', 'opt.autocheck.sub']), ['autostart'],
-    ['h', 'h.lang'], ['flags'],
-    J(['h', 'h.files']), J(['files']),
-    A(['h', 'h.more']), A(['tuto']), A(['credits']),
-    A(['btn', 'btn.resetall', 'all']),
+    // La langue tout en haut, depliee a l'ouverture.
+    G('lang', 'h.lang'), ['flags'],
+    G('maj', 'h.update'), ['update'], ['sw', 'autoCheckUpdates', 'opt.autocheck', 'opt.autocheck.sub'], ['autostart'],
+    G('fich', 'h.files'), ['files'],
+    G('kofi', 'h.support'), ['kofi'],
+    G('div', 'h.more'), ['tuto'], ['credits'], PLUS('h.reset'), ['btn', 'btn.resetall', 'all'],
   ]],
 ];
 
-/** La fiche d'un panneau, dans l'ecran d'edition. */
+/** La fiche d'un panneau, dans l'ecran d'edition. Le cote fixe et le sens d'ouverture se deduisent de sa place. */
 export const FICHE = {
   mode: ['seg', 'mode', FORMATS, 'opt.mode'],
+  disp: ['seg', 'disp', [['h', 'opt.disp.h'], ['v', 'opt.disp.v']], 'opt.disp', 'opt.disp.sub'],
   rows: ['range', 'rows', 'opt.rows', 1, 4, 1, ''],
   dens: ['seg', 'dens', DENS_OPTS, 'd.dens'],
-  dir: ['dir'],
   contenus: ['contenus'],
-  fs: ['range', 'fs', 'opt.fs', 10, 34, 1, 'px'],
-  anchor: ['anchor'],
   delpanel: ['delpanel'],
 };
 /** Celle de l'aide manette : ses deux moments (en jeu, aux commandes) ont chacun leur densite. */
@@ -172,17 +164,23 @@ export const FICHE_AIDE = {
   ctl: ['seg', 'hctl', HELP_DENS, 'f.dens'],
   mode: ['seg', 'hmode', FORMATS, 'opt.mode'],
   hsym: SYMBOLES,
-  hfs: ['range', 'hfs', 'opt.hfs', 10, 34, 1, 'px'],
+  pad: ['padinfo'],
   place: ['helpplace'],
 };
+/** Celle du lecteur media. */
+export const MEDIA_SRC = [['yt', 'media.yt'], ['tw', 'media.tw'], ['pc', 'media.pc'], ['sp', 'media.sp']];
+export const FICHE_MEDIA = {
+  src: ['seg', 'media.src', MEDIA_SRC, 'media.source'],
+  quoi: ['mediaquoi'],
+  vol: ['range', 'media.vol', 'media.volume', 0, 100, 5, '%', 'media.volume.sub'],
+  mini: ['sw', 'media.mini', 'media.minibar'],
+  // la petite fleche replie ou deplie dans ce sens : le bord oppose reste fixe
+  up: ['seg', 'media.up', [[false, 'media.up.down'], [true, 'media.up.up']], 'media.unfold'],
+};
 
-/** Le menu tel qu'il est montre : tout en mode avance, l'essentiel sinon (sans titre laisse seul). `sansJournal` : le journal du jeu manque. */
-export function visibleMenu(advanced, sansJournal = false) {
-  if (advanced) return MENU.map(([name, items]) => [name, items]);
-  return MENU.filter((tab) => !tab.adv).map(([name, items]) => {
-    const kept = items.filter((it) => !it.adv || (sansJournal && it.journal));
-    return [name, kept.filter((it, i) => it[0] !== 'h' || (kept[i + 1] && kept[i + 1][0] !== 'h'))];
-  });
+/** Le menu tel qu'il est montre : tout, range dans ses groupes repliables. */
+export function visibleMenu() {
+  return MENU.map(([name, items]) => [name, items]);
 }
 
 /** Pourquoi ce reglage est sans effet (cle de traduction), ou null s'il sert. `v` : le panneau regle ; `all` : tous les reglages. */
@@ -192,31 +190,30 @@ export function disabledWhy(it, v, all) {
 }
 
 /** Ce que le joueur valide lui-meme : nom pour l'application, compteur de l'etat, libelle. Chaque ligne permet d'avancer et de revenir. */
-export const CHECK_ROWS = [['passive', 'passives', 'pts.taken'], ['ascend', 'ascend', 'asc.taken'], ['build', 'steps', 'steps.taken'], ['quest', 'quests', 'quest.taken']];
+// Plus rien : le planificateur de build du jeu suit les points, l'ascendance et les paliers.
+export const CHECK_ROWS = [];
 
 // Chemins de reglage et cles de traduction de chaque type de ligne. Tout nouveau type se declare ici.
 const PATHS = {
   seg: (it) => [it[1]], sw: (it) => [it[1]], range: (it) => [it[1]], color: (it) => [it[1]],
-  presets: () => ['panels', 'dens', 'mode', 'secs'], delpanel: () => ['panels'], dir: () => ['pdir', 'pop', 'vanchor'], contenus: () => ['secs', 'order'], anchor: () => ['anchor'],
+  delpanel: () => ['panels'], contenus: () => ['secs', 'order'], mediaquoi: () => ['media.url'], raccourcis: () => ['keys'],
   voixquoi: () => ['voff', 'vahead', ...VOIX.flatMap(([cat]) => [cat, `vrep.${cat}`])],
   themes: () => ['theme', 'bg', 'frame', 'accent', 'plain'], bgs: () => ['bg'], frames: () => ['frame'], artinv: () => ['artHaut', 'artBas'], flags: () => ['lang'], vvol: () => ['vvol'],
   evtable: () => EVENTS.flatMap((k) => [`ev.${k}`, `evs.${k}`]),
 };
 const KEYS = {
+  grp: (it) => [it[2]], plus: (it) => [it[1]],
   h: (it) => [it[1]], hint: (it) => [it[1]], lbl: (it) => [it[1]],
   btn: (it) => [it[1], 'btn.confirm', 'reset.ask', 'reset.text', 'reset.yes', 'ask.no'],
   seg: (it) => [...it[2].map((o) => o[1]), ...(it[3] ? [it[3]] : []), ...(it[4] ? [it[4]] : [])],
   sw: (it) => [it[2], ...(it[3] ? [it[3]] : [])],
   range: (it) => [it[2], ...(it[7] ? [it[7]] : [])],
   color: (it) => [it[2], ...(it[3] ? [it[3]] : []), 'opt.auto', 'opt.auto.title', ...(it[1] === 'plain' ? ['win.note.weak'] : ['accent.note'])],
-  edition: () => ['edit.go', 'edit.sub'],
-  presets: () => [...PRESETS.flatMap((n) => [`d.preset.${n}`, `d.preset.${n}.sub`]), 'd.preset.undo', 'preset.active'],
   delpanel: () => ['panel.name', 'panel.remove', 'btn.confirm'],
-  dir: () => ['opt.pdir', 'opt.pdown', 'opt.pup'],
-  contenus: () => [...Object.values(SECS).flat(), 'h.content', 'sec.up', 'sec.down', 'sec.last', 'panel.in', 'panel.only', 'f.more', 'f.more.sub'],
+  mediaquoi: () => ['media.url.yt', 'media.url.tw', 'media.url.pc', 'media.pick', 'media.sp.note'],
+  contenus: () => [...Object.values(SECS).flat(), 'h.content', 'sec.up', 'sec.down', 'sec.last', 'panel.in', 'panel.only'],
   voixquoi: () => ['vq.n', 'vq.rep', 'vq.min', ...REPETER.map((r) => `vq.${r}`), 'vq.oubli', 'vq.oubli.sub', 'vq.oubli.go', 'vq.oubli.ok',
     ...VOIX.flatMap(([cat, label, parts]) => [label, ...REPETER.map((r) => `vq.${cat}.${r}`), ...parts.flatMap(([, name, sub]) => (sub ? [name, `${name}.sub`] : [name]))])],
-  anchor: () => [...Object.values(ANCHOR_LABELS), 'anchor.hint'],
   themes: () => THEMES.flatMap(([v]) => [`theme.${v}`, `theme.${v}.sub`]),
   bgs: () => BGS.map((b) => `bg.${b}`),
   artinv: () => ['art.inv'],
@@ -226,12 +223,13 @@ const KEYS = {
   checks: () => CHECK_ROWS.flatMap(([, , label]) => [label, `${label}.sub`]), padinfo: () => ['pad.none', 'pad.ps', 'pad.xbox', ...PAD_KEYS.map(([, k]) => k)], helpplace: () => ['opt.hplace', 'opt.hplace.go', 'f.aide', 'f.aide.del', 'f.moment', 'opt.hgame', 'opt.hctl', 'btn.confirm'],
   links: () => LINKS.map(([n]) => `link.${n}`),
   tuto: () => ['tuto.again'],
-  credits: () => ['credits'],
+  credits: () => ['credits', 'credits.fontin'],
   kofi: () => ['kofi.p', 'kofi.go'],
   voicenote: () => ['voice.hint', 'voice.ok'],
+  raccourcis: () => ['keys.edit', 'keys.hide', 'keys.padEdit', 'keys.padHide', 'keys.on', 'keys.off', 'keys.press', 'keys.presspad', 'keys.wait', 'keys.waitpad', 'keys.click', 'keys.clickpad', 'keys.bad', 'keys.dup'],
 };
 
-const FICHES = [...Object.values(FICHE), ...Object.values(FICHE_AIDE)];
+const FICHES = [...Object.values(FICHE), ...Object.values(FICHE_AIDE), ...Object.values(FICHE_MEDIA)];
 /** Tous les chemins de reglage que le menu et les fiches pilotent (pour verifier qu'ils existent bien). */
 export function settingPaths() {
   return [...new Set([...MENU.flatMap(([, items]) => items), ...FICHES].flatMap((it) => (PATHS[it[0]] ? PATHS[it[0]](it) : [])))];

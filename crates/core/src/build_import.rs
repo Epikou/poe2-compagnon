@@ -159,6 +159,21 @@ pub struct NinjaLink {
 }
 
 impl NinjaLink {
+    /// Le nom du personnage, en clair : il dit de qui est le build.
+    pub fn player(&self) -> String {
+        let bytes = self.name.as_bytes();
+        let mut out = Vec::with_capacity(bytes.len());
+        let mut i = 0;
+        while i < bytes.len() {
+            let hex = (bytes[i] == b'%').then(|| self.name.get(i + 1..i + 3)).flatten().and_then(|h| u8::from_str_radix(h, 16).ok());
+            match hex {
+                Some(b) => { out.push(b); i += 3; }
+                None => { out.push(bytes[i]); i += 1; }
+            }
+        }
+        String::from_utf8_lossy(&out).into_owned()
+    }
+
     /// Adresse du code du build. `league` : nom complet de la ligue (inutile pour un lien `/pob/`).
     pub fn code_url(&self, league: &str) -> String {
         if !self.id.is_empty() {
@@ -336,7 +351,7 @@ pub fn import(text: &str, gems: &GemTable, tree: &Tree) -> Result<Build, ImportE
         }
     }
     let steps = merged;
-    Ok(Build { name: name.chars().take(60).collect(), source: "Path of Building".to_string(), steps, passives, ascendancy, skills: skill_groups(&xml, gems), quests: quest_picks(&xml), ..Build::default() })
+    Ok(Build { name: name.chars().take(60).collect(), source: "Path of Building".to_string(), steps, passives, ascendancy, skills: skill_groups(&xml, gems), quests: quest_picks(&xml), level: attr(build_tag, "level").and_then(|l| l.trim().parse().ok()).unwrap_or(0), ..Build::default() })
 }
 
 #[cfg(test)]
@@ -371,6 +386,7 @@ mod tests {
         let b = import(&encode(XML), &gems(), &tree()).unwrap();
         assert_eq!(b.name, "Monk · Invoker");
         assert_eq!(b.source, "Path of Building");
+        assert_eq!(b.level, 90, "le niveau du personnage, pour le planificateur du jeu");
         let got: Vec<(u32, &str)> = b.steps.iter().map(|s| (s.level, s.skill["us"].as_str())).collect();
         // Niveau 1 : palier de depart ; inconnus ignores, doublons retires, tri par niveau.
         assert_eq!(got, [(1, "Glacial Cascade"), (6, "Tempest Bell"), (10, "Herald of Ice"), (14, "Ice Strike")]);
@@ -380,6 +396,9 @@ mod tests {
     #[test]
     fn a_poe_ninja_character_link_is_recognised_and_nothing_else() {
         let l = poe_ninja(" https://poe.ninja/fr/poe2/builds/conquerorsofwraeclast/character/Testeur-0000/Alpha_Beta?x=1#i=0 ").unwrap();
+        assert_eq!(l.player(), "Alpha_Beta", "le nom du personnage, pour dire de qui est le build");
+        assert_eq!(poe_ninja("poe.ninja/poe2/builds/l/character/a/Caf%C3%A9").unwrap().player(), "Café");
+        assert_eq!(poe_ninja("poe.ninja/poe2/builds/l/character/a/Café").unwrap().player(), "Café");
         assert_eq!((l.page.as_str(), l.league.as_str()), ("https://poe.ninja/poe2/builds/conquerorsofwraeclast/character/Testeur-0000/Alpha_Beta", "conquerorsofwraeclast"));
         assert_eq!(l.code_url("Conquerors of Wraeclast"), "https://poe.ninja/poe2/pob/raw/overview/code?account=Testeur-0000&name=Alpha_Beta&overview=conquerors-of-wraeclast");
         assert_eq!(poe_ninja("poe.ninja/poe2/pob/1a2b").unwrap().code_url(""), "https://poe.ninja/poe2/pob/raw/1a2b");

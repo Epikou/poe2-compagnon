@@ -9,7 +9,7 @@ import { DICTS, setLang, t } from '../i18n.js';
 
 setLang('fr');
 const passive = { number: 3, due: 2, total: 97, name: 'Remorseless', kind: 'n', stat: '15%', next: [{ name: 'A', kind: 's', stat: '' }] };
-const vmOf = (p) => viewModel({ logStatus: 'ok', passive: p }, DEFAULTS);
+const vmOf = (p) => viewModel({ logStatus: 'ok', passive: p, treeOpen: true }, DEFAULTS);
 
 describe('points passifs : boutons en bout de ligne', () => {
   it('le texte ne contient plus de bouton', () => expect(ptLineHtml(vmOf(passive).pts)).not.toContain('<button'));
@@ -42,25 +42,15 @@ describe('ordre des sections regle dans le menu', () => {
   });
 });
 
-describe('menu simple et avance', () => {
-  const names = (adv) => visibleMenu(adv).map(([n]) => n);
-  it('simple et avance : les memes six onglets, aucun reserve a l\'avance', () => {
-    expect(names(false)).toEqual(['tab.panels', 'tab.build', 'tab.look', 'tab.sound', 'tab.pad', 'tab.about']);
-    expect(names(true)).toEqual(MENU.map(([n]) => n));
-    expect(names(true)).toEqual(names(false));
+describe('menu : tout est la, range dans des groupes repliables', () => {
+  it('cinq onglets, sans niveau simple ni avance', () => {
+    expect(visibleMenu().map(([n]) => n)).toEqual(['tab.panels', 'tab.build', 'tab.look', 'tab.sound', 'tab.about']);
+    for (const [, items] of MENU) for (const it of items) expect(it.adv, it.join()).toBeFalsy();
   });
-  it('simple : la mise a jour reste, les fichiers non ; aucun titre orphelin', () => {
-    const about = visibleMenu(false).find(([n]) => n === 'tab.about')[1].map((it) => it[0]);
+  it('la mise a jour et les fichiers du jeu dans A propos', () => {
+    const about = visibleMenu().find(([n]) => n === 'tab.about')[1].map((it) => it[0]);
     expect(about).toContain('update');
-    expect(about).not.toContain('files');
-    for (const [, items] of visibleMenu(false)) items.forEach((it, i) => { if (it[0] === 'h') expect(items[i + 1] && items[i + 1][0] !== 'h', it[1]).toBe(true); });
-  });
-  it('simple : les fichiers se montrent tant que le journal manque', () => {
-    const about = (missing) => visibleMenu(false, missing).find(([n]) => n === 'tab.about')[1].map((it) => it.slice(0, 2).join());
-    expect(about(true).filter((x) => !about(false).includes(x))).toEqual(['h,h.files', 'files']);
-  });
-  it('avance : rien ne manque', () => {
-    for (const [name, items] of MENU) expect(visibleMenu(true).find(([n]) => n === name)[1].length).toBe(items.length);
+    expect(about).toContain('files');
   });
   it('un seul site de builds : poe.ninja', () => expect(LINKS.map(([n]) => n)).toEqual(['ninja']));
   it('chaque libelle est traduit dans les trois langues', () => {
@@ -69,7 +59,7 @@ describe('menu simple et avance', () => {
 });
 
 describe('tutoriel du premier lancement', () => {
-  it('sept etapes dans l\'ordre', () => expect(TUTO_STEPS).toEqual(['welcome', 'layout', 'panels', 'menu', 'voice', 'pad', 'build']));
+  it('les etapes dans l\'ordre', () => expect(TUTO_STEPS.map((s) => s.id)).toEqual(['bienvenue', 'panneaux', 'icone', 'aide', 'menu', 'masquer', 'raccourcis', 'lecteur', 'apropos', 'fin']));
   it('textes presents dans les trois langues', () => {
     for (const key of tutoKeys()) for (const l of ['us', 'es', 'fr']) expect(DICTS[l][key], `${l} ${key}`).toBeTypeOf('string');
   });

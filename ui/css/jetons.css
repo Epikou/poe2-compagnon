@@ -2,7 +2,6 @@
 /* Jetons de la charte graphique (docs/design/charte.md), communs à la barre, au panneau et à la fenêtre des réglages.
    Un thème ne fournit que ses sources (--t-fond, --t-accent) et ses couleurs de texte et d'état ; tout le reste se dérive plus bas.
    Les mêmes couleurs sont dans js/look.js (un test vérifie l'accord). Textures, cadres et ornements sont posés par look.js. */
-@font-face{font-family:"Fontin SC";src:local("Fontin SmallCaps"),local("Fontin-SmallCaps"),local("Fontin SmallCaps Regular")}
 
 /* ---- 1. les six thèmes ---- */
 [data-theme]{ /* reliquaire : or terni et braises */
@@ -26,9 +25,15 @@
 /* exilé (défaut) : gris de muraille et gris chaud, les valeurs du client. Fenêtre de ton moyen : look.js ajuste l'accent affiché et les surfaces pleines */
 [data-theme=exile]{--t-fond:#605d58;--t-accent:#9b9892;--text:#f4f1ea;--dim:#dad6cf;--good:#6fcf6a;--bad:#fea292;--mid:#ffe36e;--on-accent:#0c0b09;
   --c-perm:#d8854a;--c-pick:#b9ad90;--c-skill:#2bb5ad;--radius:2px}
-/* Fontin, seulement si elle est installée (classe posée par le script) ; sans elle, pas de fausses petites capitales */
-body.fontin :is([data-theme=wraeclast],[data-theme=exile]){
-  --ui:"Fontin SC","Source Sans 3","Texte repli","Segoe UI",serif;--title:"Fontin SC","Cinzel","Palatino Linotype",serif;--caps:small-caps;--track:.02em;--weight:400}
+/* Police choisie (Apparence > Texte, posée par look.js en data-police) : « avant » garde celles du thème.
+   Fontin est embarquée (art/polices) : petites capitales du jeu pour le texte et les titres, italique pour le récit. Le thème sobre garde les siennes. */
+[data-theme]:not([data-theme=sobre])[data-police=fontin]{
+  --ui:"Fontin SC","Fontin","Source Sans 3","Texte repli","Segoe UI",serif;--title:"Fontin SC","Cinzel","Palatino Linotype",serif;
+  --recit:"Fontin","Spectral","Palatino Linotype",Georgia,serif;--caps:normal;--track:.02em;--weight:400}
+/* Les ligatures de Fontin (« ffi », « fl »…) sont vides dans le fichier : lettres une à une. Sur chaque élément, car le raccourci font: les remet à zéro. */
+[data-police=fontin],[data-police=fontin] *{font-feature-settings:"liga" 0,"clig" 0!important}
+[data-theme]:not([data-theme=sobre])[data-police=spectral]{
+  --ui:"Spectral","Palatino Linotype",Georgia,serif;--track:0em;--weight:400}
 /* option : les couleurs de rareté exactes du jeu, dans n'importe quel thème */
 body.gamecolors [data-theme]{--c-perm:#af6025;--c-pick:#aa9e82;--c-skill:#1ba29b}
 

@@ -92,8 +92,11 @@ pub fn refresh(app: &AppHandle) {
     let show = !crate::edition::editing() && {
         let state = app.state::<Shared>();
         let a = state.lock().unwrap_or_else(|p| p.into_inner());
-        help_shown(&a.settings, KIND.load(Relaxed), h.ctx, HIDDEN.load(Relaxed), AWAY.load(Relaxed))
+        // Au clavier et a la souris (manette branchee mais posee), l'aide manette s'efface ; le choix du personnage la garde.
+        let kind = if crate::clavier::pad_input() || h.ctx == "pick" { KIND.load(Relaxed) } else { 0 };
+        help_shown(&a.settings, kind, h.ctx, HIDDEN.load(Relaxed), AWAY.load(Relaxed))
     };
+    crate::icone::show(app);
     commands::place_help(app);
     let _ = app.emit("pad-help", &h);
     if let Some(w) = app.get_webview_window("aide") {
@@ -141,15 +144,20 @@ pub fn watch(app: AppHandle) {
     std::thread::spawn(move || {
         let mut before = 0u32;
         let mut repeat = Instant::now();
-        let combo = pad::START | pad::BACK;
-        let sticks = pad::L3 | pad::R3;
         pad::watch_sony();
         loop {
             let read = pad::read();
             let kind = read.map_or(0, |r| r.0);
-            if KIND.swap(kind, Relaxed) != kind {
+            let was = KIND.swap(kind, Relaxed);
+            if was != kind {
+                // Une manette arrive : elle prend la place, comme avant.
+                if was == 0 {
+                    crate::clavier::pad_arrived();
+                }
                 refresh(&app);
             }
+            // Les deux combinaisons, telles que le joueur les a reglees (0 : desactivee) ; jamais pendant qu'il en choisit une.
+            let (combo, sticks) = if capturing() { (0, 0) } else { combos(&app) };
             let Some((_, now)) = read else {
                 before = 0;
                 if ACTIVE.load(Relaxed) {
@@ -160,8 +168,19 @@ pub fn watch(app: AppHandle) {
             };
             let pressed = now & !before;
             let (active, picking) = (ACTIVE.load(Relaxed), PICKING.load(Relaxed));
+            // Un vrai bouton (ou le stick pousse franchement) : la manette redevient l'appareil du joueur.
+            if pressed != 0 && !AWAY.load(Relaxed) {
+                crate::clavier::pad_pressed();
+            }
             if crate::edition::editing() {
-                // Mode edition : la souris et le clavier seulement.
+                // Mode edition (le menu) : la souris et le clavier ; Start + Select en sort, comme Echap (il demande si rien n'est enregistre).
+                if combo != 0 && now & combo == combo && before & combo != combo {
+                    let _ = app.emit_to("edition", "edition-pad", "quit");
+                }
+                // L3 + R3 : le tutoriel l'attend ; rien n'est masque pendant l'edition.
+                if sticks != 0 && now & sticks == sticks && before & sticks != sticks {
+                    let _ = app.emit_to("edition", "edition-touche", "hide");
+                }
             } else if AWAY.load(Relaxed) && !active && !picking {
                 // Un autre jeu ou programme est devant : la manette ne nous concerne pas.
             } else if picking {
@@ -172,9 +191,16 @@ pub fn watch(app: AppHandle) {
                         }
                     }
                 }
-            } else if now & combo == combo && before & combo != combo {
-                set_active(&app, !active);
-            } else if now & sticks == sticks && before & sticks != sticks {
+            } else if combo != 0 && now & combo == combo && before & combo != combo {
+                // Start + Select : ouvre directement le mode edition (le menu), sans passer par la roue.
+                if active {
+                    set_active(&app, false);
+                }
+                let a = app.clone();
+                std::thread::spawn(move || {
+                    let _ = crate::edition::open(&a, 0);
+                });
+            } else if sticks != 0 && now & sticks == sticks && before & sticks != sticks {
                 // L3 + R3 : affiche ou masque le compagnon.
                 if active {
                     set_active(&app, false);
@@ -204,6 +230,36 @@ pub fn watch(app: AppHandle) {
 }
 #[cfg(not(windows))]
 pub fn watch(_app: AppHandle) {}
+
+/// Les deux combinaisons reglees : mode edition (Start + Select), masquer (L3 + R3).
+#[cfg(windows)]
+fn combos(app: &AppHandle) -> (u32, u32) {
+    let state = app.state::<Shared>();
+    let a = state.lock().unwrap_or_else(|p| p.into_inner());
+    let bits = |c: &str| crate::settings::pad_combo(c).map_or(0, |[x, y]| crate::native::pad::bit(x) | crate::native::pad::bit(y));
+    (bits(&a.settings.keys.pad_edit), bits(&a.settings.keys.pad_hide))
+}
+
+/// Le menu attend une combinaison de la manette : les combinaisons du compagnon se taisent un instant.
+static CAPTURE: std::sync::Mutex<Option<std::time::Instant>> = std::sync::Mutex::new(None);
+fn capturing() -> bool {
+    CAPTURE.lock().ok().and_then(|c| *c).is_some_and(|t| t.elapsed() < std::time::Duration::from_millis(800))
+}
+
+/// Les boutons tenus en ce moment, par leur nom (pour choisir une combinaison dans le menu). Lecture seule.
+#[tauri::command]
+pub fn pad_held() -> Vec<&'static str> {
+    if let Ok(mut c) = CAPTURE.lock() {
+        *c = Some(std::time::Instant::now());
+    }
+    #[cfg(windows)]
+    {
+        let now = crate::native::pad::read().map_or(0, |r| r.1);
+        crate::settings::PAD_BUTTONS.iter().copied().filter(|b| now & crate::native::pad::bit(b) != 0).collect()
+    }
+    #[cfg(not(windows))]
+    Vec::new()
+}
 
 /// Ce qu'on montre au joueur quand il arrive en jeu.
 #[derive(Debug, PartialEq, Eq)]
@@ -255,8 +311,12 @@ pub fn ask(app: &AppHandle, after: bool) {
     };
     match what {
         // Deja ouvert (le joueur est repasse par l'ecran des personnages) : il revient tout seul la ou il en etait.
-        Ask::Tutorial if !commands::popup_stays(app) => {
-            let _ = app.emit_to("overlay", "tuto-open", ());
+        // Le tutoriel se joue dans le mode edition, par-dessus tout.
+        Ask::Tutorial if !crate::edition::editing() => {
+            let a = app.clone();
+            std::thread::spawn(move || {
+                let _ = crate::edition::open_tuto(&a);
+            });
         }
         Ask::Character if !PICKING.load(Relaxed) => {
             let _ = app.emit_to("choix", "pick-open", ());
@@ -294,6 +354,18 @@ pub fn fullscreen_done(app: AppHandle) {
 #[tauri::command]
 pub fn tuto_done(app: AppHandle) {
     ask(&app, true);
+}
+
+/// Le tutoriel a ete vu (fini ou passe) : seul ce drapeau est enregistre, rien d'autre ne change.
+#[tauri::command]
+pub fn tuto_seen(app: AppHandle) -> Result<(), String> {
+    let state = app.state::<Shared>();
+    let mut a = state.lock().unwrap_or_else(|p| p.into_inner());
+    if a.settings.tuto {
+        return Ok(());
+    }
+    a.settings.tuto = true;
+    a.save_settings().map_err(|e| e.to_string())
 }
 
 /// Place de la fenetre : la question au milieu, le message du plein ecran pres du haut.

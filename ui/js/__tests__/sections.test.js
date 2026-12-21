@@ -5,6 +5,7 @@ import { setLang, t } from '../i18n.js';
 
 const SET = { mode: 'line', autohide: true, secs: { zone: true, miss: true, build: true, adv: true, lore: true, time: true } };
 const snap = (over = {}) => ({
+  treeOpen: true,
   character: { name: 'Testeur', class: 'Monk', level: 3 },
   zone: { id: 'g1_4', act: 1, level: 4, names: { us: 'Grelwood', log: 'Grelbois' }, known: true },
   status: 'below',
@@ -114,7 +115,6 @@ describe('viewModel', () => {
     expect(ptActsHtml(vm.pts)).toContain('data-act="pt-done"');
     expect(ptLineHtml(vm.pts)).toContain(vm.pts.badge);
     // Rien a placer : on ne montre pas un point que le joueur ne peut pas encore prendre.
-    // rien a placer : il reste « a jour » et le retour arriere (voir lot2.test.js)
     expect(viewModel(snap({ passive: { ...passive, number: 3, due: 0 } }), SET).pts).toBeNull();
     // Deux a placer : celui-ci et un seul suivant, pas ceux des niveaux a venir.
     const next = [{ name: 'A', kind: 's' }, { name: 'B', kind: 's' }, { name: 'C', kind: 's' }];

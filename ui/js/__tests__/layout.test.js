@@ -22,8 +22,8 @@ describe('clampSize', () => {
     // hauteur de ligne = texte x 1,8 (LINE_RATIO, avant 2,4) : 27 px de haut donnent un texte de 15
     expect(clampSize('line', 500, 27, 15)).toMatchObject({ w: 500, fs: 15 });
   });
-  it('panneau : mini 180 x 60, texte inchange', () => {
-    expect(clampSize('panel', 50, 20, 15)).toMatchObject({ w: 180, h: 60, fs: 15 });
+  it('panneau : mini 90 x 24, texte inchange', () => {
+    expect(clampSize('panel', 50, 20, 15)).toMatchObject({ w: 90, h: 24, fs: 15 }); // un panneau peut devenir petit
     expect(clampSize('panel', 420, 300, 15)).toMatchObject({ w: 420, h: 300 });
   });
 });
@@ -32,5 +32,26 @@ describe('isLongPress', () => {
   it('a partir de 350 ms', () => {
     expect(isLongPress(0, 349)).toBe(false);
     expect(isLongPress(0, 350)).toBe(true);
+  });
+});
+
+describe('zoom au coin', () => {
+  it('tout grandit ensemble : texte et largeur dans la meme proportion, la disposition ne change pas', async () => {
+    const { zoomSize } = await import('../layout.js');
+    const r = { width: 200, height: 100 };
+    // doubler la largeur : tout double
+    expect(zoomSize({ fs: 15, lw: 200, pw: 0, ph: 0 }, r, 200, 0)).toEqual({ fs: 30, lw: 400, pw: 0, ph: 0 });
+    // le mouvement le plus grand l'emporte (ici la hauteur, de moitie)
+    expect(zoomSize({ fs: 20, lw: 0, pw: 300, ph: 0 }, r, 10, -50)).toEqual({ fs: 10, lw: 0, pw: 150, ph: 0 });
+    // largeur automatique (0) : elle reste automatique, le texte suffit a tout agrandir
+    expect(zoomSize({ fs: 15, lw: 0, pw: 0, ph: 0 }, r, 100, 0).lw).toBe(0);
+    // bornes du texte : 10 a 34 px, la largeur suit la taille reellement retenue
+    expect(zoomSize({ fs: 30, lw: 300, pw: 0, ph: 0 }, r, 400, 0)).toEqual({ fs: 34, lw: 340, pw: 0, ph: 0 });
+  });
+  it('le zoom grossit aussi les largeurs de partie reglees a la main', async () => {
+    const { zoomSize } = await import('../layout.js');
+    const z = zoomSize({ fs: 10, lw: 180, pw: 0, ph: 0, w: { zone: 165 } }, { width: 200, height: 100 }, 200, 0);
+    expect(z.fs).toBe(20);
+    expect(z.w).toEqual({ zone: 330 });
   });
 });

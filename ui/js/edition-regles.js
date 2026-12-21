@@ -1,30 +1,74 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
-// Les regles du mode edition, sans ecran : les quatre configurations, le bilan, les places, l'accroche, la place de la fiche.
+// Les regles du mode edition, sans ecran : les six configurations (ville, map, menu du jeu ouvert), le bilan, les places, l'accroche, la place de la fiche.
 // Les reglages gardent les pixels REELS de l'ecran ; la page dessine en pixels CSS. Un panneau non touche garde ses valeurs exactes.
-import { PANEL_KEYS } from './panels.js';
+import { PANEL_KEYS, shownIds } from './panels.js';
+import { exemple } from './exemple.js';
 
-export const LIEUX = ['town', 'map'];
+export const LIEUX = ['town', 'map', 'menu'];
+
+/**
+ * Les places ou un panneau ne cache rien des menus plein ecran du jeu (personnage, talents, aptitudes),
+ * relevees sur des captures 16:9 : part de la largeur et de la hauteur de l'ecran. Un conseil, rien d'impose.
+ */
+const ZONES_MENU = [
+  { x: 0.175, y: 0.1111, w: 0.4, h: 0.0204 },
+  { x: 0.2, y: 0.0667, w: 0.0875, h: 0.0444 },
+  { x: 0.7125, y: 0.0667, w: 0.0875, h: 0.0444 },
+  { x: 0.0025, y: 0.1378, w: 0.045, h: 0.7511 },
+  { x: 0.175, y: 0.8889, w: 0.525, h: 0.0667 },
+  { x: 0.8375, y: 0.8889, w: 0.15, h: 0.0667 },
+];
+/** Les zones conseillees de cet endroit : seulement pour les menus du jeu. */
+export const conseils = (place) => (place === 'menu' ? ZONES_MENU.map((z) => ({ ...z })) : []);
+
+/** Les panneaux encore la dont un cote a change. Un panneau qu'on vient de retirer (le principal compris) n'y est pas. */
+export function ancresChangees(prec, n) {
+  const de = (S, id) => (id ? S.panels?.find((p) => p.id === id) : S);
+  return shownIds(n).filter((id) => { const q = de(prec, id), p = de(n, id); return q && (q.anchor !== p.anchor || q.vanchor !== p.vanchor); });
+}
 const COMMANDES = ['pad', 'mouse'];
 const PLACE = ['x', 'y', 'rw', 'rh'];
 const MAIN_KEYS = [...PANEL_KEYS, 'rw', 'rh'];
 export const HELP_KEYS = ['haide', 'hgame', 'hctl', 'hmode', 'hfs', 'hx', 'hy', 'hrw', 'hrh', 'gx', 'gy', 'grw', 'grh'];
 
 const copie = (o) => structuredClone(o);
+/**
+ * Ce que les panneaux montrent pendant l'edition, partie par partie : le vrai contenu du jeu la ou il y en a,
+ * l'exemple dans chaque partie qui n'a rien a dire (chaque groupe de champs va ensemble). En jeu, rien de cela.
+ */
+const PARTIES = [['zone', 'status', 'town'], ['character'], ['tips'], ['skills'], ['passive'], ['ascend'], ['advice'], ['buildStep', 'buildName', 'buildPage'], ['chapters', 'currentChapter', 'storyZone']];
+const vide = (v) => v == null || (Array.isArray(v) && !v.length);
+export function contenuEdition(vrai, lang, town) {
+  const ex = exemple(lang, vrai?.zone ? !!vrai.town : town);
+  if (!vrai) return ex;
+  const out = copie(vrai);
+  for (const champs of PARTIES) if (vide(vrai[champs[0]])) for (const c of champs) out[c] = ex[c];
+  for (const [c, v] of Object.entries(ex)) if (out[c] === undefined) out[c] = v;
+  return out;
+}
 const choisir = (o, cles) => Object.fromEntries(cles.filter((c) => o[c] !== undefined).map((c) => [c, o[c]]));
 const differe = (a, b) => JSON.stringify(a ?? null) !== JSON.stringify(b ?? null);
 export const cle = (input, place) => `${input}/${place}`;
 export const autreCommande = (input) => (input === 'pad' ? 'mouse' : 'pad');
-export const autreLieu = (place) => (place === 'town' ? 'map' : 'town');
+/** D'ou copier : la ville copie la map, la map la ville, un menu la map. */
+/** Le lieu Menu n'existe qu'a la manette : au clavier, le jeu n'ecrit rien quand un menu s'ouvre. « Pareil » : la manette s'en sert. */
+export const menuOuvert = (input, separees) => !separees || input === 'pad';
+/** Le lieu a montrer apres un changement de commande : Menu au clavier ramene en ville. */
+export const lieuPour = (place, input, separees) => (place === 'menu' && !menuOuvert(input, separees) ? 'town' : place);
+export const autreLieu = (place) => (place === 'map' ? 'town' : 'map');
 
 // ---------- les configurations ----------
 /** La configuration posee a la racine des reglages : { main, panels, help }. */
 export function confDe(S) {
-  return copie({ main: { id: 1, ...choisir(S, MAIN_KEYS) }, panels: S.panels || [], help: choisir(S, HELP_KEYS) });
+  // Une apparence propre n'est ecrite que si le panneau en a une.
+  const main = choisir(S, MAIN_KEYS.filter((k) => k !== 'look' || S.look != null));
+  return copie({ main: { id: 1, ...main }, panels: S.panels || [], help: choisir(S, HELP_KEYS) });
 }
 /** Les memes reglages, avec cette configuration a la racine. */
 export function avecConf(S, c) {
   const { main, panels, help } = copie(c);
-  return { ...S, ...choisir(main, MAIN_KEYS), ...choisir(help || {}, HELP_KEYS), panels: panels || [] };
+  // L'apparence propre du principal est celle de cette configuration, jamais celle d'une autre.
+  return { ...S, look: null, ...choisir(main, MAIN_KEYS), ...choisir(help || {}, HELP_KEYS), panels: panels || [] };
 }
 
 /**
@@ -35,13 +79,16 @@ export function depart({ settings, place, pad }) {
   const { confs = {}, ...S } = copie(settings);
   const branche = pad ? 'pad' : 'mouse';
   const active = COMMANDES.includes(S.input) ? S.input : branche;
-  const racine = cle(active, S.place === 'town' ? 'town' : 'map');
+  const lieu = (p) => (LIEUX.includes(p) ? p : 'map');
+  const racine = cle(active, lieu(S.place));
   const connues = { ...confs, [racine]: confDe(S) };
   const separees = S.perInput !== false;
   const toutes = {};
-  for (const a of separees ? COMMANDES : [active]) for (const v of LIEUX) toutes[cle(a, v)] = copie(connues[cle(a, v)] || connues[cle(autreCommande(a), v)] || connues[racine]);
+  // Pas encore de disposition des menus : elle part de celle des maps.
+  const deMap = (a, v) => (v === 'menu' ? connues[cle(a, 'map')] || connues[cle(autreCommande(a), 'map')] : null);
+  for (const a of separees ? COMMANDES : [active]) for (const v of LIEUX) toutes[cle(a, v)] = copie(connues[cle(a, v)] || connues[cle(autreCommande(a), v)] || deMap(a, v) || connues[racine]);
   const input = separees ? branche : active;
-  const ici = place === 'town' ? 'town' : 'map';
+  const ici = lieu(place);
   return { S: avecConf(S, toutes[cle(input, ici)]), confs: toutes, input, place: ici };
 }
 /** Une configuration, qu'elle soit montree ou en attente. */
@@ -50,8 +97,23 @@ export const conf = (e, input, place) => (input === e.input && place === e.place
 export function poser(e, input, place) {
   const n = conf(e, input, place);
   e.confs[cle(e.input, e.place)] = confDe(e.S);
-  Object.assign(e, { S: avecConf(e.S, n), input, place });
+  const media = lecteurVers(e.S.media, cleLecteur(e.input, e.place), cleLecteur(input, place));
+  Object.assign(e, { S: { ...avecConf(e.S, n), ...(media ? { media } : {}) }, input, place });
   return e;
+}
+/** Le contexte du lecteur : manette ou clavier, ville ou map (un menu du jeu compte comme la map). Comme settings::media_key. */
+export const cleLecteur = (input, place) => `${input === 'pad' ? 'pad' : 'mouse'}/${place === 'town' ? 'town' : 'map'}`;
+/** La place du lecteur retenue pour son contexte. */
+export function lecteurIci(m, k) {
+  if (!m || m.x == null || m.y == null || m.rw == null || m.rh == null) return m;
+  return { ...m, places: { ...(m.places || {}), [k]: { x: m.x, y: m.y, rw: m.rw, rh: m.rh, pw: m.pw } } };
+}
+/** Le lecteur passe d'un contexte a l'autre : sa place est gardee pour le premier, il prend celle du second (s'il en a une). */
+export function lecteurVers(m, de, vers) {
+  if (!m || de === vers) return m;
+  const g = lecteurIci(m, de);
+  const p = g.places?.[vers];
+  return p ? { ...g, x: p.x, y: p.y, rw: p.rw, rh: p.rh, pw: p.pw } : g;
 }
 /** Manette et clavier ont chacun la leur : l'autre part d'une copie, sauf si elle existe deja. */
 export function separe(e) {
@@ -63,7 +125,25 @@ export function resultat(e) {
   const perInput = e.S.perInput !== false;
   const confs = {};
   for (const a of perInput ? COMMANDES : [e.input]) for (const v of LIEUX) confs[cle(a, v)] = copie(conf(e, a, v));
-  return { perInput, hl: e.S.hl, hsym: e.S.hsym, input: e.input, confs };
+  return { perInput, hl: e.S.hl, hsym: e.S.hsym, input: e.input, confs, settings: generaux(e.S) };
+}
+
+/** Ce que le menu regle pour tous (apparence, sons, voix, options, lecteur...) : tout sauf les configurations de panneaux. */
+const PAS_GENERAL = new Set([...MAIN_KEYS, ...HELP_KEYS, 'panels', 'confs', 'place', 'input', 'perInput', 'hl', 'hsym']);
+export function generaux(S) {
+  return copie(Object.fromEntries(Object.entries(S).filter(([k]) => !PAS_GENERAL.has(k))));
+}
+
+/**
+ * Le cote fixe et le sens d'ouverture d'un panneau, deduits de sa place (pixels reels) : tiers de l'ecran pour le cote,
+ * moities pour le sens (en haut il s'ouvre vers le bas, en bas vers le haut).
+ */
+export function deduit(r, screen) {
+  const cx = r.x + (r.rw ?? r.w) / 2 - screen.x;
+  const cy = r.y + (r.rh ?? r.h) / 2 - screen.y;
+  const anchor = cx < screen.w / 3 ? 'left' : cx > (screen.w * 2) / 3 ? 'right' : 'center';
+  const bas = cy >= screen.h / 2;
+  return { anchor, pdir: bas ? 'up' : 'down', pop: bas ? 'up' : 'down', vanchor: bas ? 'bottom' : 'top' };
 }
 
 /** Ce qui a change depuis `avant` (copie de l'etat a l'ouverture) : [{ quoi, n, ou }], `ou` etant la configuration (« pad/town ») ou rien. */
@@ -82,7 +162,7 @@ export function bilan(e, avant) {
       { quoi: 'moins', ou, n: old.filter((id) => !ids.includes(id)).length },
       { quoi: 'pad', ou, n: HELP_KEYS.some((c) => differe(b.help[c], o.help[c])) ? 1 : 0 });
   }
-  l.push({ quoi: 'gen', ou: '', n: ['hl', 'perInput', 'hsym'].some((c) => differe(e.S[c], avant.S[c])) ? 1 : 0 });
+  l.push({ quoi: 'gen', ou: '', n: ['hl', 'perInput', 'hsym'].some((c) => differe(e.S[c], avant.S[c])) || differe(generaux(e.S), generaux(avant.S)) ? 1 : 0 });
   return l.filter((x) => x.n);
 }
 const MOTS = { plus: 'ed.plus', moins: 'ed.minus', pad: 'ed.help', gen: 'ed.gen' };
@@ -155,6 +235,8 @@ export function colle(bords, lignes) {
   return m;
 }
 const surGrille = (v, g) => Math.round(v / g) * g;
+/** Pas de l'accroche : les panneaux glissent toujours sur la grille extra fine, quelle que soit la grille affichee. */
+export const PAS = 10;
 /** Deplace le cadre `r` : sa nouvelle place, et les lignes qui l'ont attire (null : la grille, ou rien). */
 export function glisse(r, dx, dy, { ecran, vx, vy }, { grille = 40, libre = false } = {}) {
   let x = r.x + dx; let y = r.y + dy; let gx = null; let gy = null;

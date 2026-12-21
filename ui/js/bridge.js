@@ -12,12 +12,15 @@ export const inTauri = inFrame || (typeof window !== 'undefined' && '__TAURI_INT
 
 export const DEFAULTS = {
   mode: 'line', theme: 'exile', secs: { zone: true, miss: true, build: true, skills: true, pts: true, asc: true, adv: true, lore: true, time: false },
-  order: ['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore', 'time'], fs: 15, alpha: 100, bg: 'muraille', frame: 'tresse', artPierre: 'grise', artOr: 'discret', artHaut: 'grosse', artBas: 'petite', artCotes: 'avec', artPointes: 'deux', artTaille: 'normale', texo: 100, icons: true, details: true, gamecolors: false,
+  order: ['zone', 'miss', 'build', 'skills', 'pts', 'asc', 'adv', 'lore', 'time'], fs: 15, alpha: 100, calpha: 100, balpha: 100, bg: 'muraille', frame: 'tresse', artPierre: 'grise', artOr: 'discret', artHaut: 'grosse', artBas: 'petite', artCotes: 'avec', artPointes: 'deux', artTaille: 'normale', texo: 100, icons: false, details: true, police: 'fontin', gamecolors: false,
   fx: true, particles: true, ambient: true, trans: true, pulse: true, intensity: 60,
-  ev: { zone: 'hl', level: 'flash', palier: 'hl', death: 'flash', under: 'hl', perm: 'hl', advice: 'hl', lore: 'hl' }, evs: { zone: 'none', level: 'none', palier: 'none', death: 'none', under: 'none', perm: 'none', advice: 'none', lore: 'none' }, hold: 12, toast: true, lang: 'us', hl: '#22d3ee', haide: true, voff: [], vahead: 1, vrep: { vstory: 'never', vtown: 'never', vbonus: 'never', vadvice: 'some', vbuild: 'never' },
-  anchor: 'left', vanchor: 'top', pop: 'up', lock: false, ontop: true, autohide: true, pdir: 'down', rows: 1, scroll: false, plain: '', gameonly: true, w: {}, pw: 420, ph: 0, lw: 0,
+  ev: { zone: 'hl', level: 'flash', palier: 'hl', death: 'flash', under: 'hl', perm: 'hl', advice: 'hl', lore: 'hl' }, evs: { zone: 'none', level: 'none', palier: 'none', death: 'none', under: 'none', perm: 'none', advice: 'none', lore: 'none' }, hold: 12, toast: true, lang: 'us', hl: '#22d3ee', voile: true, haide: true, voff: ['ahead'], vahead: 1, vrep: { vstory: 'never', vtown: 'never', vbonus: 'never', vadvice: 'never', vbuild: 'never' },
+  anchor: 'left', vanchor: 'top', pop: 'up', lock: false, ontop: true, autohide: true, pdir: 'down', disp: 'h', rows: 1, scroll: false, plain: '', gameonly: true, w: {}, pw: 420, ph: 0, lw: 0,
   logPath: null, journalPath: null, autoCheckUpdates: true, buildSource: 'default', x: null, y: null, rw: null, rh: null, hgame: 'compact', hctl: 'normal', hmode: 'line', hsym: 'auto', hfs: 15, hx: null, hy: null, hrw: null, hrh: null, gx: null, gy: null, grw: null, grh: null, pickstart: true, mx: null, my: null, tuto: false, advanced: false,
   accent: '', cTitle: '', cLevel: '', cPlay: '', cTime: '', cMore: '', voice: true, vvol: 80, vlang: 'auto', vstory: true, vtown: true, vbonus: true, vadvice: true, vbuild: true, svol: 70, perInput: true, input: 'new', place: 'map', confs: {}, panels: [], dens: 'normal', peek: 6,
+  look: null, hlook: null, media: { on: false, src: 'yt', url: 'https://www.youtube.com/watch?v=hYvK824FQK8&list=PLQZuxG28VdTo', auto: false, vol: 60, mini: true, pw: 380, x: null, y: null, rw: null, rh: null, look: null, up: false, places: {} },
+  keys: { edit: 'F2', hide: 'F3', padEdit: 'START+BACK', padHide: 'L3+R3' },
+  icone: { on: true, x: null, y: null, rw: null, rh: null, size: 40 },
 };
 
 // ---- bouchon pour le navigateur : textes d'exemple uniquement ----

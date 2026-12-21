@@ -1,0 +1,13 @@
+/*! Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE */
+/* L'icone du compagnon, en jaune : l'icone simple de l'appli (un losange dans un carre arrondi). */
+html,body{margin:0;padding:0;background:transparent;overflow:hidden}
+#ico{all:unset;display:block;width:var(--s,40px);height:var(--s,40px);cursor:pointer;position:relative}
+#ico svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 3px rgba(0,0,0,.65))}
+#ico .fond{fill:#14110a;fill-opacity:.82}
+#ico .bord{fill:none;stroke:#ffd23f;stroke-width:3}
+#ico .losange{fill:none;stroke:#ffd23f;stroke-width:7;stroke-linejoin:miter}
+#ico:hover .fond{fill:#2a2310}
+#ico:hover .losange,#ico:hover .bord{stroke:#ffe27a}
+/* une mise a jour attend */
+#ico.dot::after{content:"";position:absolute;top:6%;right:6%;width:22%;height:22%;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #14110a}
+body.apercu #ico{cursor:inherit}

@@ -25,8 +25,8 @@ async fn get(client: &reqwest::Client, url: &str) -> Result<String, String> {
     if text.len() > MAX_BODY { Err("network".into()) } else { Ok(text) }
 }
 
-/// Le code Path of Building de ce personnage, tel qu'il est aujourd'hui.
-pub async fn fetch(link: &NinjaLink) -> Result<String, String> {
+/// Le code Path of Building de ce personnage, tel qu'il est aujourd'hui, et le nom complet de sa ligue (vide s'il n'y en a pas).
+pub async fn fetch(link: &NinjaLink) -> Result<(String, String), String> {
     #[allow(deprecated)] // le meme moteur que le module de mise a jour
     let _ = rustls::crypto::ring::default_provider().install_default();
     let client = reqwest::Client::builder()
@@ -40,7 +40,8 @@ pub async fn fetch(link: &NinjaLink) -> Result<String, String> {
         let index = serde_json::from_str(&get(&client, LEAGUES).await?).unwrap_or_default();
         league = league_name(&index, &link.league).unwrap_or_else(|| link.league.clone());
     }
-    get(&client, &link.code_url(&league)).await
+    let code = get(&client, &link.code_url(&league)).await?;
+    Ok((code, league))
 }
 
 #[cfg(test)]
@@ -59,7 +60,7 @@ mod tests {
     #[ignore]
     fn a_real_link_gives_a_code() {
         let link = compagnon_core::build_import::poe_ninja(&std::env::var("POE_NINJA_LIEN").unwrap()).unwrap();
-        let code = tauri::async_runtime::block_on(fetch(&link)).unwrap();
+        let (code, _league) = tauri::async_runtime::block_on(fetch(&link)).unwrap();
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../data");
         let b = compagnon_core::build_import::import(&code, &compagnon_core::build_import::GemTable::load(&data.join("gems.json")), &compagnon_core::passives::Tree::load(&data.join("tree.json"))).unwrap();
         println!("{} paliers, {} passifs, ascendance {:?}, quetes {:?}", b.steps.len(), b.passives.len(), b.ascendancy.iter().map(|p| &p.name).collect::<Vec<_>>(), b.quests);

@@ -11,7 +11,7 @@ body{background:transparent;color:#8a8a8a;overflow:hidden}
 .win{position:relative;flex:none;min-width:90px;min-height:14px;border-radius:var(--radius);box-shadow:var(--rings);
   color:var(--text);font:var(--weight) var(--fs,15px)/1.3 var(--ui);font-variant-caps:var(--caps);font-variant-numeric:tabular-nums lining-nums;letter-spacing:var(--track);cursor:default;user-select:none}
 /* empilement du fond : couleur de fenetre, texture en tuile de 512 px (jamais etiree), lueur d'ambiance, puis voile + vignette + ombre interieure */
-.win .bgl{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,var(--bg1),var(--bg2));opacity:var(--alpha,1);overflow:hidden;isolation:isolate}
+.win .bgl{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,var(--bg1),var(--bg2));opacity:var(--alpha,1);overflow:hidden;isolation:isolate;-webkit-mask-image:var(--fondu,none);mask-image:var(--fondu,none)}
 .win .bgl::before{content:"";position:absolute;inset:0;background:var(--tex,none) 0 0/512px auto;opacity:var(--texo,1)}
 .win .bgl::after{content:"";position:absolute;inset:0;border-radius:inherit;
   background:radial-gradient(120% 90% at 50% 0%,transparent 55%,rgba(0,0,0,.42)),linear-gradient(var(--voile),var(--voile));
@@ -45,9 +45,9 @@ body.fx-ambient:not(.d-compact) .win:not([data-theme=sobre]) .amb{animation:brea
 /* --lr : hauteur de ligne de la barre (x texte) ; --px : remplissage ; --gap : écart icône-texte ; --ic : icône ;
    --smin/--smax : largeur d'une section de barre ; --pv : remplissage vertical du panneau ; --plh : interligne du panneau */
 /* (le cadre ornemental du panneau, plus bas, n'entre pas dans ces mesures : il se pose sur la marge du panneau) */
-body.d-compact{--lr:1.45;--px:.4em;--gap:.3em;--ic:.8em;--smin:22px;--smax:11em;--pv:2px;--plh:1.2}
-body,body.d-normal{--lr:1.7;--px:.6em;--gap:.4em;--ic:.85em;--smin:4em;--smax:18em;--pv:4px;--plh:1.3}
-body.d-full{--lr:2.65;--px:.7em;--gap:.45em;--ic:.9em;--smin:6em;--smax:20em;--pv:6px;--plh:1.3}
+body.d-compact{--lr:1.45;--px:.4em;--gap:.3em;--ic:.8em;--smin:22px;--smax:16em;--pv:2px;--plh:1.2}
+body,body.d-normal{--lr:1.7;--px:.6em;--gap:.4em;--ic:.85em;--smin:4em;--smax:26em;--pv:4px;--plh:1.3}
+body.d-full{--lr:2.65;--px:.7em;--gap:.45em;--ic:.9em;--smin:6em;--smax:26em;--pv:4px;--plh:1.3}
 
 /* ================= SECTIONS (communes aux deux formats) ================= */
 .secs{position:relative;z-index:2;display:flex;height:100%;overflow:hidden;border-radius:inherit}
@@ -90,8 +90,26 @@ body.off-zone [data-sec=zone],body.off-miss [data-sec=miss],body.off-build [data
 /* section réduite à son icône : rien à lire pour l'instant */
 .sec.ico .ic{opacity:.4}
 .sec.ico[data-sec=lore] .ic{opacity:.8}
+/* le recit : une icone (compact) ou un lien ecrit (normal, etendu) ouvre l'histoire */
+.sec[data-sec=lore] .all.icone{display:inline-flex;vertical-align:-.15em;margin-left:.3em;opacity:.85;color:var(--accent)}
+body.line .sec[data-sec=lore] .all:not(.icone){margin-left:.4em;font-size:.85em;color:var(--accent);white-space:nowrap}
+.sec[data-sec=miss] .more{margin-left:.3em}
+/* Avec un cadre : le cadre fait deja la marge, les parties n'y ajoutent presque rien (texte au plus pres des bords). */
+body.line .win:not([data-frame=none]) .sec{--px:.15em}
+/* ...mais apres un separateur, le texte garde son ecart habituel */
+body.line .win:not([data-frame=none]) .sec:not(.lead){padding-left:.6em}
+body.line.vert .win:not([data-frame=none]) .sec:not(.lead){padding-left:var(--px)}
+/* Cadres a motif : leur dessin occupe toute leur epaisseur ; la barre grandit d'autant, pour que le motif ne mange pas les lettres. */
+body.line:not(.vert) .win:is([data-frame=rinceaux],[data-frame=tresse],[data-frame=enluminure]){height:calc(var(--lh,calc(var(--fs,15px)*var(--lr,1.7))) + 2 * var(--cadre-wl) - 4px);padding-block:calc(var(--cadre-wl) - 2px)}
+body.line.vert .win:is([data-frame=rinceaux],[data-frame=tresse],[data-frame=enluminure]){padding-block:calc(var(--cadre-wl) - 2px)}
+body:not(.line) .win:not([data-frame=none]) .sec{--px:0px}
+body:not(.line) .win:not([data-frame=none]):not(.art):not([data-frame=fer-forge]){padding-inline:max(4px,calc(var(--cadre-pad) - 6px))}
+/* le bouton play suit le texte, sans vide en plus de l'ecart normal */
+body.line .sec>.vplay,body.line .sec .body+.vplay{margin-left:0}
+/* la premiere chose a ne pas rater garde de quoi se lire avant sa recompense */
+body.line .sec[data-sec=miss] .tip .tx{min-width:min(6em,50%)}
+body.line .sec[data-sec=miss][data-d=compact]{--smax:22em}
 .sec.fresh .ic{opacity:1}
-.sec.fresh::after{content:"";position:absolute;left:calc(var(--px) + var(--ic) - 2px);top:calc(50% - var(--ic)*.75);width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 1px rgba(0,0,0,.7)}
 /* section dépliée (aperçu) ou épinglée (liseré) */
 .sec.open{background:var(--soft)}
 .sec.pin{box-shadow:inset 0 0 0 2px var(--accent)!important}
@@ -148,7 +166,7 @@ body.line .sec.ico .body,body.line .sec.ico .more{display:none}
 /* compact : l'horloge se passe d'icône */
 body.line .sec[data-sec=time][data-d=compact]:not(.ico) .ic{display:none}
 /* la place manque (repli calcule par foldPlan) : une section en rendu compact prend les mesures du cran compact... */
-body.line .sec[data-d=compact]{--smin:22px;--smax:11em;--px:.4em;--gap:.3em}
+body.line .sec[data-d=compact]{--smin:22px;--smax:16em;--px:.4em;--gap:.3em}
 /* ... puis se reduit a son icone, avec son compteur s'il y en a un ; la zone garde son medaillon de niveau */
 body.line .sec.ico.fold2 .ic{opacity:1}
 body.line .sec.ico .ptacts{display:none}
@@ -181,7 +199,13 @@ body:not(.line) .win{width:var(--pw,420px);max-height:var(--ph,none);display:fle
 /* compact : chaque pixel compte — ni cadre ni marge */
 body:not(.line).d-compact .win{padding:0}
 body:not(.line).d-compact .win::after{display:none!important}
-/* cadre ornemental : masque a neuf tranches teinte par le metal derive de l'accent, pose par-dessus la marge (jamais sur une barre) */
+/* cadre ornemental : masque a neuf tranches teinte par le metal derive de l'accent, pose par-dessus la marge.
+   En barre, le meme cadre en plus fin (--cadre-wl), le texte garde sa place entre ses deux bords. */
+body.line .win:not([data-frame=none]):not(.art){padding-inline:var(--cadre-gl,0px)}
+body.line .win:not([data-frame=none]):not(.art)::after{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;border-radius:inherit;background:var(--metal-grad);
+  -webkit-mask-box-image:var(--cadre) var(--cadre-slice) / var(--cadre-wl) var(--cadre-rep);
+  mask-border:var(--cadre) var(--cadre-slice) / var(--cadre-wl) var(--cadre-rep);
+  filter:drop-shadow(0 1px 0 rgba(0,0,0,.85))}
 body:not(.line) .win:not([data-frame=none])::after{content:"";position:absolute;inset:0;z-index:8;pointer-events:none;border-radius:inherit;background:var(--metal-grad);
   -webkit-mask-box-image:var(--cadre) var(--cadre-slice) / var(--cadre-w) var(--cadre-rep);
   mask-border:var(--cadre) var(--cadre-slice) / var(--cadre-w) var(--cadre-rep);
@@ -195,16 +219,20 @@ body:not(.line) .sec.gs::before{content:"";position:absolute;left:.6em;right:.6e
 body.pup:not(.line) .sec.gs::before{top:auto;bottom:0}
 body:not(.line).d-full .sec.gs::before,body.cols .sec.gs::before{display:none}
 /* etendu : un seul separateur orne, sous le bloc de zone, et un cul-de-lampe en bas du panneau */
-body:not(.line).d-full .win:not([data-theme=sobre]) .sec[data-sec=zone]{padding-bottom:calc(var(--pv) + var(--orn-sep-h,0px) + 12px)}
-body:not(.line).d-full .win:not([data-theme=sobre]) .sec[data-sec=zone]::after{content:"";position:absolute;left:50%;bottom:6px;width:150px;max-width:70%;height:var(--orn-sep-h);margin-left:max(-75px,-35%);
+body:not(.line).d-full .win:not([data-theme=sobre]) .sec[data-sec=zone]{padding-bottom:calc(var(--pv) + var(--orn-sep-h,0px) + 6px)}
+body:not(.line).d-full .win:not([data-theme=sobre]) .sec[data-sec=zone]::after{content:"";position:absolute;left:50%;bottom:6px;width:150px;max-width:70%;height:var(--orn-sep-h);margin-left:max(-75px,-35%);bottom:3px;
   background:linear-gradient(90deg,var(--metal-lo),var(--metal-hi) 50%,var(--metal-lo));-webkit-mask:var(--orn-sep) center/contain no-repeat;mask:var(--orn-sep) center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(0,0,0,.8));pointer-events:none}
-body:not(.line).d-full .win:not([data-theme=sobre]) .secs::after,body.pup.d-full .win:not([data-theme=sobre]) .secs::before{content:"";flex:none;align-self:center;width:120px;height:28px;margin:8px auto 3px;
+body:not(.line).d-full .win:not([data-theme=sobre]) .secs::after,body.pup.d-full .win:not([data-theme=sobre]) .secs::before{content:"";flex:none;align-self:center;width:94px;height:22px;margin:2px auto 0;
   background:linear-gradient(90deg,var(--metal-lo),var(--metal) 50%,var(--metal-lo));-webkit-mask:var(--orn-fin) center/contain no-repeat;mask:var(--orn-fin) center/contain no-repeat;pointer-events:none}
 body.pup.d-full .win .secs::after{display:none!important}
+/* fer forge : ses montants sont fins, le texte peut s'en approcher sur les cotes */
+body:not(.line) .win[data-frame=fer-forge]{padding-inline:max(4px,calc(var(--cadre-pad) - 9px))}
+/* le cadre artistique a deja son ornement en bas (ou en haut) : pas de cul-de-lampe en plus */
+.win.art .secs::after,.win.art .secs::before{display:none!important}
 /* vers le haut : la zone est en bas, son separateur passe au-dessus d'elle (jamais deux ornements qui se touchent) */
-body.pup:not(.line).d-full .win:not([data-theme=sobre]) .sec[data-sec=zone]{padding-bottom:var(--pv);padding-top:calc(var(--pv) + var(--orn-sep-h,0px) + 12px)}
-body.pup:not(.line).d-full .win:not([data-theme=sobre]) .sec[data-sec=zone]::after{bottom:auto;top:6px}
-body.cols:not(.line).d-full .win:not([data-theme=sobre]) .secs::after,body.cols.pup.d-full .win:not([data-theme=sobre]) .secs::before{flex:0 0 100%;width:auto;margin:8px 0 3px}
+body.pup:not(.line).d-full .win:not([data-theme=sobre]) .sec[data-sec=zone]{padding-bottom:var(--pv);padding-top:calc(var(--pv) + var(--orn-sep-h,0px) + 6px)}
+body.pup:not(.line).d-full .win:not([data-theme=sobre]) .sec[data-sec=zone]::after{bottom:auto;top:3px}
+body.cols:not(.line).d-full .win:not([data-theme=sobre]) .secs::after,body.cols.pup.d-full .win:not([data-theme=sobre]) .secs::before{flex:0 0 100%;width:auto;margin:2px 0 0}
 body.line .secs::after,body.line .secs::before{display:none!important}
 body:not(.line) .sec .ic{margin-top:calc((var(--plh)*1em - var(--ic))/2)}
 body:not(.line) .sec[data-d=full] .ic{margin-top:calc((.868em - var(--ic))/2)}
@@ -350,6 +378,7 @@ body.line:not(.locked) .secs{cursor:grab}
 body.pfocus .encoche{display:grid}
 body.pfocus .win::before{content:"";position:absolute;inset:0;z-index:10;pointer-events:none;border:3px solid var(--hl);border-radius:6px;background:color-mix(in srgb,var(--hl) 9%,transparent);
   box-shadow:0 0 0 4px color-mix(in srgb,var(--hl) 25%,transparent),inset 0 0 26px 2px color-mix(in srgb,var(--hl) 55%,transparent);opacity:0;transition:opacity .35s}
+body.sans-hl.pfocus .win::before{display:none}
 body.pfocus.montre .win::before{opacity:1}
 
 /* bouton lecture / pause d'un contenu : le script ne le pose que si une lecture existe */
@@ -431,3 +460,37 @@ body.line:not(.multi) .win.art:not(.town){height:calc(var(--lh,calc(var(--fs,15p
 .win.art .handle{left:7px;top:7px}
 body.line .win.art .handle{top:calc(50% - 8.5px)}
 body.pup:not(.line) .win.art .handle{top:auto;bottom:7px}
+
+/* disposition verticale (barre) : les parties l'une sous l'autre, le texte passe a la ligne, rien n'est coupe ni ne defile */
+/* largeur automatique : celle du contenu (texte et cadre), au plus 22em, le reste passe a la ligne ; une largeur reglee a la main l'emporte */
+body.line.vert .win,body.line.vert .win.art:not(.town){height:auto!important;width:max-content;max-width:var(--vw,22em)}
+body.line.vert.wide .win{max-width:none}
+body.line.vert .secs{flex-direction:column;align-items:stretch;height:auto}
+body.line.vert .sec{max-width:none;min-width:0;height:auto;white-space:normal;padding-block:.25em;align-items:flex-start}
+body.line.vert .sec+.sec:not(.empty){box-shadow:0 -1px 0 var(--line)}
+body.line.vert :is(.body,.l1,.l2,.tip,.tx,.its,.itx,.lt,.zh){white-space:normal;overflow:visible;text-overflow:clip;max-width:none}
+body.line.vert .tip{display:inline}
+body.line.vert .its{flex-direction:column;gap:.2em}
+
+/* panneau etendu, niveau et zone : le titre seul en haut, le rond du niveau dessous, plus gros, a cote des deux lignes */
+body:not(.line):not(.off-zone) .sec[data-sec=zone][data-d=full]:not(.empty){display:grid;grid-template-columns:auto 1fr;column-gap:.5em;align-items:center}
+body:not(.line) .sec[data-sec=zone][data-d=full]>.body{display:contents}
+body:not(.line) .sec[data-sec=zone][data-d=full] .ttl{grid-column:1/-1;grid-row:1}
+body:not(.line) .sec[data-sec=zone][data-d=full]>.lv{grid-column:1;grid-row:2/span 2;width:2em;height:2em;font-size:1.05em}
+body:not(.line) .sec[data-sec=zone][data-d=full] :is(.l1,.l2){grid-column:2;min-width:0}
+
+/* transparence du cadre choisi et de la bordure (le fin trait autour de chaque panneau) */
+.win:not([data-frame=none])::after,.artc{opacity:var(--calpha,1)}
+.win:not(.moving):not(.art){box-shadow:0 0 0 1px rgb(0 0 0/var(--balpha,1)),0 0 0 2px color-mix(in srgb,var(--bord) calc(var(--balpha,1)*100%),transparent),0 0 0 3px rgb(0 0 0/calc(.75*var(--balpha,1)))}
+
+/* disposition verticale : on va a la ligne entre les blocs, pas au milieu (un bloc trop long pour la ligne se coupe quand meme) */
+body.line.vert :is(.blk,.rw,.lt,.all,.delta,.more,.short){display:inline-block;max-width:100%;vertical-align:baseline}
+body.line.vert .zh{display:inline}
+body.line.vert .zsep{display:none}
+/* verticale : chaque morceau va a la ligne a sa place naturelle, comme une phrase apres son point */
+body.line.vert :is(.zsub,.zst,.ltx){display:block}
+body.line.vert .sec[data-sec=miss] div.tip{display:block}
+body.line.vert .sec .body{line-height:1.3}
+body.line.vert .it+.it{margin-left:0;padding-left:0;border-left:0;padding-top:.25em;border-top:1px solid var(--line)}
+/* plus de roue sur les panneaux : l'icone jaune du compagnon (clavier et souris), F2 ou Start + Select ouvrent le menu */
+.handle{display:none!important}

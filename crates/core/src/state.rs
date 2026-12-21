@@ -40,6 +40,8 @@ pub enum Alert {
     Lore,
     /// Premiere entree du personnage dans cette zone (ville comprise).
     First,
+    /// L'arbre des passifs vient de s'ouvrir dans le jeu.
+    Tree,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -141,6 +143,8 @@ pub struct Snapshot {
     pub build_name: Option<String>,
     /// Point passif a prendre a ce niveau.
     pub passive: Option<PassiveView>,
+    /// L'arbre des passifs (ou un autre ecran plein) est ouvert dans le jeu : c'est le moment d'aider a placer.
+    pub tree_open: bool,
     /// Prochain point d'ascendance.
     pub ascend: Option<AscendView>,
     /// Toutes les competences accessibles du build, avec leurs soutiens.
@@ -162,6 +166,12 @@ pub struct Snapshot {
     /// Morts dans la zone en cours.
     pub zone_deaths: u32,
     pub log_status: LogStatus,
+    /// La boutique (ou un ecran que le journal ne nomme pas) est ouverte : le clavier y sert a taper, pas a jouer.
+    #[serde(skip)]
+    pub shop: bool,
+    /// Combien de fois le jeu a ouvert son clavier a l'ecran : un nouveau compte, c'est qu'on tape a la manette.
+    #[serde(skip)]
+    pub virtual_keyboards: u32,
 }
 
 struct CurrentZone {
@@ -189,6 +199,9 @@ pub struct GameState {
     candidate: Option<String>,
     /// Le personnage suivi a ete vu dans le journal depuis la derniere connexion du joueur.
     confirmed: bool,
+    tree_open: bool,
+    shop: bool,
+    virtual_keyboards: u32,
 }
 
 /// Points donnes par une epreuve d'ascendance.
@@ -221,6 +234,9 @@ impl GameState {
             log_status: LogStatus::Ok,
             candidate: None,
             confirmed: false,
+            tree_open: false,
+            shop: false,
+            virtual_keyboards: 0,
         }
     }
 
@@ -301,12 +317,71 @@ impl GameState {
 
     /// Le joueur declare avoir place (ou retire) des points passifs du build. Rend vrai si quelque chose change.
     pub fn step_passive(&mut self, delta: i32) -> bool {
+        if self.build_has_tree_ids() {
+            return self.step_tree(delta);
+        }
         let Some(total) = self.active_build().map(|b| b.passives.len() as i64) else { return false };
         let c = self.progress.character_mut(&self.character);
         let taken = (i64::from(c.passives_taken) + i64::from(delta)).clamp(0, total) as u32;
         let changed = taken != c.passives_taken;
         c.passives_taken = taken;
         changed
+    }
+
+    /// Les points du build portent le nom que le jeu ecrit dans son journal : ils se cochent tout seuls.
+    fn build_has_tree_ids(&self) -> bool {
+        self.active_build().is_some_and(|b| !b.passives.is_empty() && b.passives.iter().all(|p| !p.id.is_empty()))
+    }
+
+    /// Pour chaque point du build : deja pris ?
+    fn passives_done(&self) -> Vec<bool> {
+        let Some(b) = self.active_build() else { return Vec::new() };
+        let c = self.progress.character(&self.character);
+        let taken = c.map_or(0, |c| c.passives_taken) as usize;
+        let ids = self.build_has_tree_ids();
+        b.passives.iter().enumerate().map(|(i, p)| if ids { c.is_some_and(|c| c.tree.contains(&p.id)) } else { i < taken }).collect()
+    }
+
+    /// Coche a la main (les points pris avant l'appli) le point affiche, ou defait le dernier coche du build.
+    fn step_tree(&mut self, delta: i32) -> bool {
+        let points: Vec<String> = self.active_build().map(|b| b.passives.iter().map(|p| p.id.clone()).collect()).unwrap_or_default();
+        let mut changed = false;
+        for _ in 0..delta.unsigned_abs() {
+            let done = self.passives_done();
+            let pick = if delta > 0 { done.iter().position(|d| !d) } else { done.iter().rposition(|d| *d) };
+            let Some(i) = pick else { break };
+            let c = self.progress.character_mut(&self.character);
+            if delta > 0 { c.tree.insert(points[i].clone()) } else { c.tree.remove(&points[i]) };
+            changed = true;
+        }
+        self.sync_passives_taken();
+        changed
+    }
+
+    /// Le compteur garde le nombre de points du build pris (il sert aux comptes du menu).
+    fn sync_passives_taken(&mut self) {
+        if self.build_has_tree_ids() {
+            let n = self.passives_done().iter().filter(|d| **d).count() as u32;
+            self.progress.character_mut(&self.character).passives_taken = n;
+        }
+    }
+
+    fn open_tree(&mut self, alerts: &mut Vec<Alert>) {
+        if !self.tree_open {
+            self.tree_open = true;
+            alerts.push(Alert::Tree);
+        }
+    }
+
+    /// Le jeu dit qu'un point de l'arbre vient d'etre pris (ou rendu).
+    fn place_passive(&mut self, id: String, taken: bool) {
+        let c = self.progress.character_mut(&self.character);
+        if taken {
+            c.tree.insert(id);
+        } else {
+            c.tree.remove(&id);
+        }
+        self.sync_passives_taken();
     }
 
     /// Page du build en cours.
@@ -477,6 +552,7 @@ impl GameState {
                 c.visited.extend(anonymous.visited);
                 // Ce qu'il a coche avant d'etre nomme aussi (sans jamais defaire ce que l'on savait de lui).
                 c.passives_taken = c.passives_taken.max(anonymous.passives_taken);
+                c.tree.extend(anonymous.tree);
                 c.step_done = c.step_done.max(anonymous.step_done);
                 c.ascend_taken = c.ascend_taken.max(anonymous.ascend_taken);
                 for k in anonymous.quests_done {
@@ -558,11 +634,15 @@ impl GameState {
             TailItem::Missing => self.log_status = LogStatus::Missing,
             TailItem::Found => self.log_status = LogStatus::Ok,
             TailItem::Event(LogEvent::GameStart) => {
+                self.tree_open = false;
+                self.shop = false;
                 self.session_start = Some(now_secs);
                 self.session_deaths = 0;
                 self.deaths_in_zone = 0;
             }
             TailItem::Event(LogEvent::Zone { level, id }) => {
+                self.tree_open = false;
+                self.shop = false;
                 let (first, story_grew) = self.enter_zone(&id, level);
                 alerts.push(Alert::Zone);
                 if first {
@@ -579,9 +659,29 @@ impl GameState {
                     alerts.push(Alert::Lore);
                 }
             }
-            TailItem::Event(LogEvent::SceneName(name)) => self.set_scene(name),
-            TailItem::Event(LogEvent::Login) => self.confirmed = false,
+            TailItem::Event(LogEvent::SceneName(name)) => {
+                // Retour dans une vraie zone : fin de la boutique.
+                self.tree_open = false;
+                self.shop = false;
+                self.set_scene(name);
+            }
+            TailItem::Event(LogEvent::Panel) => {
+                // « (unknown) » : la boutique, ou un ecran que le journal ne nomme pas.
+                self.shop = true;
+                self.open_tree(&mut alerts);
+            }
+            TailItem::Event(LogEvent::Passive { id, taken }) => {
+                self.open_tree(&mut alerts);
+                self.place_passive(id, taken);
+            }
+            TailItem::Event(LogEvent::Login) => {
+                self.tree_open = false;
+                self.shop = false;
+                self.confirmed = false;
+            }
             TailItem::Event(LogEvent::Loaded | LogEvent::Disconnected) => {}
+            TailItem::Event(LogEvent::Shop) => self.shop = true,
+            TailItem::Event(LogEvent::VirtualKeyboard) => self.virtual_keyboards = self.virtual_keyboards.wrapping_add(1),
             TailItem::Event(LogEvent::UnknownCharacterLine) => {
                 if self.log_status == LogStatus::Ok {
                     self.log_status = LogStatus::UnsupportedLanguage;
@@ -626,7 +726,7 @@ impl GameState {
     /// Le recit ne se reconstruit pas depuis le passe : il part de la zone ou le joueur se trouve.
     pub fn seed_from_history(&mut self, events: Vec<LogEvent>) {
         let before = self.progress.characters.clone();
-        self.replay(events);
+        let placed = self.replay(events);
         // Relire l'ancien journal fait repasser par d'anciens niveaux, plus bas que le niveau connu : ce n'est pas un
         // personnage recree. Si l'on retrouve la meme classe et au moins le meme niveau, tout ce qu'il a coche revient.
         for (name, old) in before.into_iter().filter(|(n, _)| !n.is_empty()) {
@@ -642,9 +742,18 @@ impl GameState {
                 c.ascend_due = c.ascend_due.max(now.ascend_due);
             }
         }
+        // Les points pris ou rendus dans l'ancien journal, dans l'ordre : pour chaque point, le dernier mot l'emporte.
+        let current = self.character.clone();
+        for (name, id, taken) in placed {
+            self.character = name;
+            self.place_passive(id, taken);
+        }
+        self.character = current;
     }
 
-    fn replay(&mut self, events: Vec<LogEvent>) {
+    /// Rend les points de l'arbre pris ou rendus, avec le personnage suivi a ce moment-la.
+    fn replay(&mut self, events: Vec<LogEvent>) -> Vec<(String, String, bool)> {
+        let mut placed = Vec::new();
         let mut last_zone: Option<(String, u32, Option<String>)> = None;
         let mut fresh = false;
         for e in events {
@@ -664,7 +773,8 @@ impl GameState {
                         self.set_character(&name, None, None);
                     }
                 }
-                LogEvent::UnknownCharacterLine | LogEvent::Loaded | LogEvent::Disconnected => {}
+                LogEvent::UnknownCharacterLine | LogEvent::Loaded | LogEvent::Disconnected | LogEvent::Panel | LogEvent::Shop | LogEvent::VirtualKeyboard => {}
+                LogEvent::Passive { id, taken } => placed.push((self.character.clone(), id, taken)),
                 LogEvent::Login => {
                     self.confirmed = false;
                     fresh = false;
@@ -693,6 +803,7 @@ impl GameState {
                 self.set_scene(scene);
             }
         }
+        placed
     }
 
     fn status(&self) -> LevelStatus {
@@ -707,20 +818,22 @@ impl GameState {
     /// Un point passif par niveau a partir du niveau 2 (les points gagnes par les quetes ne sont pas comptes).
     fn passive(&self) -> Option<PassiveView> {
         let points = &self.active_build()?.passives;
-        // Un point par niveau a partir du niveau 2 ; le jeu ne dit pas lesquels sont places, c'est le joueur qui le dit.
-        let taken = self.progress.character(&self.character).map(|c| c.passives_taken).unwrap_or(0);
+        // Un point par niveau a partir du niveau 2 ; le journal du jeu dit lesquels sont places (build recent),
+        // sinon c'est le joueur qui le dit.
+        let done = self.passives_done();
+        let taken = done.iter().filter(|d| **d).count() as u32;
         // Niveau inconnu : on montre le prochain point a placer.
         let earned = self.level().map_or(taken + 1, |l| l.saturating_sub(1));
-        let index = taken as usize;
-        let p = points.get(index)?;
+        let index = done.iter().position(|d| !d)?;
+        let p = &points[index];
         Some(PassiveView {
-            number: taken + 1,
+            number: index as u32 + 1,
             total: points.len() as u32,
             due: earned.saturating_sub(taken),
             name: p.name.clone(),
             kind: p.kind,
             stat: p.stat.clone(),
-            next: points.iter().skip(index + 1).take(4).cloned().collect(),
+            next: points.iter().zip(&done).skip(index + 1).filter(|(_, d)| !**d).take(4).map(|(p, _)| p.clone()).collect(),
         })
     }
 
@@ -761,6 +874,9 @@ impl GameState {
             build_step: self.build_step(),
             build_name: self.active_build().map(|b| b.name.clone()),
             passive: self.passive(),
+            tree_open: self.tree_open,
+            shop: self.shop,
+            virtual_keyboards: self.virtual_keyboards,
             advice: self.current_advice(),
             current_chapter: {
                 let now = self.story_zone.as_deref().and_then(|id| self.data.content(id)?.chapter.as_ref());

@@ -3,7 +3,6 @@
 import { describe, it, expect } from 'vitest';
 import { rowLayout, rowsWidth, rowsWant, foldPlan, barLimit, MIN } from '../layout.js';
 import { addPanel, addPanelWhy, view, panelIds, MAX_PANELS } from '../panels.js';
-import { applyPreset, presetOf, tryPreset, undoPreset, confKey, PRESETS } from '../presets.js';
 import { look, contrast, safeAccent, fitLightness, hueOf, TEXTURES, THEME } from '../look.js';
 import { DEFAULTS } from '../bridge.js';
 import { DICTS, setLang } from '../i18n.js';
@@ -118,9 +117,9 @@ describe('I9 : un nouveau panneau ne double jamais une section', () => {
     const s = addPanel(base()); // par defaut seule « time » n'est pas affichee
     expect(on(s.panels[0].secs)).toEqual(['time']);
     const t = addPanel({ ...base(), secs: { ...base().secs, build: false, adv: false } });
-    expect(on(t.panels[0].secs)).toEqual(['build']);
+    expect(on(t.panels[0].secs), 'une partie retiree ne se propose plus').toEqual(['adv']);
     const u = addPanel(t);
-    expect(on(u.panels[1].secs)).toEqual(['adv']);
+    expect(on(u.panels[1].secs)).toEqual(['time']);
   });
   it('plus aucune section libre : il prend « time » a son proprietaire, qui garde les autres', () => {
     const full = { ...base(), secs: Object.fromEntries(ORDER.map((n) => [n, true])) };
@@ -147,65 +146,13 @@ describe('I9 : un nouveau panneau ne double jamais une section', () => {
     for (const name of ORDER) expect(panelIds(s).filter((id) => view(s, id).secs[name]).length, name).toBeLessThanOrEqual(1);
     expect(s.panels.length).toBe(1);
   });
-  it('sept panneaux supplementaires au plus', () => {
-    // neuf contenus, huit panneaux au plus : le principal en montre deux
+  it('cinq contenus : le principal en montre deux, trois panneaux supplementaires, puis plus rien a donner', () => {
+    const ACTIVE = ['zone', 'miss', 'adv', 'lore', 'time'];
     let s = { ...base(), secs: Object.fromEntries(ORDER.map((n) => [n, n === 'zone' || n === 'time'])) };
     for (let i = 0; i < 10; i += 1) s = addPanel(s);
-    expect(s.panels.length).toBe(MAX_PANELS);
-    expect(addPanelWhy(s)).toBe('panel.max');
-    for (const name of ORDER) expect(shownSomewhere(s, name), name).toBe(true);
-  });
-});
-
-describe('I10 : prereglages — annulation, prereglage actif, sens coherent', () => {
-  it('« Annuler » ramene a la disposition d\'avant le PREMIER prereglage essaye', () => {
-    const start = { ...base(), mode: 'panel', dens: 'full', pw: 555, x: 40, y: 50, rw: 600, rh: 200, secs: { ...base().secs, time: true }, order: ['time', 'zone', 'miss', 'build', 'skills', 'pts', 'adv', 'lore'] };
-    let st = { undo: null, settings: start };
-    for (const name of ['discret', 'deux', 'complet']) st = tryPreset(st, name);
-    expect(st.settings).toMatchObject({ mode: 'panel', dens: 'full', pw: 420 });
-    expect(Object.keys(st.undo)).toEqual([confKey(start)]);
-    // un reglage sans rapport change entre-temps : l'annulation ne le defait pas
-    st = { ...st, settings: { ...st.settings, theme: 'vaal' } };
-    // entre-temps, l'application a retenu une autre place et une autre taille : l'annulation rend celles d'avant
-    st = { ...st, settings: { ...st.settings, x: 900, y: 7, rw: 420, rh: 333 } };
-    const back = undoPreset(st);
-    expect(back.undo).toEqual({});
-    expect(back.settings.theme).toBe('vaal');
-    for (const k of ['mode', 'dens', 'pw', 'x', 'y', 'rw', 'rh', 'secs', 'order', 'rows', 'anchor', 'vanchor', 'pdir', 'lw', 'ph', 'w']) expect(back.settings[k], k).toEqual(start[k]);
-    expect(back.settings.panels).toEqual(start.panels);
-  });
-  it('une copie par configuration : passer en map ne perd pas l\'annulation de la ville, et ne s\'y applique pas', () => {
-    const ville = { ...base(), input: 'mouse', place: 'town', mode: 'panel', pw: 555 };
-    const map = { ...base(), input: 'mouse', place: 'map', mode: 'panel', pw: 333 };
-    const un = tryPreset({ undo: {}, settings: ville }, 'discret');
-    expect(undoPreset({ undo: un.undo, settings: map })).toEqual({ undo: un.undo, settings: map });
-    const deux = tryPreset({ undo: un.undo, settings: map }, 'complet');
-    expect(Object.keys(deux.undo).sort()).toEqual(['mouse/map', 'mouse/town']);
-    const retour = undoPreset({ undo: deux.undo, settings: un.settings });
-    expect(retour.settings).toMatchObject({ place: 'town', mode: 'panel', pw: 555 });
-    expect(Object.keys(retour.undo)).toEqual(['mouse/map']);
-  });
-  it('rien a annuler : inchange', () => {
-    const st = { undo: null, settings: base() };
-    expect(undoPreset(st).settings).toEqual(st.settings);
-  });
-  it('le prereglage en cours est reconnu, meme apres un deplacement', () => {
-    for (const name of PRESETS) {
-      const s = applyPreset(base(), name);
-      expect(presetOf(s), name).toBe(name);
-      expect(presetOf({ ...s, x: 300, y: 12, fs: 18 }), `${name} deplace`).toBe(name);
-    }
-    expect(presetOf(base())).toBeNull(); // les reglages d'origine montrent aussi le recit
-    expect(presetOf({ ...applyPreset(base(), 'discret'), dens: 'full' })).toBeNull();
-    expect(presetOf({ ...applyPreset(base(), 'complet'), panels: addPanel(base()).panels })).toBeNull();
-  });
-  it('le sens d\'ouverture suit le point d\'attache : en haut, on s\'ouvre vers le bas', () => {
-    const up = { ...base(), pdir: 'up', vanchor: 'bottom', panels: addPanel(base()).panels.map((p) => ({ ...p, pdir: 'up', vanchor: 'bottom' })) };
-    for (const name of PRESETS) {
-      const s = applyPreset(up, name);
-      expect(s.pdir, name).toBe('down');
-      for (const p of s.panels) expect(p.pdir, name).toBe('down');
-    }
+    expect(s.panels.length).toBe(4);
+    expect(addPanelWhy(s)).toBe('panel.nosec');
+    for (const name of ACTIVE) expect(shownSomewhere(s, name), name).toBe(true);
   });
 });
 
@@ -307,7 +254,7 @@ describe('I1 / I3 : ce qui ne doit jamais etre coupe', () => {
     const vm = viewModel({ character: { level: 3 }, zone: { id: 'z', act: 1, level: 3, names: { fr: 'La Tanière boueuse' }, known: true }, sessionSeconds: 2530 }, { mode: 'panel' });
     for (const d of ['normal', 'full']) {
       const h = secHtml('zone', vm, d, { line: false, tail: '<b>0:42</b>' }).html;
-      expect(h, d).toMatch(/<span class="zh"><span class="zn">La Tanière boueuse<\/span>.*<\/span> <span class="ztime"><b>0:42<\/b><\/span>/);
+      expect(h, d).toMatch(/<span class="zh"><span class="blk zn">La Tanière boueuse<\/span>.*<\/span> <span class="ztime"><b>0:42<\/b><\/span>/);
     }
   });
 });
@@ -316,33 +263,24 @@ describe('menu : rangement', () => {
   const items = (name, adv = true) => visibleMenu(adv).find(([n]) => n === name)[1];
   const at = (name, type, path) => items(name).findIndex((it) => it[0] === type && (path == null || it[1] === path));
   it('M1 : les reglages communs sont sous « Tous les panneaux »', () => {
-    const all = at('tab.panels', 'h', 'h.allpanels');
-    expect(all).toBeGreaterThan(at('tab.panels', 'presets'));
-    for (const p of ['autohide', 'icons', 'details', 'scroll', 'lock', 'ontop', 'gameonly']) expect(at('tab.panels', 'sw', p), p).toBeGreaterThan(all);
+    const all = at('tab.panels', 'grp', 'tous');
+    expect(at('tab.panels', 'presets')).toBe(-1); // les prereglages sont retires
+    for (const p of ['autohide', 'icons', 'scroll', 'ontop', 'gameonly']) expect(at('tab.panels', 'sw', p), p).toBeGreaterThan(all);
     // ce qui n'appartient qu'a un panneau est dans sa fiche : le menu n'en garde rien
     const propres = Object.values(FICHE).map((it) => it[0] + (it.length > 1 ? it[1] : ''));
     expect(propres).toContain('delpanel');
     for (const it of items('tab.panels')) expect(propres, it[1] || it[0]).not.toContain(it[0] + (it.length > 1 ? it[1] : ''));
   });
-  it('M2 : depliage automatique et mise en avant du palier sont dans l\'onglet Panneaux', () => {
-    const all = at('tab.panels', 'h', 'h.allpanels');
-    expect(at('tab.panels', 'range', 'peek')).toBeGreaterThan(all);
-    expect(at('tab.panels', 'range', 'hold')).toBeGreaterThan(all);
+  it('M2 : depliage automatique dans l\'onglet Panneaux ; la mise en avant du palier n\'est plus reglable', () => {
+    expect(at('tab.panels', 'range', 'peek')).toBeGreaterThan(at('tab.panels', 'grp', 'tous'));
+    expect(at('tab.panels', 'range', 'hold')).toBe(-1);
     expect(at('tab.sound', 'range', 'peek')).toBe(-1);
-    expect(at('tab.sound', 'range', 'hold')).toBe(-1);
-    expect(at('tab.sound', 'h', 'h.alerts')).toBe(-1);
     for (const l of ['us', 'es', 'fr']) expect(DICTS[l]['h.alerts'], l).toBeUndefined();
   });
-  it('M3 : le point d\'attache ne regle plus que le cote ; la hauteur suit « S\'ouvre vers »', () => {
+  it('M3 : le cote fixe et le sens d\'ouverture se deduisent de la place : plus aucun reglage', () => {
     expect(ANCHORS).toEqual(['left', 'center', 'right']);
-    for (const k of ['opt.top', 'opt.middle', 'opt.bottom']) expect(labelKeys(), k).not.toContain(k);
-    for (const k of ['opt.left', 'opt.center', 'opt.right', 'anchor.hint']) expect(labelKeys(), k).toContain(k);
-  });
-  it('« Detail sous chaque astuce » sert des qu\'un panneau est au format panneau', () => {
-    const it0 = items('tab.panels').find((x) => x[1] === 'details');
-    const s = addPanel(base());
-    expect(disabledWhy(it0, view(s, 0), s)).toBeNull();
-    expect(disabledWhy(it0, view(base(), 0), base())).toBe('why.details');
+    for (const k of ['opt.top', 'opt.middle', 'opt.bottom', 'anchor.hint']) expect(labelKeys(), k).not.toContain(k);
+    for (const k of ['f.place', 'f.anc.left', 'f.anc.center', 'f.anc.right', 'f.dir.up', 'f.dir.down']) for (const l of ['us', 'es', 'fr']) expect(DICTS[l][k], `${l} ${k}`).toBeTypeOf('string');
   });
   it('M4 : les memes noms de section dans le menu et dans le panneau', () => {
     for (const l of ['us', 'es', 'fr']) for (const n of ORDER) expect(DICTS[l][`d.t.${n}`], `${l} ${n}`).toBe(DICTS[l][SECS[n][0]]);
@@ -350,24 +288,16 @@ describe('menu : rangement', () => {
   });
   it('tout libelle du menu existe dans les trois langues', () => {
     for (const key of labelKeys()) for (const l of ['us', 'es', 'fr']) expect(DICTS[l][key], `${l} ${key}`).toBeTypeOf('string');
-    expect(MENU.length).toBe(6);
+    expect(MENU.length).toBe(5);
   });
 });
 
 describe('M11 : tutoriel', () => {
-  it('sept ecrans', () => {
-    expect(TUTO_STEPS).toEqual(['welcome', 'layout', 'panels', 'menu', 'voice', 'pad', 'build']);
-  });
-  it('titre propre et textes courts dans les trois langues', () => {
-    expect(tutoKeys()).toContain('tuto.title');
+  it('textes courts dans les trois langues', () => {
     for (const key of tutoKeys()) for (const l of ['us', 'es', 'fr']) {
       expect(DICTS[l][key], `${l} ${key}`).toBeTypeOf('string');
       if (key.endsWith('.p')) expect(DICTS[l][key].length, `${l} ${key}`).toBeLessThanOrEqual(230);
     }
-    expect(DICTS.fr['tuto.title']).toBe('Bienvenue');
-    expect(DICTS.fr['tuto.layout.h']).toBe('Choisis ta disposition');
-    expect(DICTS.fr['tuto.menu.p']).toMatch(/survole/i);
-    expect(DICTS.fr['tuto.menu.p']).toMatch(/épingler/);
-    for (const l of ['us', 'es', 'fr']) for (const k of ['tuto.format.h', 'tuto.format.p']) expect(DICTS[l][k], `${l} ${k}`).toBeUndefined();
+    expect(TUTO_STEPS.length).toBeGreaterThan(5);
   });
 });

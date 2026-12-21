@@ -53,7 +53,7 @@ describe('aide manette', () => {
 describe('infos du build dans les sections existantes', () => {
   const base = { character: { level: 20 }, tips: [], chapters: [] };
   const asc = (offered, due = 1) => ({ due, number: 3, total: 8, name: 'Waking Dream', kind: 'n', stat: 'Grants Skill', offered, undo: true });
-  const html = (snap, name, dens, o = {}) => secHtml(name, viewModel({ ...base, ...snap }, DEFAULTS), dens, o);
+  const html = (snap, name, dens, o = {}) => secHtml(name, viewModel({ treeOpen: true, ...base, ...snap }, DEFAULTS), dens, o);
   it('ascendance : proposee apres une epreuve seulement', () => {
     const on = html({ ascend: asc(true) }, 'asc', 'normal').html;
     expect(on).toContain('Waking Dream');

@@ -23,6 +23,8 @@ static SESSION: AtomicU64 = AtomicU64::new(0);
 static FROM: AtomicU32 = AtomicU32::new(0);
 /// Mesures de suite sans le jeu ni nous au premier plan.
 static AWAY: AtomicU32 = AtomicU32::new(0);
+/// La prochaine ouverture montre le tutoriel (premier lancement).
+static TUTO: AtomicBool = AtomicBool::new(false);
 
 /// Au-dela, la page ne repondra plus : le joueur retrouve ses panneaux.
 const TOO_LONG: Duration = Duration::from_secs(10);
@@ -36,8 +38,9 @@ fn window(app: &AppHandle) -> Result<WebviewWindow, String> {
 }
 
 /// Ce que la page recoit. `pad` : une manette est branchee. Places en pixels reels de l'ecran.
-fn opening(s: &Settings, kind: &str, screen: Rect, scale: f64, id: u32) -> Value {
+fn opening(s: &Settings, kind: &str, screen: Rect, scale: f64, id: u32, tuto: bool) -> Value {
     json!({
+        "tuto": tuto,
         "settings": s,
         "place": s.place,
         "pad": kind != "none",
@@ -60,15 +63,6 @@ fn turn(ready: bool, visible: bool, away: u32, running: impl FnOnce() -> bool) -
     }
 }
 
-/// Le panneau sur lequel rouvrir les reglages : il a pu etre retire.
-fn back_to(s: &Settings, id: u32) -> u32 {
-    if s.panels.iter().any(|p| p.id == id) {
-        id
-    } else {
-        0
-    }
-}
-
 /// Exactement l'ecran. La place d'abord : sur un ecran au zoom different, Windows change la taille en route.
 fn cover(win: &WebviewWindow, screen: Rect) {
     for _ in 0..2 {
@@ -79,7 +73,14 @@ fn cover(win: &WebviewWindow, screen: Rect) {
 
 /// Ouvre le mode edition : les panneaux, l'aide et les reglages se cachent, la page dessine, puis appelle `edit_ready`.
 #[tauri::command]
-pub fn edit_start(app: AppHandle, state: State<'_, Shared>, id: u32) -> Result<(), String> {
+pub fn edit_start(app: AppHandle, id: u32) -> Result<(), String> {
+    open(&app, id)
+}
+
+/// Ouvre le mode edition, qui est aussi le menu (roue d'un panneau, manette, icone de la barre des taches).
+pub fn open(app: &AppHandle, id: u32) -> Result<(), String> {
+    let app = app.clone();
+    let state = app.state::<Shared>();
     let win = window(&app)?;
     if EDITING.swap(true, SeqCst) {
         return Ok(());
@@ -99,17 +100,30 @@ pub fn edit_start(app: AppHandle, state: State<'_, Shared>, id: u32) -> Result<(
     let _ = win.set_always_on_top(true);
     cover(&win, screen);
     let settings = state.lock().unwrap_or_else(|p| p.into_inner()).settings.clone();
-    if let Err(e) = app.emit_to("edition", "edition-open", opening(&settings, manette::kind_name(), screen, scale, id)) {
-        close(&app, id);
+    if let Err(e) = app.emit_to("edition", "edition-open", opening(&settings, manette::kind_name(), screen, scale, id, TUTO.swap(false, SeqCst))) {
+        close(&app);
         return Err(e.to_string());
     }
     std::thread::spawn(move || {
         std::thread::sleep(TOO_LONG);
         if SESSION.load(SeqCst) == session && !READY.load(SeqCst) {
-            close(&app, id);
+            close(&app);
         }
     });
     Ok(())
+}
+
+/// Ouvre le mode edition avec le tutoriel par-dessus (premier lancement) : il ne change rien, il montre.
+pub fn open_tuto(app: &AppHandle) -> Result<(), String> {
+    if editing() {
+        return Ok(());
+    }
+    TUTO.store(true, SeqCst);
+    let r = open(app, 0);
+    if r.is_err() {
+        TUTO.store(false, SeqCst);
+    }
+    r
 }
 
 /// Tout est dessine : la fenetre se montre et prend le clavier.
@@ -128,37 +142,37 @@ pub fn edit_ready(app: AppHandle) -> Result<(), String> {
 
 /// Enregistre tout d'un coup. Refuse (donnees illisibles, disque plein) : rien ne change et l'edition reste ouverte.
 #[tauri::command]
-pub fn edit_save(app: AppHandle, state: State<'_, Shared>, edited: Value, id: u32) -> Result<(), String> {
+pub fn edit_save(app: AppHandle, state: State<'_, Shared>, edited: Value) -> Result<(), String> {
     if !editing() || CLOSING.load(SeqCst) {
         return Err("edition fermee".into());
     }
     {
         let mut a = state.lock().unwrap_or_else(|p| p.into_inner());
-        let town = a.town();
+        let place = a.place();
         let before = a.settings.clone();
-        disposition::apply_edit(&mut a.settings, edited, manette::plugged(), town)?;
+        disposition::apply_edit(&mut a.settings, edited, crate::clavier::pad_input(), place)?;
         if let Err(e) = a.save_settings() {
             a.settings = before;
             return Err(e.to_string());
         }
     }
-    close(&app, id);
+    close(&app);
     Ok(())
 }
 
 /// Ferme sans rien enregistrer.
 #[tauri::command]
-pub fn edit_cancel(app: AppHandle, id: u32) {
-    close(&app, id);
+pub fn edit_cancel(app: AppHandle) {
+    close(&app);
 }
 
 /// La fenetre est fermee de force (Alt+F4) : comme annuler.
 pub fn abandon(app: &AppHandle) {
-    close(app, FROM.load(SeqCst));
+    close(app);
 }
 
 /// Fin de l'edition : rattrape ce qui a change entre-temps, remet les panneaux puis rouvre les reglages.
-fn close(app: &AppHandle, id: u32) {
+fn close(app: &AppHandle) {
     if !editing() || CLOSING.swap(true, SeqCst) {
         return;
     }
@@ -169,7 +183,7 @@ fn close(app: &AppHandle, id: u32) {
             let state = app.state::<Shared>();
             let mut a = state.lock().unwrap_or_else(|p| p.into_inner());
             a.catch_up();
-            a.follow_input(manette::plugged());
+            a.follow_input(crate::clavier::pad_input());
             (a.settings.clone(), a.snapshot(), a.in_game())
         };
         let _ = app.emit("characters-changed", ());
@@ -177,6 +191,8 @@ fn close(app: &AppHandle, id: u32) {
         let _ = app.emit("snapshot", &snapshot);
         commands::sync_panels(&app);
         commands::place_all(&app);
+        // « Toujours au-dessus du jeu » change seulement a l'enregistrement.
+        let _ = commands::set_always_on_top(app.clone(), settings.ontop);
         let front = native::foreground();
         let show = native::should_show(settings.gameonly, front.as_ref().map(|f| f.0.as_str()), front.as_ref().is_some_and(|f| f.1), in_game);
         if show {
@@ -189,11 +205,8 @@ fn close(app: &AppHandle, id: u32) {
         }
         READY.store(false, SeqCst);
         EDITING.store(false, SeqCst);
+        // Fin de l'edition : retour direct au jeu, sans rouvrir les reglages.
         manette::refresh(&app);
-        // Un autre programme est devant : les panneaux reviendront avec le jeu, sans les reglages.
-        if show {
-            let _ = app.emit_to("overlay", "menu-open", json!({ "id": back_to(&settings, id) }));
-        }
     });
 }
 
@@ -249,18 +262,11 @@ mod tests {
     fn the_page_gets_everything_it_needs_in_real_pixels() {
         let mut s = Settings { place: "town".into(), input: "mouse".into(), ..Settings::default() };
         s.confs.insert("mouse/map".into(), disposition::conf_of(&s));
-        let d = opening(&s, "ps", Rect { x: -1920, y: 0, w: 1920, h: 1080 }, 1.25, 3);
+        let d = opening(&s, "ps", Rect { x: -1920, y: 0, w: 1920, h: 1080 }, 1.25, 3, true);
         assert_eq!((d["place"].as_str(), d["kind"].as_str(), d["pad"].as_bool(), d["id"].as_u64()), (Some("town"), Some("ps"), Some(true), Some(3)));
         assert_eq!(d["screen"], json!({ "x": -1920, "y": 0, "w": 1920, "h": 1080 }));
         assert_eq!(d["scale"], 1.25);
         assert!(d["settings"]["confs"]["mouse/map"]["main"].is_object());
-        assert_eq!(opening(&s, "none", Rect { x: 0, y: 0, w: 1, h: 1 }, 1.0, 0)["pad"], false);
-    }
-
-    #[test]
-    fn the_menu_reopens_on_a_panel_that_still_exists() {
-        let mut s = Settings::default();
-        s.panels = vec![crate::settings::Panel { id: 4, ..disposition::conf_of(&s).main }];
-        assert_eq!((back_to(&s, 4), back_to(&s, 7), back_to(&s, 0)), (4, 0, 0));
+        assert_eq!(opening(&s, "none", Rect { x: 0, y: 0, w: 1, h: 1 }, 1.0, 0, false)["pad"], false);
     }
 }

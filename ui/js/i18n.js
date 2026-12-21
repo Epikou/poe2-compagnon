@@ -6,8 +6,9 @@ import fr from '../i18n/fr.json';
 // Textes des modes d'affichage et du mode edition : fusionnes par-dessus les tables principales.
 import dens from '../i18n/dens.json';
 import edition from '../i18n/edition.json';
+import menuEd from '../i18n/menu-ed.json';
 
-export const DICTS = { us: { ...us, ...dens.us, ...edition.us }, es: { ...es, ...dens.es, ...edition.es }, fr: { ...fr, ...dens.fr, ...edition.fr } };
+export const DICTS = { us: { ...us, ...dens.us, ...edition.us, ...menuEd.us }, es: { ...es, ...dens.es, ...edition.es, ...menuEd.es }, fr: { ...fr, ...dens.fr, ...edition.fr, ...menuEd.fr } };
 let lang = 'us';
 
 export function setLang(code) {

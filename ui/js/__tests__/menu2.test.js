@@ -1,67 +1,81 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { MENU, FICHE, FICHE_AIDE, VOIX, REPETER, EVENTS, THEMES, BGS, ANCHORS, VANCHORS, visibleMenu, settingPaths, labelKeys, disabledWhy, sectionOwner, toggleSection, panelNumber, opensTo, openPatch, resetLayout, menuAccent, onAccent } from '../menu.js';
 import { DEFAULTS } from '../bridge.js';
 import { DICTS } from '../i18n.js';
 import { addPanel, view, PANEL_KEYS } from '../panels.js';
 import { SOUNDS } from '../sound.js';
 
-const tabs = (adv) => visibleMenu(adv).map(([n]) => n);
-const items = (name, adv = true) => visibleMenu(adv).find(([n]) => n === name)[1];
+const tabs = () => visibleMenu().map(([n]) => n);
+const items = (name) => visibleMenu().find(([n]) => n === name)[1];
 const find = (name, type, path) => items(name).find((it) => it[0] === type && (path == null || it[1] === path));
 
 describe('une disposition par facon de jouer', () => {
-  it('activee d office, au menu simple, et dite dans les trois langues', () => {
+  it('activee d office, choisie dans la barre du mode edition (plus de doublon dans le menu)', () => {
     expect(DEFAULTS.perInput).toBe(true);
-    expect(items('tab.pad', false).some((it) => it[0] === 'sw' && it[1] === 'perInput')).toBe(true);
-    for (const l of ['us', 'es', 'fr']) for (const k of ['opt.perInput', 'opt.perInput.sub']) expect(DICTS[l][k], `${l} ${k}`).toBeTruthy();
+    for (const [, list] of MENU) expect(list.some((it) => it[1] === 'perInput'), 'perInput').toBe(false);
   });
 });
 const base = () => structuredClone(DEFAULTS);
 const two = () => addPanel(base());
+/** Les groupes d'un onglet : [id, titre, lignes du premier niveau, lignes de « Plus »]. */
+const groupes = (name) => {
+  const out = [];
+  for (const it of items(name)) {
+    if (it[0] === 'grp') out.push({ id: it[1], titre: it[2], un: [], plus: null });
+    else if (it[0] === 'plus') out.at(-1).plus = [];
+    else (out.at(-1).plus || out.at(-1).un).push(it);
+  }
+  return out;
+};
+const dans = (name, type, path) => {
+  for (const g of groupes(name)) {
+    if (g.un.some((it) => it[0] === type && (path == null || it[1] === path))) return [g.id, 1];
+    if (g.plus?.some((it) => it[0] === type && (path == null || it[1] === path))) return [g.id, 2];
+  }
+  return null;
+};
 
-describe('organisation : six onglets', () => {
-  it('les memes six onglets en simple et en avance', () => {
-    const six = ['tab.panels', 'tab.build', 'tab.look', 'tab.sound', 'tab.pad', 'tab.about'];
-    expect(tabs(false)).toEqual(six);
-    expect(tabs(true)).toEqual(six);
-    for (const tab of MENU) expect(tab.adv, tab[0]).toBeFalsy();
+describe('organisation : cinq onglets dans la barre du mode edition', () => {
+  it('Panneaux, Personnages, Apparence, Sons et voix, A propos ; plus d\'onglet Manette', () => {
+    expect(tabs()).toEqual(['tab.panels', 'tab.build', 'tab.look', 'tab.sound', 'tab.about']);
   });
-  it('simple : aucun reglage avance, aucun titre orphelin, jamais un onglet vide', () => {
-    for (const [name, list] of visibleMenu(false)) {
-      expect(list.length, name).toBeGreaterThan(0);
-      list.forEach((it, i) => {
-        expect(it.adv, `${name} ${it[0]} ${it[1]}`).toBeFalsy();
-        if (it[0] === 'h') expect(list[i + 1] && list[i + 1][0] !== 'h', it[1]).toBe(true);
-      });
+  it('chaque onglet commence par un groupe, et chaque groupe a au moins une ligne', () => {
+    for (const [name, list] of MENU) {
+      expect(list[0][0], name).toBe('grp');
+      for (const g of groupes(name)) expect(g.un.length, `${name} ${g.id}`).toBeGreaterThan(0);
     }
   });
-  it('la langue est dans A propos, le bouton destructif en dernier', () => {
-    expect(items('tab.about').map((it) => it[0])).toContain('flags');
-    expect(items('tab.panels').map((it) => it[0])).not.toContain('flags');
+  it('la langue est dans A propos, le bouton destructif en dernier, au second niveau', () => {
+    expect(dans('tab.about', 'flags')).toEqual(['lang', 1]);
+    expect(dans('tab.panels', 'flags')).toBe(null);
     expect([...items('tab.about').at(-1)]).toEqual(['btn', 'btn.resetall', 'all']);
+    expect(dans('tab.about', 'btn', 'btn.resetall')).toEqual(['div', 2]);
   });
-  it('ce qui est reserve a l\'avance', () => {
-    const adv = (name, type, path) => !!find(name, type, path).adv;
-    expect(adv('tab.panels', 'sw', 'lock')).toBe(true);
-    expect(adv('tab.panels', 'sw', 'icons')).toBe(true);
-    expect(adv('tab.panels', 'btn', 'btn.resetlayout')).toBe(true);
-    expect(adv('tab.panels', 'edition')).toBe(false);
-    expect(adv('tab.panels', 'presets')).toBe(false);
-    expect(adv('tab.sound', 'voixquoi')).toBe(false);
-    expect(adv('tab.look', 'sw', 'gamecolors')).toBe(true);
-    expect(adv('tab.look', 'range', 'intensity')).toBe(true);
-    expect(adv('tab.look', 'sw', 'fx')).toBe(false);
-    expect(adv('tab.look', 'range', 'texo')).toBe(false);
-    expect(adv('tab.panels', 'range', 'hold')).toBe(true);
-    expect(adv('tab.sound', 'evtable')).toBe(false);
-    expect(adv('tab.about', 'files')).toBe(true);
-    expect(adv('tab.about', 'btn', 'btn.resetall')).toBe(true);
-    expect(adv('tab.about', 'update')).toBe(false);
+  it('l\'essentiel au premier niveau, le reste dans « Plus de reglages »', () => {
+    expect(dans('tab.panels', 'sw', 'ontop')).toEqual(['tous', 1]);
+    expect(dans('tab.panels', 'sw', 'icons')).toEqual(['tous', 2]);
+    expect(dans('tab.panels', 'btn', 'btn.resetlayout')).toEqual(['tous', 2]);
+    expect(dans('tab.panels', 'presets')).toBe(null); // retires
+    expect(dans('tab.sound', 'voixquoi')).toEqual(['voix', 2]);
+    expect(dans('tab.sound', 'evtable')).toEqual(['sons', 2]);
+    expect(dans('tab.look', 'sw', 'fx')).toEqual(['anim', 1]);
+    expect(dans('tab.look', 'range', 'intensity')).toEqual(['anim', 2]);
+    expect(dans('tab.look', 'range', 'texo')).toEqual(['fond', 1]);
+    expect(dans('tab.look', 'range', 'alpha')).toEqual(['fond', 1]); // un « Plus de reglages » d'une seule ligne : affichee directement
+    expect(dans('tab.look', 'color', 'cTitle')).toEqual(['coul', 2]);
+    expect(dans('tab.build', 'sw', 'pickstart')).toEqual(['chars', 1]);
+    expect(dans('tab.about', 'autostart')).toEqual(['maj', 1]);
   });
-  it('un seul bloc de fonds : Uni et les douze textures', () => {
+  it('retires : le mode edition (on y est), detail sous chaque astuce, duree de mise en avant du palier', () => {
+    expect(dans('tab.panels', 'edition')).toBe(null);
+    expect(dans('tab.panels', 'sw', 'details')).toBe(null);
+    expect(dans('tab.panels', 'range', 'hold')).toBe(null);
+  });
+  it('un seul bloc de fonds : Uni, les quatre fondus et les douze textures', () => {
     expect(items('tab.look').filter((it) => it[0] === 'bgs').length).toBe(1);
-    expect(BGS).toEqual(['none', 'pierre', 'ardoise', 'obsidienne', 'muraille', 'cuir', 'parchemin', 'fer', 'fer-rouille', 'bois-noirci', 'damas', 'damas-cramoisi', 'brocart']);
+    expect(BGS).toEqual(['none', 'ombre-g', 'ombre-d', 'ombre-h', 'ombre-b', 'pierre', 'ardoise', 'obsidienne', 'muraille', 'cuir', 'parchemin', 'fer', 'fer-rouille', 'bois-noirci', 'damas', 'damas-cramoisi', 'brocart']);
     expect(THEMES.map(([v]) => v).sort()).toEqual(['exile', 'givre', 'reliquaire', 'sobre', 'vaal', 'wraeclast']);
   });
   it('point d\'attache : seulement les valeurs que l\'application accepte', () => {
@@ -70,27 +84,15 @@ describe('organisation : six onglets', () => {
   });
 });
 
-describe('ordre du menu, en simple et en avance', () => {
-  const titres = (name, adv) => items(name, adv).filter((it) => it[0] === 'h').map((it) => it[1]);
+describe('ordre des groupes', () => {
   const ORDRE = {
-    'tab.panels': [['d.preset'], ['d.preset', 'h.allpanels']],
-    'tab.build': [['h.chars', 'h.paste', 'h.find', 'h.curbuild', 'h.checks'], ['h.chars', 'h.paste', 'h.find', 'h.curbuild', 'h.checks']],
-    'tab.look': [['h.theme', 'h.bg', 'h.frame', 'h.colors', 'h.anim'], ['h.theme', 'h.bg', 'h.frame', 'h.colors', 'h.text', 'h.anim']],
-    'tab.sound': [['h.voice', 'h.sounds'], ['h.voice', 'h.sounds']],
-    'tab.pad': [['h.pad', 'h.pick'], ['h.pad', 'h.pick']],
-    'tab.about': [['h.support', 'h.update', 'h.lang'], ['h.support', 'h.update', 'h.lang', 'h.files', 'h.more']],
+    'tab.panels': ['tous', 'keys'],
+    'tab.build': ['chars', 'build', 'paste'],
+    'tab.look': ['theme', 'fond', 'cadre', 'coul', 'texte', 'anim'],
+    'tab.sound': ['voix', 'sons'],
+    'tab.about': ['lang', 'maj', 'fich', 'kofi', 'div'],
   };
-  for (const name of Object.keys(ORDRE)) it(name, () => {
-    expect(titres(name, false), 'simple').toEqual(ORDRE[name][0]);
-    expect(titres(name, true), 'avance').toEqual(ORDRE[name][1]);
-  });
-  it('onglet Panneaux en simple : le mode edition d\'abord, puis les prereglages, rien d\'autre', () => {
-    expect(items('tab.panels', false).map((it) => it[0])).toEqual(['edition', 'h', 'presets']);
-    expect(items('tab.panels', true).slice(0, 3).map((it) => it[0])).toEqual(['edition', 'h', 'presets']);
-  });
-  it('le simple est l\'avance, des lignes en moins, dans le meme ordre', () => {
-    for (const [name, list] of visibleMenu(false)) expect(items(name, true).filter((it) => list.includes(it)), name).toEqual(list);
-  });
+  for (const name of Object.keys(ORDRE)) it(name, () => expect(groupes(name).map((g) => g.id)).toEqual(ORDRE[name]));
 });
 
 describe('chemins et libelles', () => {
@@ -102,7 +104,7 @@ describe('chemins et libelles', () => {
   });
   it('les nouveaux reglages sont tous pilotes, les anciens ont disparu', () => {
     const paths = settingPaths();
-    for (const p of ['accent', 'plain', 'svol', 'voice', 'vvol', 'vstory', 'vtown', 'vbonus', 'vadvice', 'panels', 'bg', 'theme', 'lang', 'pdir', 'pop', 'anchor', 'vanchor', 'secs', 'order', 'mode', 'rows', 'fs', 'dens', 'vbuild', 'voff', 'vahead', 'hgame', 'hctl', 'hmode', 'hfs', 'hsym', ...VOIX.map(([k]) => `vrep.${k}`)]) expect(paths, p).toContain(p);
+    for (const p of ['accent', 'plain', 'svol', 'voice', 'vvol', 'vstory', 'vtown', 'vbonus', 'vadvice', 'panels', 'bg', 'theme', 'lang', 'secs', 'order', 'mode', 'rows', 'dens', 'voff', 'vahead', 'hgame', 'hctl', 'hmode', 'hsym', 'media.src', 'media.url', 'media.vol', ...VOIX.map(([k]) => `vrep.${k}`)]) expect(paths, p).toContain(p);
     for (const k of EVENTS) { expect(paths).toContain(`ev.${k}`); expect(paths).toContain(`evs.${k}`); }
     expect(paths).not.toContain('sound');
     expect(paths).not.toContain('beep');
@@ -111,7 +113,7 @@ describe('chemins et libelles', () => {
   it('chaque libelle existe dans les trois langues', () => {
     const keys = labelKeys();
     for (const key of keys) for (const l of ['us', 'es', 'fr']) expect(DICTS[l][key], `${l} ${key}`).toBeTypeOf('string');
-    for (const k of ['snd.none', ...SOUNDS.map((s) => `snd.${s}`), 'col.screen', 'col.sound', 'snd.play', 'voice.sample', 'voice.hint', 'voice.what', 'panel.name', 'panel.remove', 'edit.go', 'edit.sub', 'f.more', 'f.moment', 'vq.oubli', 'vq.vbuild.some', 'vq.part.ahead.sub', 'panel.in', 'panel.only', 'sec.last', 'btn.confirm', 'opt.auto', 'why.details', 'why.texo', 'why.fx', 'why.voice', 'why.sobre']) expect(keys, k).toContain(k);
+    for (const k of ['snd.none', ...SOUNDS.map((s) => `snd.${s}`), 'col.screen', 'col.sound', 'snd.play', 'voice.sample', 'voice.hint', 'voice.what', 'panel.name', 'panel.remove', 'f.more', 'vq.oubli', 'vq.part.ahead.sub', 'panel.in', 'panel.only', 'sec.last', 'btn.confirm', 'opt.auto', 'why.texo', 'why.fx', 'why.voice', 'why.sobre']) expect(keys, k).toContain(k);
   });
   it('les cles devenues inutiles ont quitte les trois fichiers', () => {
     const gone = ['when.both', 'when.town', 'when.map', 'when.both.sub', 'opt.duo', 'h.edit', 'h.panels', 'h.padhelp', 'h.anchor', 'why.rows', 'tuto.voice.stop', 'd.lore.play', 'opt.top', 'opt.middle', 'opt.bottom', 'tab.display', 'tab.fx', 'tab.alerts', 'tab.window', 'opt.sound', 'opt.sound.sub', 'h.bgdrawn', 'h.bgphoto', 'h.pop', 'win.hint', 'opt.up', 'opt.down', 'beep.bip', 'beep.test', 'ev.sound', 'h.vanchor', 'h.behaviour', 'h.general', 'h.detail', 'h.options', 'h.react', 'h.format', 'h.sections', 'opt.details.sub', 'opt.plain', 'opt.plain.sub', 'opt.plain.reset'];
@@ -127,18 +129,14 @@ describe('densite et prereglages', () => {
     expect(PANEL_KEYS).toContain('dens');
     expect(FICHE.dens[2].map((o) => o[0])).toEqual(['compact', 'normal', 'full']);
     for (const k of ['game', 'ctl']) expect(FICHE_AIDE[k][2].map((o) => o[0])).toEqual(['off', 'compact', 'normal', 'full']);
-    expect(find('tab.panels', 'range', 'peek').adv).toBe(true);
-    expect(items('tab.panels', false).map((it) => it[0])).toContain('presets');
-    for (const k of ['d.preset.undo', 'd.preset.deux', 'd.preset.deux.sub', 'd.dens', 'd.peek.sub']) expect(labelKeys(), k).toContain(k);
+    expect(dans('tab.panels', 'range', 'peek')).toEqual(['tous', 2]);
+    expect(items('tab.panels').map((it) => it[0])).not.toContain('presets');
+    for (const k of ['d.dens', 'd.peek.sub']) expect(labelKeys(), k).toContain(k);
   });
 });
 
 describe('reglages sans effet : grises, avec la raison', () => {
   const why = (tab, type, path, v) => disabledWhy(find(tab, type, path), { ...base(), ...v });
-  it('detail sous chaque astuce : panneau seulement', () => {
-    expect(why('tab.panels', 'sw', 'details', { mode: 'line' })).toBe('why.details');
-    expect(why('tab.panels', 'sw', 'details', { mode: 'panel' })).toBeNull();
-  });
   it('force du motif : pas en fond uni ; couleur de fenetre : sur tous les fonds', () => {
     expect(why('tab.look', 'range', 'texo', { bg: 'none' })).toBe('why.texo');
     expect(why('tab.look', 'range', 'texo', { bg: 'damas' })).toBeNull();
@@ -158,12 +156,13 @@ describe('reglages sans effet : grises, avec la raison', () => {
     expect(why('tab.sound', 'voixquoi', null, { lang: 'fr', voice: true })).toBeNull();
     expect(why('tab.sound', 'voixquoi', null, { lang: 'es', voice: true })).toBe('voice.hint');
   });
-  it('ce qui est lu : cinq sujets, leurs parties et leur repetition, d\'accord avec les reglages d\'origine', () => {
-    expect(VOIX.map(([k]) => k)).toEqual(['vstory', 'vtown', 'vbonus', 'vadvice', 'vbuild']);
-    expect(VOIX.flatMap(([, , parts]) => parts.map(([p]) => p)).sort()).toEqual(['ahead', 'ascend', 'back', 'behind1', 'behind2', 'choice', 'first', 'keystone', 'palier', 'skills', 'survive']);
+  it('ce qui est lu : quatre sujets, leurs parties et leur repetition, d\'accord avec les reglages d\'origine', () => {
+    // Les annonces du build (paliers, points cles, competences, ascendance) sont retirees : le planificateur du jeu les guide.
+    expect(VOIX.map(([k]) => k)).toEqual(['vstory', 'vtown', 'vbonus', 'vadvice']);
+    expect(VOIX.flatMap(([, , parts]) => parts.map(([p]) => p)).sort()).toEqual(['ahead', 'back', 'behind1', 'behind2', 'choice', 'first', 'survive']);
     for (const [k] of VOIX) { expect(DEFAULTS[k], k).toBe(true); expect(REPETER, k).toContain(DEFAULTS.vrep[k]); }
-    expect(DEFAULTS.vrep).toEqual({ vstory: 'never', vtown: 'never', vbonus: 'never', vbuild: 'never', vadvice: 'some' });
-    expect(DEFAULTS.voff).toEqual([]);
+    expect(DEFAULTS.vrep).toEqual({ vstory: 'never', vtown: 'never', vbonus: 'never', vbuild: 'never', vadvice: 'never' });
+    expect(DEFAULTS.voff).toEqual(['ahead']); // zone trop facile : coupee de base
     expect(DEFAULTS.vahead).toBe(1);
   });
   it('un reglage ordinaire n\'est jamais grise', () => expect(disabledWhy(['sw', 'icons', 'opt.icons'], base())).toBeNull());
@@ -242,5 +241,20 @@ describe('couleur du menu', () => {
   it('texte lisible sur l\'accent', () => {
     expect(onAccent('#ffffff')).toBe('#140d06');
     expect(onAccent('#7a1010')).toBe('#ffffff');
+  });
+});
+
+describe('retours de la version rose', () => {
+  const src = (f) => readFileSync(`ui/js/${f}`, 'utf8');
+  it('deplies a l\'ouverture : langue, mes personnages, theme, voix du conteur, forme', () => {
+    expect(src('popup.js')).toContain("export const OUVERTS = ['apropos:lang', 'persos:chars', 'look:theme', 'son:voix', 'f:forme'];");
+  });
+  it('les voix essayees dans le menu jouent dans le mode edition', () => {
+    expect(src('edition.js')).toMatch(/emit: async \(ev, p\) => \{ if \(ev\.startsWith\('voice-'\)\) voix\(ev, p\);/);
+  });
+  it('le tutoriel rejoue depuis A propos se joue dans l\'edition, puis y revient', () => {
+    expect(src('popup.js')).toContain("b.onclick = () => broadcast('tuto-start', null);");
+    expect(src('edition.js')).toContain("'tuto-start': () => tutoStart(false),");
+    expect(src('edition.js')).toContain("onglet = 'apropos'; demandeCarte(); etatBarre();");
   });
 });

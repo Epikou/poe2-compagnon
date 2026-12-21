@@ -22,6 +22,10 @@ pub fn error_code(e: &Error) -> &'static str {
 }
 
 async fn find(app: &AppHandle) -> Result<Option<String>, String> {
+    // La version dev ne doit jamais se remplacer par la version publiee.
+    if crate::native::dev() {
+        return Ok(None);
+    }
     let updater = app.updater().map_err(|e| error_code(&e).to_string())?;
     let update = updater.check().await.map_err(|e| error_code(&e).to_string())?;
     let version = update.as_ref().map(|u| u.version.clone());
@@ -51,6 +55,9 @@ pub async fn install_update(app: AppHandle, pending: State<'_, Pending>) -> Resu
 
 /// Verification silencieuse : peu apres le lancement, puis une fois par jour, si le reglage est actif.
 pub fn watch(app: AppHandle) {
+    if crate::native::dev() {
+        return;
+    }
     tauri::async_runtime::spawn(async move {
         let mut wait = Duration::from_secs(30);
         loop {

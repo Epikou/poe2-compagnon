@@ -9,7 +9,8 @@ const M = {
   conseils: { survive: ['c_survive'], behind2: ['c_behind2'], behind1: ['c_behind1'], ahead: ['c_ahead'], aheadtips: ['c_aheadtips'] },
   annonces: { palier: ['a_palier'], keystone: ['a_keystone'], skills: ['a_skills'], ascend: ['a_ascend'], choice: ['a_choice'] },
 };
-const S = (plus = {}) => ({ ...structuredClone(DEFAULTS), lang: 'fr', ...plus });
+// « Zone trop facile » est coupee de base : les essais la remettent pour l'entendre.
+const S = (plus = {}) => ({ ...structuredClone(DEFAULTS), lang: 'fr', voff: [], ...plus });
 const PERM = [{ kind: 'perm', key: 'z1:0' }];
 const etat = (plus = {}) => ({ character: { name: 'Ana', level: 10 }, zone: { id: 'z1' }, storyZone: 'z0', tips: [], skills: [], ...plus });
 const T0 = 1800000000000;
@@ -216,7 +217,7 @@ describe('dans la page', () => {
     expect(joues).toEqual(['recit_z1']);
     expect(boite.size).toBe(0);
   });
-  it('une annonce ne coupe pas la phrase en cours, et n\'est dite qu\'une fois', async () => {
+  it('les annonces du build sont retirees : le palier ne se dit plus', async () => {
     voice.garderMemoire();
     const avant = etat();
     const apres = etat({ buildStep: { level: 10, index: 2 } });
@@ -228,12 +229,11 @@ describe('dans la page', () => {
     expect(joues).toEqual(['recit_z1']);
     dernier.onended();
     await avance();
-    expect(joues).toEqual(['recit_z1', 'a_palier']);
+    expect(joues).toEqual(['recit_z1']);
     await voice.tellNews(avant, S());
     await voice.tellNews(apres, S());
-    dernier.onended();
     await avance(3000);
-    expect(joues).toEqual(['recit_z1', 'a_palier']);
+    expect(joues).toEqual(['recit_z1']);
   });
 
   const heard = () => JSON.parse(boite.get('voix-memo') || '{}');

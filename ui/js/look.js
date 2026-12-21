@@ -6,7 +6,12 @@ import { moulure } from './cadre.js';
 
 /** Les douze textures de art/fonds, dans l'ordre de la grille du menu. */
 export const TEXTURES = ['pierre', 'ardoise', 'obsidienne', 'muraille', 'cuir', 'parchemin', 'fer', 'fer-rouille', 'bois-noirci', 'damas', 'damas-cramoisi', 'brocart'];
-export const BGS = ['none', ...TEXTURES];
+/** Les fonds en fondu, comme celui des quetes du jeu (dessines en CSS) : sombres d'un cote, ils s'effacent vers le cote nomme. */
+export const FONDUS = { 'ombre-g': 'left', 'ombre-d': 'right', 'ombre-h': 'top', 'ombre-b': 'bottom' };
+export const OMBRES = Object.keys(FONDUS);
+/** Le masque d'un fond en fondu : plein sur le premier tiers, puis transparent jusqu'au bord. */
+export const fonduDe = (bg) => (FONDUS[bg] ? `linear-gradient(to ${FONDUS[bg]},#000 30%,rgba(0,0,0,.55) 62%,transparent)` : 'none');
+export const BGS = ['none', ...OMBRES, ...TEXTURES];
 
 /**
  * Cadres a neuf tranches : `slice` (pixels de l'image), `w` largeur sur un panneau, `wmin` borne basse (fenetre des reglages),
@@ -268,7 +273,7 @@ export const artUrl = (path) => `url("${new URL(`art/${path}`, BASE).href}")`;
 export const OWN = { cTitle: '--k-title', cLevel: '--k-level', cPlay: '--k-play', cTime: '--k-time', cMore: '--k-more' };
 
 /** Toutes les variables que `look()` peut poser : celles qu'il ne rend pas sont a retirer de l'element. */
-export const LOOK_VARS = ['--tex', '--tex-voile', '--texo', '--cadre', '--cadre-slice', '--cadre-w', '--cadre-rep', '--cadre-pad', '--orn-sep', '--orn-sep-h', '--orn-fin',
+export const LOOK_VARS = ['--tex', '--fondu', '--tex-voile', '--texo', '--cadre', '--cadre-slice', '--cadre-w', '--cadre-wl', '--cadre-gl', '--cadre-rep', '--cadre-pad', '--orn-sep', '--orn-sep-h', '--orn-fin',
   '--k-title', '--k-title-on', '--k-level', '--k-play', '--k-more', '--k-time', '--accent-user', '--win-user', '--on-accent', '--text', '--dim', '--good', '--bad', '--mid', '--surface'];
 
 /**
@@ -278,6 +283,10 @@ export const LOOK_VARS = ['--tex', '--tex-voile', '--texo', '--cadre', '--cadre-
  * La teinte de fenetre n'est jamais retouchee : le texte, le secondaire, l'accent affiche et les surfaces pleines s'y adaptent.
  * `opts.menu` : fenetre des reglages — voile a 55 % au moins, cadre a sa borne basse.
  */
+/** La version dev (installee a cote, pour les essais) se reconnait a son accent rose. */
+export const DEV_ACCENT = '#e8609f';
+const EDITION_DEV = import.meta.env?.VITE_EDITION === 'dev';
+
 export function look(settings, opts = {}) {
   const C = settings || {};
   const th = themeOf(C.theme);
@@ -290,7 +299,7 @@ export function look(settings, opts = {}) {
   // Chaque fenetre est jugee sur son propre fond : la barre sous le voile du theme, les reglages sous le leur (plus couvrant, donc plus clair sur une teinte moyenne).
   const env = { tex, o, voiles: [opts.menu ? Math.max(VOILE_MENU, voile) / 100 : voile / 100] };
   const user = isHex(C.plain) ? C.plain.toLowerCase() : null;
-  const wanted = isHex(C.accent) ? C.accent.toLowerCase() : th.accent;
+  const wanted = isHex(C.accent) ? C.accent.toLowerCase() : (opts.dev ?? EDITION_DEV) ? DEV_ACCENT : th.accent;
 
   // Sans couleur de fenetre choisie, un theme a fond sombre est deja regle : seul un accent illisible est corrige.
   let p = { light: false, win: th.fond, range: edges(th.fond, false, env), text: th.text, dim: th.dim, voile: env.voiles[0], accent: safeAccent(wanted, th.fond), ok: true };
@@ -307,7 +316,7 @@ export function look(settings, opts = {}) {
     for (const [k, c] of Object.entries(state)) { const x = fitLightness(c, p.range, 4.5); if (p.light || x !== c) vars[k] = x; }
   }
   const { light, accent } = p;
-  if (isHex(C.accent) || accent !== wanted) {
+  if (isHex(C.accent) || accent !== th.accent) {
     vars['--accent-user'] = accent;
     vars['--on-accent'] = onAccent(accent);
   }
@@ -328,6 +337,9 @@ export function look(settings, opts = {}) {
   vars['--tex'] = tex ? artUrl(`fonds/${tex}.webp`) : 'none';
   vars['--tex-voile'] = `${Math.round(p.voile * 100)}%`;
   vars['--texo'] = String(o);
+  // Fond en fondu : sur un panneau seulement (une fenetre de reglages reste pleine, pour la lecture).
+  const fondu = !plainDecor && !opts.menu ? fonduDe(C.bg) : 'none';
+  vars['--fondu'] = fondu;
 
   const frame = !plainDecor && FRAME_NAMES.includes(C.frame) ? C.frame : 'none';
   const f = FRAMES[frame];
@@ -336,19 +348,31 @@ export function look(settings, opts = {}) {
   vars['--cadre'] = art ? artCadre(moulure(C)) : f ? artUrl(`cadres/cadre-${frame}.svg`) : 'none';
   vars['--cadre-slice'] = f ? f.slice : '0';
   vars['--cadre-w'] = f ? (opts.menu ? f.wmin : f.w) : '0px';
+  // En barre : le meme cadre, aminci pour tenir dans sa hauteur (--cadre-wl), et l'ecart du texte a ce bord (--cadre-gl).
+  // Les cadres a motif repete gardent une epaisseur ou leur dessin reste lisible et regulier sur les quatre bords.
+  const MOTIF = { rinceaux: 9, tresse: 7, enluminure: 8 };
+  const wl = !f ? [0] : MOTIF[frame] ? [MOTIF[frame]] : f.w.split(' ').map((v) => Math.min(parseFloat(v), Math.max(10, Math.min(16, Math.round(parseFloat(v) / 3)))));
+  vars['--cadre-wl'] = wl.map((v) => `${v}px`).join(' ');
+  // Le trait visible d'un cadre etire n'occupe qu'une partie de son epaisseur : le texte peut s'en approcher.
+  vars['--cadre-gl'] = !f ? '0px' : `${MOTIF[frame] ? wl[0] - 1 : Math.round(wl[wl.length - 1] * 0.4)}px`;
   vars['--cadre-rep'] = f ? f.rep : 'stretch';
   vars['--cadre-pad'] = `${art ? 13 : f ? (opts.menu ? f.mpad : f.pad) : 0}px`;
 
   vars['--orn-sep'] = th.sep ? artUrl(`ornements/${th.sep}.svg`) : 'none';
   vars['--orn-sep-h'] = th.sep ? `${Math.round((150 / th.sepR) * 10) / 10}px` : '1px';
   vars['--orn-fin'] = th.fin ? artUrl(`ornements/${th.fin}.svg`) : 'none';
-  return { vars, frame, light, halo: !p.ok, note: p.ok ? null : 'weak', accentNote: accent !== wanted, adjusted, range: p.range };
+  return { vars, frame, light, halo: !p.ok || fondu !== 'none', note: p.ok ? null : 'weak', accentNote: accent !== wanted, adjusted, range: p.range };
 }
 
-/** Pose l'apparence sur un element : `data-theme`, `data-frame`, et les variables (celles devenues inutiles sont retirees). */
+/** Polices du texte : Fontin (celle des quetes du jeu, par defaut), « Compagnon » (valeur 'avant' : Cinzel et Source Sans 3), Spectral. */
+export const POLICES = ['fontin', 'avant', 'spectral'];
+export const policeOf = (settings) => (POLICES.includes(settings?.police) ? settings.police : 'fontin');
+
+/** Pose l'apparence sur un element : `data-theme`, `data-police`, `data-frame`, et les variables (celles devenues inutiles sont retirees). */
 export function applyLook(el, settings, opts) {
   const l = look(settings, opts);
   el.dataset.theme = THEME[settings?.theme] ? settings.theme : 'reliquaire';
+  el.dataset.police = policeOf(settings);
   el.dataset.frame = l.frame;
   if (l.vars['--k-time']) el.dataset.ktime = ''; else delete el.dataset.ktime;
   for (const k of LOOK_VARS) { if (l.vars[k] != null) el.style.setProperty(k, l.vars[k]); else el.style.removeProperty(k); }

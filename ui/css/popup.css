@@ -22,7 +22,7 @@ body.lightwin .bgl::after{background:linear-gradient(var(--voile),var(--voile));
 /* teinte de ton moyen sur laquelle aucun texte n'atteint 7:1 (look.js : halo) */
 body.halo .pop,body.halo .story,body.halo .menu{text-shadow:0 1px 1px #000,0 0 3px #000,0 0 7px rgba(0,0,0,.85)}
 body.halo.lightwin .pop,body.halo.lightwin .story,body.halo.lightwin .menu{text-shadow:0 0 2px #fff,0 0 5px #fff,0 0 9px rgba(255,255,255,.85)}
-body.halo :is(.seg button.on,.act.go,.presets em){text-shadow:none}
+body.halo :is(.seg button.on,.act.go){text-shadow:none}
 
 /* ---- bulle de survol : le fond du panneau, sans cadre ---- */
 .pop{z-index:20;max-width:min(460px,calc(100vw - 24px));padding:10px 14px;border-radius:var(--radius);
@@ -189,23 +189,8 @@ input.color{flex:none;width:38px;height:28px;padding:0;border:1px solid var(--bo
 input.color:hover{border-color:var(--accent)}
 input.color::-webkit-color-swatch-wrapper{padding:3px}input.color::-webkit-color-swatch{border:0;border-radius:2px}
 
-/* ---- panneaux : prereglages, puces, sections, point d'attache ---- */
-.card,.presets button,.bcard,.links button,.flags button{border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--surface) 70%,transparent)}
-/* une carte par préréglage : son schéma (un écran, la barre et le panneau à leur place), son nom, et « en cours » sur celui qui est appliqué */
-.presets{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.presets button{position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 9px;color:var(--text);font:600 12.5px/1.3 var(--ui);text-align:left;cursor:pointer;transition:border-color .12s,color .12s,background .12s}
-.presets svg{flex:none;width:66px;height:auto;display:block}
-.presets svg .scr{fill:var(--deep);stroke:var(--bord);stroke-width:1}
-.presets svg .on{fill:var(--accent)}
-.presets svg .in{fill:none;stroke:var(--on-accent);stroke-width:1;stroke-linecap:round;opacity:.75}
-.presets button>span{flex:1;min-width:0}
-.presets button b{display:block;font-weight:700}
-.presets button small{display:block;margin-top:2px;color:var(--dim);font-weight:400;font-size:11.5px;line-height:1.3}
-.presets button em{display:none;position:absolute;top:-7px;right:8px;padding:1px 7px;border-radius:99px;background:var(--accent);color:var(--on-accent);font:700 10px/1.4 var(--ui);font-style:normal}
-.presets button:hover{border-color:var(--accent)}.presets button:hover b{color:var(--accent)}
-.presets button:active{background:var(--soft)}
-.presets button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--soft)}
-.presets button.on b{color:var(--accent)}.presets button.on em{display:block}
+/* ---- panneaux : puces, sections, point d'attache ---- */
+.card,.bcard,.links button,.flags button{border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--surface) 70%,transparent)}
 .chip{height:28px;padding:0 13px;border-radius:99px;border:1px solid var(--bord);background:var(--deep);color:var(--dim);font:600 12px/1 var(--ui);cursor:pointer;transition:border-color .12s,color .12s,background .12s}
 .chip:hover:not(:disabled){color:var(--text);border-color:var(--accent)}
 .chip.add{width:28px;padding:0;border-style:dashed;background:none;font-size:15px;font-weight:500}
@@ -243,6 +228,8 @@ input.color::-webkit-color-swatch-wrapper{padding:3px}input.color::-webkit-color
 .tprev em{position:absolute;right:13px;top:19px;width:6px;height:6px;transform:rotate(45deg);background:var(--bord);box-shadow:0 0 0 1px rgba(0,0,0,.7)}
 /* aperçu d'un fond : la vraie tuile, réduite et nettement éclaircie (dans la vignette seulement) pour qu'on distingue chaque matière */
 .thumb .bprev{background:linear-gradient(180deg,var(--bg1),var(--bg2))}
+/* aperçu d'un fond en fondu : l'ombre posée sur une scène de jeu imaginaire, pour voir de quel côté elle s'efface */
+.thumb .bprev.oprev{background:linear-gradient(to var(--dir),#0a0907 30%,rgb(10 9 7/.55) 62%,transparent),linear-gradient(135deg,#d0a060,#8fa060 50%,#5f8fb0)}
 .thumb .bprev::before{content:"";position:absolute;inset:0;background:var(--tex,none) 50% 50%/150px auto;filter:brightness(2.7) contrast(1.25) saturate(1.25)}
 /* aperçu d'un cadre : le vrai masque à neuf tranches, réduit, dans le métal de l'accent */
 .thumb .fprev{background:linear-gradient(180deg,var(--bg1),var(--bg2))}
@@ -292,19 +279,9 @@ input.color::-webkit-color-swatch-wrapper{padding:3px}input.color::-webkit-color
 .askc b{display:block;font-size:15px;color:var(--text)}.askc p{margin:8px 0 14px;font-size:12.5px;line-height:1.45;color:var(--dim)}
 /* langue sans voix */
 .vnote{margin-top:10px}.vnote.warn{color:var(--mid)}
-/* tutoriel : exemple de panneaux */
-.trows .row{min-height:46px}.trows .row+.row{border-top:1px solid var(--line)}.trows .chip.add{margin-left:auto}
-.stage{display:flex;flex-wrap:wrap;gap:10px 18px;align-content:center;min-height:150px;margin-top:10px;padding:12px;border-radius:var(--radius);background:rgba(0,0,0,.45);font-size:12px}
-.stage .sp{display:flex;flex-direction:column;align-items:flex-start;gap:5px}.stage.up .sp{flex-direction:column-reverse}
-.stage .sp small{order:-1;color:#cfcac0;font-size:11px}.stage.up .sp small{order:9}
-.stage .sb{display:flex;background:var(--win);color:var(--text);box-shadow:var(--rings);margin:3px}.stage.panel .sb{flex-direction:column;min-width:150px}
-.stage .sb span{padding:5px 9px}.stage.line .sb span+span{border-left:1px solid var(--accent)}.stage.panel .sb span+span{border-top:1px solid var(--accent)}.stage.panel.up .sb{flex-direction:column-reverse}
-.stage .sp em{font-style:normal;font-size:11px;padding:3px 8px;border:1px dashed #cfcac0;color:#cfcac0}
-.vlore{display:flex;align-items:center;gap:12px;margin-top:8px}.vlore .vplay{flex:none;width:22px;height:22px;cursor:default}
 /* recit et bulle : memes couleurs que le panneau */
 .pop,.story .sbody{--accent:var(--k-title,var(--t-accent));--on-accent:var(--k-title-on,#0c0b09);--soft:color-mix(in srgb,var(--accent) 14%,transparent)}
-.story .vplay,.story .aplay,.vlore .vplay{--accent:var(--k-play,var(--t-accent));--on-accent:#0c0b09}
-.tuto h4{margin:14px 0 6px;font:600 13px/1.3 var(--ui);color:var(--accent)}
+.story .vplay,.story .aplay{--accent:var(--k-play,var(--t-accent));--on-accent:#0c0b09}
 .links{display:grid;grid-template-columns:1fr;gap:7px}
 .links button{padding:9px 12px;color:var(--text);font:600 12.5px/1.3 var(--ui);text-align:left;cursor:pointer;transition:border-color .12s,color .12s}
 .links button small{display:block;color:var(--dim);font-weight:400;font-size:11.5px;margin-top:2px}
@@ -319,18 +296,6 @@ body.moving,body.moving *{cursor:grabbing!important}
 .story{width:430px;max-height:520px}
 .story .ch{user-select:text}
 
-/* ---- tutoriel ---- */
-.tuto{width:430px}
-.tuto .pane.on{padding-bottom:14px}.tuto textarea{margin-top:8px}
-.tuto h3{font:600 18px/1.2 var(--title);letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin:4px 0 8px}
-.tuto .tp{font-size:13.5px;line-height:1.55;color:var(--text);margin-bottom:14px}
-.tfoot{flex:none;display:flex;gap:8px;padding:0 14px 12px}.tfoot .act{margin-top:0}.tfoot .act:first-child{flex:0 0 110px}
-.dots{display:flex;gap:5px;margin-right:8px}.dots i{width:7px;height:7px;border-radius:50%;background:color-mix(in oklab,var(--win) 70%,white)}.dots i.on{background:var(--accent)}
-/* la barre en petit : mêmes filets, même roue */
-.demo{display:flex;align-items:center;gap:12px;height:28px;margin:3px;border-radius:var(--radius);background:linear-gradient(180deg,var(--surface),var(--bg2));box-shadow:var(--rings);color:var(--text);font-weight:600;font-size:13px;overflow:hidden;padding-right:12px}
-.demo .dh{flex:none;display:grid;place-items:center;width:19px;height:19px;margin-left:5px;border-radius:50%;background:var(--accent);color:var(--on-accent);animation:dh 1s ease-in-out infinite alternate}
-.demo .dh svg{width:12px;height:12px;fill:currentColor}.demo span:nth-child(2){color:var(--accent)}.demo .dd{color:var(--dim)}
-@keyframes dh{to{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* personnages */
@@ -378,31 +343,19 @@ body.moving,body.moving *{cursor:grabbing!important}
 .act.go.edgo:hover:not(:disabled){color:#06151a}
 
 /* ---- fiche d'un panneau (mode edition) ---- */
-.menu.fiche{width:348px}
+.menu.fiche{width:480px}
 .fiche .tbar{padding:0 8px 0 12px}
 .fiche .tbar .tt::before{display:none}
 .fnum{flex:none;display:grid;place-items:center;min-width:24px;height:22px;border-radius:4px;background:var(--hl);color:#06151a;font:700 14px/1 var(--ui);letter-spacing:0}
 .fiche .pane.on{padding:8px 10px 12px 12px;scrollbar-gutter:auto}
 .fiche .row[hidden]{display:none}
 .fiche .row>span:first-child{font-size:13px}
-.fiche .ctl{width:196px}
+.fiche .ctl{width:196px;flex:none;margin-left:auto}
 .fiche .ctl:has(>.sw:only-child){width:auto}
 /* quatre choix : sous leur libelle, sur toute la largeur */
 .fiche .row.large{flex-wrap:wrap}
 .fiche .row.large .ctl{width:100%}
 .fiche .act.danger{margin-top:9px;height:28px;font-size:12px}
-/* un pli : son titre, ce qu'il contient en resume, et ses lignes */
-.pli{margin-top:8px;border:1px solid var(--bord);border-radius:5px;background:color-mix(in srgb,var(--deep) 55%,transparent);overflow:hidden}
-.plib{display:flex;align-items:center;gap:9px;width:100%;height:34px;padding:0 10px;border:0;background:none;color:var(--text);cursor:pointer;text-align:left}
-.plib:hover{background:var(--soft)}
-.plib b{flex:none;font:600 13px/1 var(--ui)}
-.plib small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--dim);text-align:right}
-.plib i{flex:none;width:7px;height:7px;border:solid var(--hl);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
-.pli.on .plib{border-bottom:1px solid var(--line)}
-.pli.on .plib small{visibility:hidden}
-.pli.on .plib i{transform:rotate(225deg) translate(-1px,-1px)}
-.plic{padding:2px 10px 6px}
-.plic[hidden]{display:none}
 /* les contenus : ceux du panneau d'abord, puis ceux qu'on peut y mettre (avec le numero du panneau qui les montre) */
 .cl{display:flex;align-items:center;gap:5px;min-height:29px;font-size:13px;color:var(--dim)}
 .cl>span:first-child{flex:1;white-space:nowrap}
@@ -421,3 +374,81 @@ body.moving,body.moving *{cursor:grabbing!important}
 .aprev b::after{content:"";position:absolute;left:50%;top:-17px;width:44px;height:27px;translate:-50% 0;background:var(--fl) 50% 50%/contain no-repeat}
 .pane>[hidden]{display:none!important}
 .artinv{display:flex;justify-content:flex-end}.artinv .act{width:auto;margin-top:6px;padding:0 14px}
+
+/* ---- groupes repliables (carte du mode edition et fiches) : une ligne de resume, un clic deplie, « Plus de reglages » deplie encore ---- */
+.gr{border-bottom:1px solid var(--line)}
+.gr:last-of-type{border-bottom:0}
+.gr-t{display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:4px 2px;border:0;background:none;color:var(--text);font:600 12.5px/1.2 var(--ui);text-align:left;cursor:pointer}
+.gr-t:hover{color:var(--accent)}
+.gr-t i{flex:none;width:10px;font-style:normal;font-size:9px;color:var(--dim);transition:transform .15s}
+.gr.on>.gr-t i{transform:rotate(90deg)}
+.gr-t b{flex:none;font-weight:700}
+.gr-t .res{flex:1;min-width:0;color:var(--dim);font-weight:500;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.gr-c{padding:0 0 8px 18px}
+.gr-c[hidden],.gr-pc[hidden]{display:none}
+.gr .gr{border-bottom:0}
+.gr .gr .gr-t{min-height:26px;font-size:12px}
+.gr-in[hidden]{display:none}
+.gr-p{display:flex;align-items:center;gap:7px;margin:4px 0 0;padding:4px 0;border:0;background:none;color:var(--dim);font:600 11.5px/1 var(--ui);cursor:pointer}
+.gr-p:hover{color:var(--text)}
+.gr-p i{font-style:normal;font-size:8px;transition:transform .15s}
+.gr-p.on i{transform:rotate(90deg)}
+.gr-pc{padding-left:12px;border-left:1px solid var(--line);margin-left:3px}
+/* lignes serrees ; le sous-texte est dans l'info-bulle */
+.info{font-style:normal;margin-left:5px;font-size:10.5px;color:var(--dim);cursor:help;opacity:.75}
+:is(.carte,.fiche) .row{min-height:26px;padding:1px 0;gap:10px}
+:is(.carte,.fiche) .row>span:first-child{font-size:12.5px}
+:is(.carte,.fiche) .seg{height:26px}
+:is(.carte,.fiche) .seg button{font-size:12px;padding:0 9px}
+:is(.carte,.fiche) .row[hidden]{display:none}
+/* la carte : un onglet du menu, sans cadre ni barre (la barre du mode edition les porte) */
+.menu.carte{width:100%;max-height:none;padding:0;border-radius:0}
+.menu.carte::after{display:none}
+.carte .pane.on{padding:0 4px 4px 0;overflow:visible}
+.carte .ctl{width:auto;min-width:150px}
+.cible{padding:2px 0 6px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.cible select{width:auto;min-width:150px}
+.cible .ctl{display:flex;gap:8px}
+.suit{opacity:.45;pointer-events:none}
+.hint.place,.hint.avert{margin:8px 0 2px;font-size:11.5px}
+.hint.avert{color:var(--mid)}
+input.champ{width:100%}
+/* ---- la carte prend toute la largeur de la barre du mode edition ; les traits de separation vont d'un bord a l'autre ---- */
+#root:has(>.menu.carte){display:block;width:100%}
+.carte .pane.on{padding:0 0 4px}
+.carte .pane.on>.cible,.carte .pane.on>*>:not(.gr),.carte .pane.on>*>.gr>.gr-t{padding-left:14px;padding-right:12px}
+.carte .pane.on>*>.gr>.gr-c{padding-left:32px;padding-right:12px}
+.carte .gr:last-of-type{border-bottom:1px solid var(--line)}
+.carte .pane.on>*:last-child>.gr:last-child{border-bottom:0}
+/* ce qui ne remplit pas la ligne se centre */
+.carte .gr-c>:is(.seg,.chips,.flags,.btns,.act),.carte .gr-c>.thumbs{margin-left:auto;margin-right:auto}
+.carte .thumbs{justify-content:space-evenly}
+/* « Tu regles : » : le choix du panneau et Comme les autres / Personnalisee restent dans la barre, quitte a passer a la ligne */
+.cible .row{flex-wrap:wrap}
+.cible .ctl{flex:1;min-width:0;flex-wrap:wrap;justify-content:flex-end}
+.cible .ctl .seg{flex:1 1 220px;min-width:0}
+.cible .ctl .seg button{flex:1}
+/* le tutoriel rejoue dans la barre du mode edition : toute la largeur, son contenu centre */
+body.dans-carte #root{display:block;width:100%}
+/* les raccourcis : un bouton qui attend la touche, une case pour les couper */
+.keys .row.key .kbtn{min-width:96px;padding:4px 10px;border-radius:5px;border:1px solid var(--bord);background:var(--deep);color:var(--text);font:600 12.5px/1.2 var(--ui);cursor:pointer;text-align:center}
+.keys .row.key .kbtn:hover{border-color:var(--accent)}
+.keys .row.key .kbtn.attend{border-color:var(--accent);color:var(--accent);animation:kattend 1s ease-in-out infinite alternate}
+@keyframes kattend{to{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}}
+.keys .kmsg{display:block;color:var(--dim);font-size:11.5px;margin:-2px 0 4px}
+.keys .kmsg:empty{display:none}
+
+/* la fiche : jamais de defilement de gauche a droite. Libelle et reglage sur une ligne propre ;
+   s'il n'y a pas la place, le reglage passe dessous, aligne a droite. Les notes (« Clarte ajustee… ») vont sous la ligne, sur toute la largeur. */
+.fiche .pane{overflow-x:hidden}
+.fiche .row{flex-wrap:wrap;row-gap:4px}
+.fiche .row>span:first-child{flex:1 1 150px;min-width:0;overflow-wrap:normal;word-break:normal}
+.fiche .ctl{max-width:100%}
+.fiche .ctl:has(>.seg){width:auto;min-width:196px}
+.fiche .seg{max-width:100%}
+.fiche .seg button{white-space:nowrap}
+.row>small.note:not([hidden]){flex:1 0 100%;order:3;display:block;font-size:11.5px;line-height:1.3;margin:-2px 0 2px}
+/* les vignettes de la fiche se partagent la largeur, sans jamais la depasser */
+.fiche .thumbs{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));column-gap:6px}
+.fiche .thumbs.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fiche .thumb{min-width:0;max-width:100%}

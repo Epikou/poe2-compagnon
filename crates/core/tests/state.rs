@@ -429,7 +429,7 @@ fn history_ending_on_a_new_character_starts_fresh() {
 
 fn with_passives(s: &mut GameState, n: usize) {
     use compagnon_core::passives::{PassivePoint, PointKind};
-    let passives = (1..=n).map(|i| PassivePoint { name: format!("Point {i}"), kind: PointKind::Small, stat: format!("effet {i}") }).collect();
+    let passives = (1..=n).map(|i| PassivePoint { name: format!("Point {i}"), kind: PointKind::Small, stat: format!("effet {i}"), ..Default::default() }).collect();
     s.set_build(Some(compagnon_core::data::Build { name: "Essai".into(), passives, ..Default::default() }));
 }
 
@@ -685,7 +685,7 @@ fn a_quest_reward_is_ticked_hidden_and_can_come_back() {
 fn ascendancy_points_are_offered_after_a_trial_until_the_next_fight() {
     use compagnon_core::passives::{PassivePoint, PointKind};
     let mut s = state(false);
-    let ascendancy = (1..=4).map(|i| PassivePoint { name: format!("Asc {i}"), kind: PointKind::Small, stat: String::new() }).collect();
+    let ascendancy = (1..=4).map(|i| PassivePoint { name: format!("Asc {i}"), kind: PointKind::Small, ..Default::default() }).collect();
     s.set_build(Some(compagnon_core::data::Build { name: "Essai".into(), ascendancy, ..Default::default() }));
     s.apply(level("Testeur", 20), 0);
     let offered = |s: &GameState| s.snapshot(0).ascend.map(|a| (a.number, a.offered));
@@ -728,4 +728,127 @@ fn skills_are_listed_everywhere_and_town_is_told() {
     s.apply(zone("g1_4", 4), 2);
     assert_eq!(s.snapshot(2).skills.len(), 1);
     assert!(!s.snapshot(2).town);
+}
+
+fn with_tree_build(s: &mut GameState, n: usize) {
+    use compagnon_core::passives::{PassivePoint, PointKind};
+    let passives = (1..=n).map(|i| PassivePoint { id: format!("p{i}"), name: format!("Point {i}"), kind: PointKind::Small, stat: String::new() }).collect();
+    s.set_build(Some(compagnon_core::data::Build { name: "Essai".into(), passives, ..Default::default() }));
+}
+fn alloc(id: &str, taken: bool) -> TailItem {
+    ev(LogEvent::Passive { id: id.into(), taken })
+}
+fn shown(s: &GameState) -> Option<(u32, u32, String)> {
+    s.snapshot(0).passive.map(|p| (p.number, p.due, p.name))
+}
+
+#[test]
+fn the_passive_panel_is_wanted_only_while_the_tree_is_open() {
+    let mut s = state(false);
+    s.apply(zone("g1_2", 2), 0);
+    assert!(!s.snapshot(0).tree_open);
+    s.apply(ev(LogEvent::Panel), 1);
+    assert!(s.snapshot(1).tree_open, "ecran plein ouvert");
+    s.apply(ev(LogEvent::SceneName("La Clairière".into())), 2);
+    assert!(!s.snapshot(2).tree_open, "retour au monde");
+    s.apply(ev(LogEvent::Panel), 3);
+    s.apply(zone("g1_3", 3), 4);
+    assert!(!s.snapshot(4).tree_open, "une nouvelle zone ferme tout");
+    s.apply(alloc("p1", true), 5);
+    assert!(s.snapshot(5).tree_open, "un point pose : l'arbre est ouvert");
+    s.apply(ev(LogEvent::Login), 6);
+    assert!(!s.snapshot(6).tree_open);
+}
+
+#[test]
+fn points_placed_in_game_tick_themselves_and_a_refund_brings_them_back() {
+    let mut s = state(false);
+    with_tree_build(&mut s, 6);
+    s.apply(level("Testeur", 4), 0);
+    assert_eq!(shown(&s), Some((1, 3, "Point 1".into())));
+    s.apply(alloc("p1", true), 1);
+    s.apply(alloc("p2", true), 2);
+    assert_eq!(shown(&s), Some((3, 1, "Point 3".into())));
+    assert_eq!(s.snapshot(2).checks.passives.done, 2);
+    // Un point hors du build ne fait pas avancer.
+    s.apply(alloc("ailleurs", true), 3);
+    assert_eq!(shown(&s).map(|p| p.0), Some(3));
+    // Rendu : il redevient le point a prendre.
+    s.apply(alloc("p1", false), 4);
+    assert_eq!(shown(&s), Some((1, 2, "Point 1".into())));
+    let next: Vec<String> = s.snapshot(4).passive.unwrap().next.into_iter().map(|p| p.name).collect();
+    assert_eq!(next, ["Point 3", "Point 4", "Point 5", "Point 6"], "le point deja pris n'est plus annonce");
+}
+
+#[test]
+fn points_taken_before_the_app_are_ticked_by_hand_and_undone() {
+    let mut s = state(false);
+    with_tree_build(&mut s, 4);
+    s.apply(level("Testeur", 5), 0);
+    s.apply(alloc("p2", true), 1);
+    assert!(s.step_passive(1), "le point 1 coche a la main");
+    assert_eq!(shown(&s).map(|p| p.0), Some(3));
+    assert!(s.step_passive(-1), "le dernier point du build pris est defait");
+    assert_eq!(shown(&s).map(|p| p.0), Some(2));
+    s.step_passive(10);
+    assert_eq!(s.snapshot(0).passive, None, "tout le build est pris");
+    assert!(!s.step_passive(1));
+}
+
+#[test]
+fn the_old_log_brings_placed_points_and_a_later_refund_wins() {
+    let mut s = state(false);
+    with_tree_build(&mut s, 4);
+    s.apply(level("Testeur", 4), 0);
+    s.step_passive(1);
+    s.seed_from_history(vec![
+        up("Testeur", 2),
+        LogEvent::Passive { id: "p2".into(), taken: true },
+        up("Testeur", 3),
+        LogEvent::Passive { id: "p3".into(), taken: true },
+        LogEvent::Passive { id: "p2".into(), taken: false },
+        up("Testeur", 4),
+    ]);
+    assert_eq!(s.snapshot(0).checks.passives.done, 2, "p1 coche a la main, p3 pose ; p2 rendu");
+    assert_eq!(shown(&s).map(|p| p.2), Some("Point 2".into()));
+    assert!(!s.snapshot(0).tree_open, "l'ancien journal n'ouvre rien");
+}
+
+#[test]
+fn points_placed_before_the_character_is_named_follow_it() {
+    let mut s = state(false);
+    with_tree_build(&mut s, 4);
+    s.apply(alloc("p1", true), 0);
+    s.apply(level("Testeur", 3), 1);
+    assert_eq!(shown(&s).map(|p| p.0), Some(2));
+}
+
+#[test]
+fn opening_the_tree_is_announced_once() {
+    let mut s = state(false);
+    s.apply(zone("g1_2", 2), 0);
+    assert!(s.apply(ev(LogEvent::Panel), 1).contains(&Alert::Tree));
+    assert!(!s.apply(alloc("p1", true), 2).contains(&Alert::Tree), "deja ouvert");
+    s.apply(ev(LogEvent::SceneName("La Clairière".into())), 3);
+    assert!(s.apply(alloc("p2", true), 4).contains(&Alert::Tree), "un point pose rouvre");
+}
+
+#[test]
+fn the_shop_blocks_until_a_real_zone_and_each_on_screen_keyboard_is_counted() {
+    let mut s = state(false);
+    s.apply(zone("g1_2", 2), 1);
+    assert!(!s.snapshot(9).shop);
+    s.apply(ev(LogEvent::Shop), 2);
+    assert!(s.snapshot(9).shop);
+    s.apply(ev(LogEvent::SceneName("Campement".into())), 3);
+    assert!(!s.snapshot(9).shop, "retour dans une vraie zone");
+    s.apply(ev(LogEvent::Panel), 4);
+    assert!(s.snapshot(9).shop, "(unknown) : un ecran que le journal ne nomme pas");
+    s.apply(zone("g1_3", 3), 5);
+    assert!(!s.snapshot(9).shop);
+    let n = s.snapshot(9).virtual_keyboards;
+    s.apply(ev(LogEvent::VirtualKeyboard), 6);
+    assert_eq!(s.snapshot(9).virtual_keyboards, n + 1);
+    let json = serde_json::to_value(s.snapshot(9)).unwrap();
+    assert!(json.get("shop").is_none() && json.get("virtualKeyboards").is_none(), "rien de cela ne part vers les pages");
 }

@@ -1,6 +1,6 @@
 /*! Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE */
 /* Aide manette : un panneau comme les autres (theme, texture, cadre complet), avec les dessins des boutons. */
-body.aide .win{height:auto!important;width:max-content!important;max-height:none;min-width:0;cursor:grab}
+body.aide .win{height:auto!important;width:max-content!important;max-height:none;min-width:0;cursor:pointer}
 body.aide.line .win{box-shadow:var(--rings),0 0 0 1px var(--bord)}
 .help{position:relative;z-index:2;padding:.3em .7em;white-space:nowrap}
 .his{display:flex;align-items:center;gap:1.1em}

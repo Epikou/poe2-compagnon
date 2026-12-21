@@ -7,6 +7,7 @@ pub mod data;
 pub mod journal;
 pub mod logline;
 pub mod passives;
+pub mod planner;
 pub mod presence;
 pub mod progress;
 pub mod state;

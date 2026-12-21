@@ -9,11 +9,16 @@ html,body{height:100%}
   background-image:linear-gradient(var(--c),var(--c)),linear-gradient(var(--c),var(--c)),linear-gradient(90deg,var(--l) 1px,transparent 1px),linear-gradient(var(--l) 1px,transparent 1px);
   background-size:2px 100%,100% 2px,var(--g) var(--g),var(--g) var(--g);background-position:50% 0,0 50%,0 0,0 0;background-repeat:no-repeat,no-repeat,repeat,repeat}
 .edit #voile{opacity:1}.edit.grid #grille{opacity:1}
+/* voile retire dans Affichage, ou pipette en cours : le jeu tel quel */
+#ecran.sans-voile #voile,#ecran.pipette #voile{opacity:0;transition:none}
+/* surbrillance « aucune » : ni contour, ni lueur, ni halo autour des panneaux */
+#ecran.sans-hl .cad.vu,#ecran.sans-hl .cad.vu:hover,#ecran.sans-hl .cad.vu.sel{outline:none;box-shadow:none}#ecran.sans-hl .cad::after{display:none}
 .guide{position:absolute;background:var(--hl);box-shadow:0 0 8px var(--hl);pointer-events:none;display:none;z-index:40}.guide.v{top:0;bottom:0;width:2px}.guide.h{left:0;right:0;height:2px}
 /* meme color-scheme des deux cotes, sinon le navigateur peint un fond opaque derriere la page de l'iframe */
 iframe{position:absolute;border:0;background:transparent;color-scheme:normal;visibility:hidden}
 #ecran:not(.edit) iframe,.tient iframe{pointer-events:none}
 .f{z-index:10}
+#conseil{position:fixed;inset:0;z-index:5;pointer-events:none;display:none}.edit #conseil{display:block}#conseil div{position:absolute;border-radius:6px;background:rgba(60,220,120,.16);outline:2px dashed rgba(60,220,120,.55);outline-offset:-2px}
 /* le cadre pose par-dessus chaque panneau : contour, encoche numerotee, coin ; c'est lui qui recoit la souris */
 .cad{position:absolute;z-index:20;display:none;border-radius:4px;touch-action:none;cursor:move}.edit .cad.vu{display:block;outline:2px dashed color-mix(in srgb,var(--hl) 55%,transparent);outline-offset:2px}.edit .cad.vu:hover{outline-color:var(--hl)}
 .edit .cad.vu.sel{z-index:33;outline:none;box-shadow:0 0 0 6px color-mix(in srgb,var(--hl) 25%,transparent),0 0 34px 4px color-mix(in srgb,var(--hl) 55%,transparent)}
@@ -22,24 +27,71 @@ iframe{position:absolute;border:0;background:transparent;color-scheme:normal;vis
 .num{position:absolute;right:-1px;top:-1px;min-width:27px;height:24px;display:grid;place-items:center;padding:0 7px;border-radius:0 4px 0 9px;background:var(--hl);color:#06151a;font:700 14.5px/1 "Source Sans 3","Segoe UI",sans-serif;pointer-events:none}
 .cad.pad .num{top:calc(100% + 2px);right:auto;left:-2px;height:20px;border-radius:0 0 7px 7px}
 .coin{display:none;position:absolute;right:-9px;bottom:-9px;width:22px;height:22px;border-radius:5px;background:var(--hl);border:3px solid #0c1a1f;cursor:nwse-resize;touch-action:none;z-index:31}.cad.sel .coin{display:block}
+/* le bord droit : changer la largeur sans zoomer */
+.bord{display:none;position:absolute;right:-5px;top:14px;bottom:18px;width:10px;cursor:ew-resize;touch-action:none;z-index:30;border-radius:3px}.cad.sel .bord{display:block}.cad.sel .bord:hover{background:color-mix(in srgb,var(--hl) 55%,transparent)}
 .taille{display:none;position:absolute;right:20px;bottom:-30px;background:rgba(0,0,0,.8);color:#fff;border-radius:4px;padding:1px 8px;font:500 13px "Source Sans 3",sans-serif;white-space:nowrap}.bouge .sel .taille{display:block}
 /* l'habillage du compagnon (theme choisi) pour la barre d'edition, la question et le message */
 #root{position:absolute;inset:0;z-index:50;pointer-events:none;display:block}
 #root .menu{width:auto;max-height:none;position:absolute;pointer-events:auto;overflow:visible}
-#root #barre{transition:opacity .12s;display:none;left:50%;top:62px;width:728px;max-width:calc(100vw - 16px);transform:translateX(-50%);white-space:nowrap}.edit #root #barre{display:flex}
-#poignee{touch-action:none}#barre .tt{justify-content:center}.rang{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px;padding:10px 14px 0}.grp>span{display:block;font-size:12px;color:var(--dim);margin-bottom:4px}
-#root .seg{height:32px}#root .seg button{font-size:13px;padding:0 12px}#root .act{width:auto;margin:0;padding:0 16px;font-size:13.5px}
+/* la barre d'edition, qui est aussi le menu : ses onglets deplient leur contenu ; recliquer l'onglet ouvert la replie en bandeau */
+#root #barre{transition:opacity .12s;display:none;flex-direction:column;left:var(--bx,50%);top:var(--by,30px);translate:var(--btx,-50%) 0;max-width:calc(100vw - 16px)}.edit #root #barre{display:flex}
+#poignee{touch-action:none;gap:12px;height:32px}#barre .tt{flex:none}
+#barre .etat{flex:1;min-width:0;text-align:right;font:500 12px/1.2 var(--ui);color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:0;text-transform:none}#barre .etat.neuf{color:var(--mid)}
+.bande{display:flex;align-items:stretch;gap:12px;padding:0 10px 0 8px;border-bottom:1px solid var(--line)}#barre.ferme .bande{border-bottom-color:transparent}
+.bande .tabs{flex:1;border:0;padding:3px 0 0;gap:2px}
+.bande .tabs button{flex:none;padding:0 10px;height:32px;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.bande .tabs button svg{flex:none;opacity:.8}.bande .tabs button *{pointer-events:none}
+.bande .tabs button .chev{font-size:8px;opacity:.6;transition:transform .15s}.bande .tabs button.on .chev{transform:rotate(180deg)}
+.bande .fin{display:flex;gap:7px;align-items:center;padding:3px 0}#root .bande .act{height:28px;margin:0;padding:0 14px}
+#barre.ferme #corps{display:none}
+#corps{width:var(--pw,560px);min-width:100%;max-width:calc(100vw - 16px);overflow-y:auto;max-height:calc(100vh - var(--by,30px) - 100px);padding:6px 12px 10px 14px;scrollbar-gutter:stable}
+#corps::-webkit-scrollbar{width:8px}#corps::-webkit-scrollbar-thumb{background:var(--bord);border-radius:4px}
+#carte{position:static;display:block;width:calc(100% + 26px);margin:0 -12px 0 -14px;height:40px;visibility:visible}
+/* l'essentiel se repartit sur toute la largeur de la barre ; son trait va d'un bord a l'autre */
+.essentiel{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-evenly;gap:8px 14px;padding:4px 12px 8px 14px;margin:0 -12px 2px -14px;border-bottom:1px solid var(--line)}.essentiel[hidden]{display:none}
+.grp>span{display:block;font-size:11.5px;color:var(--dim);margin-bottom:3px}
+#root .seg{height:26px}#root .seg button{font-size:12px;padding:0 9px}#root .act{width:auto;margin:0;padding:0 14px;font-size:13px}
 #root .act.go{background:var(--hl);border-color:var(--hl);color:#06151a;font-weight:700}#root .act.go:disabled{background:var(--deep);border-color:var(--bord);color:var(--dim)}
-#bas{display:flex;align-items:center;gap:14px;margin:10px 14px 0;padding:9px 0 11px;border-top:1px solid var(--line)}#etat{flex:1;min-width:0;text-align:right;font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}#etat.neuf{color:var(--mid)}
-#copie{display:flex;align-items:center;gap:8px}#copie *{pointer-events:none}.rang .fin{margin-left:auto;display:flex;gap:8px}
+.deroule{position:relative}.deroule>.chip{display:flex;align-items:center;gap:6px;height:26px}.deroule .chev{font-style:normal;font-size:8px}
+/* le menu deroulant de l'affichage : pose au-dessus de tout (hors de la barre, qui defile), sous son bouton */
+.pop-g{position:fixed;z-index:70;pointer-events:auto;display:none;padding:10px 12px;border-radius:4px;background:var(--bg2);box-shadow:var(--rings),0 10px 30px rgba(0,0,0,.6);white-space:nowrap}.pop-g.on{display:grid;gap:8px}
+.ajout{position:relative}
+#copie{display:flex;align-items:center;gap:8px}#copie *{pointer-events:none}
+/* repere : apparence personnalisee */
+#puces button.propre{display:inline-flex;align-items:center;justify-content:center;gap:3px}#puces button.propre::after,.num.propre::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--pt);box-shadow:0 0 0 1.5px #06151a}
+.num.propre{display:flex;gap:4px}
 #av button{display:flex;align-items:center;gap:7px}#av svg{flex:none;pointer-events:none}#av span{pointer-events:none}
-#puces{display:flex;gap:5px}#puces button{min-width:31px;height:28px;border-radius:5px;border:1px solid color-mix(in srgb,var(--hl) 55%,var(--bord));background:var(--deep);color:var(--text);font:700 14px/1 var(--ui);cursor:pointer}#puces button:hover:not(:disabled){border-color:var(--hl)}
+#puces{display:flex;gap:5px}#puces button{min-width:28px;height:26px;border-radius:5px;border:1px solid color-mix(in srgb,var(--hl) 55%,var(--bord));background:var(--deep);color:var(--text);font:700 14px/1 var(--ui);cursor:pointer}#puces button:hover:not(:disabled){border-color:var(--hl)}
 #puces button.on{background:var(--hl);border-color:var(--hl);color:#06151a}#puces button svg{display:block;margin:auto;pointer-events:none}#puces .plus{border-style:dashed;font-weight:500;font-size:17px}#puces button:disabled{opacity:.4;cursor:default}
 #puces .padplus{display:flex;align-items:center;gap:5px;padding:0 8px}#puces .padplus svg{margin:0}
-#coul{display:flex;gap:5px;height:32px;align-items:center}#coul button{width:24px;height:24px;padding:0;border-radius:50%;border:3px solid transparent;background:var(--k);background-clip:padding-box;cursor:pointer}#coul button.on{border-color:var(--text)}
+/* la note du lecteur : a la taille de l'icone manette */
+#puces .note{font-size:19px;line-height:1}#puces .padplus.note{font-size:17px}
+#coul{display:flex;gap:5px;height:26px;align-items:center}#coul button{width:20px;height:20px;padding:0;border-radius:50%;border:3px solid transparent;background:var(--k);background-clip:padding-box;cursor:pointer}#coul button.on{border-color:var(--text)}
+#coul .aucune{position:relative;background:transparent;border:2px solid var(--dim)}#coul .aucune::after{content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:2px;background:var(--dim);transform:translateX(-50%) rotate(45deg)}#coul .aucune.on{border-color:var(--text)}#coul .aucune.on::after{background:var(--text)}
 /* la fiche du panneau choisi ; elle et la barre s'effacent pendant qu'on deplace */
 #fiche{z-index:48;transition:opacity .12s}.bouge #fiche,.bouge #root #barre{opacity:.25}.tient #root #barre{pointer-events:none}#ecran:not(.edit) #fiche{display:none}
 #root #toast{left:50%;top:18px;transform:translate(-50%,-12px);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:60}#root #toast.on{opacity:1;transform:translate(-50%,0)}
 #toast div{display:flex;align-items:center;gap:15px;padding:12px 24px 12px 16px}#toast b{display:block;font-size:18px}#toast small{font-size:14px;color:var(--dim)}#toast svg{width:38px;flex:none}#toast.info svg{display:none}#toast.info div{padding-left:24px}
 #fond{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;pointer-events:auto;z-index:55}#fond.on{display:grid}
 #root #fond .menu{position:relative;max-width:min(560px,calc(100vw - 16px))}#quest{padding:18px 22px 20px}#quest b{font-size:19px}#quest p{color:var(--dim);margin:6px 0 16px;font-size:14px}#quest div{display:flex;gap:9px;flex-wrap:wrap}
+/* l'icone du compagnon : ni numero ni bord a etirer, seulement son coin */
+.cad.icone .num,.cad.icone .bord,.cad.icone .taille{display:none}
+/* l'icone n'est jamais choisie (pas de fiche) : son coin est toujours la, plus petit */
+.cad.icone .coin{display:block;width:14px;height:14px;right:-8px;bottom:-8px;border-width:2px;opacity:.7}.cad.icone:hover .coin{opacity:1}
+
+/* ---- tutoriel : tout l'ecran sous un voile, seul l'element explique reste allume (le trou), une bulle a cote ---- */
+#tuto{display:none;position:fixed;inset:0;z-index:2147483000;cursor:default;pointer-events:auto}
+#ecran.tuto #tuto{display:block}
+#tuto .trou{position:fixed;border-radius:8px;box-shadow:0 0 0 200vmax rgb(0 0 0/.78),0 0 0 2px var(--hl,#22d3ee),0 0 22px 4px color-mix(in srgb,var(--hl,#22d3ee) 60%,transparent);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+#tuto .trou.vide{box-shadow:0 0 0 200vmax rgb(0 0 0/.78)}
+#tuto.clic .trou{cursor:pointer}
+#root #tuto .bulle{position:fixed;width:360px;max-width:calc(100vw - 24px);opacity:1;transform:none;pointer-events:auto}
+#tuto .tc{position:relative;padding:14px 16px 12px}
+#tuto .th{display:block;font:600 16px/1.25 var(--title);letter-spacing:.04em;color:var(--accent);margin-bottom:6px}
+#tuto .tp{margin:0 0 8px;font-size:13.5px;line-height:1.5;color:var(--text)}
+#tuto .td{display:block;color:var(--hl,#22d3ee);font-weight:600;font-size:12.5px}
+#tuto .tb{display:flex;align-items:center;gap:10px;margin-top:10px}
+#tuto .dots{display:flex;gap:5px;flex:1}#tuto .dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}#tuto .dots i.on{background:var(--accent)}
+#tuto #tgo{margin:0}#tuto #tgo[hidden]{display:none}
+#tuto .lien{background:none;border:0;padding:2px 0;color:var(--dim);font:400 11.5px/1 var(--ui);text-decoration:underline;cursor:pointer;opacity:.8}
+#tuto .lien:hover{color:var(--text);opacity:1}

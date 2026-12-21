@@ -14,6 +14,12 @@ pub fn should_show(game_only: bool, foreground: Option<&str>, is_self: bool, in_
     foreground.is_some_and(is_game)
 }
 
+/// Une fenetre de ce programme au premier plan compte-t-elle comme « le joueur regarde le compagnon » ?
+/// Non pour une fenetre cachee ni pour un menu contextuel (classe Windows « #32768 ») : ceux de l'icone de la barre des taches.
+pub fn own_window_counts(visible: bool, class: &str) -> bool {
+    visible && class != "#32768"
+}
+
 /// Le jeu est-il lance ? (liste des programmes ouverts, par leur nom seulement)
 #[cfg(windows)]
 pub fn game_running() -> bool {
@@ -88,6 +94,8 @@ mod sys {
         pub fn GetWindowLongPtrW(window: *mut c_void, index: i32) -> isize;
         pub fn SetWindowLongPtrW(window: *mut c_void, index: i32, value: isize) -> isize;
         pub fn GetWindowRect(window: *mut c_void, rect: *mut [i32; 4]) -> i32;
+        pub fn IsWindowVisible(window: *mut c_void) -> i32;
+        pub fn GetClassNameW(window: *mut c_void, name: *mut u16, size: i32) -> i32;
     }
 
     #[link(name = "kernel32")]
@@ -161,6 +169,17 @@ pub fn cursor() -> Option<(i32, i32)> {
     (unsafe { sys::GetCursorPos(&mut p) } != 0).then_some((p.x, p.y))
 }
 
+/// Cette touche est-elle enfoncee en ce moment ? L'etat seul : aucune saisie n'est lue ni gardee.
+#[cfg(windows)]
+pub fn key_down(vk: i32) -> bool {
+    // SAFETY: appel sans pointeur.
+    (unsafe { sys::GetAsyncKeyState(vk) } as u16 & 0x8000) != 0
+}
+#[cfg(not(windows))]
+pub fn key_down(_vk: i32) -> bool {
+    false
+}
+
 /// Le bouton gauche est-il enfonce en ce moment ?
 #[cfg(windows)]
 pub fn left_button_down() -> bool {
@@ -185,7 +204,11 @@ pub fn foreground() -> Option<(String, bool)> {
             return None;
         }
         if pid == std::process::id() {
-            return Some((String::new(), true));
+            let mut class = [0u16; 64];
+            let len = sys::GetClassNameW(window, class.as_mut_ptr(), class.len() as i32).max(0) as usize;
+            let class = String::from_utf16_lossy(&class[..len]);
+            // Le menu de l'icone (et sa fenetre cachee) ne compte pas : l'ouvrir ne doit pas faire apparaitre les panneaux.
+            return own_window_counts(sys::IsWindowVisible(window) != 0, &class).then(|| (String::new(), true));
         }
         let process = sys::OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
         if process.is_null() {
@@ -224,6 +247,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_tray_menu_is_not_looking_at_the_companion() {
+        assert!(own_window_counts(true, "Chrome_WidgetWin_1"), "un panneau ou les reglages");
+        assert!(!own_window_counts(true, "#32768"), "menu de l'icone");
+        assert!(!own_window_counts(false, "tray_icon_app"), "fenetre cachee de l'icone");
+    }
+
+    #[test]
     fn game_names_are_recognised() {
         for exe in ["PathOfExileSteam.exe", r"J:\Jeux\PathOfExile.exe", "pathofexile_x64.exe", "PathOfExile_x64Steam.exe"] {
             assert!(is_game(exe), "{exe}");
@@ -254,14 +284,25 @@ pub const AT_STARTUP: &str = "--demarrage";
 /// Nom de l'entree de lancement automatique dans le registre de l'utilisateur.
 #[cfg(windows)]
 const RUN_KEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
-#[cfg(windows)]
-const RUN_NAME: &str = "Compagnon POE2";
+/// Version dev, installee a cote de la vraie pour les essais : construite avec `COMPAGNON_EDITION=dev`.
+pub fn dev() -> bool {
+    option_env!("COMPAGNON_EDITION") == Some("dev")
+}
+
+/// Le nom montre par Windows : les deux versions ne se melangent ni dans la barre des taches ni au demarrage.
+pub fn app_name() -> &'static str {
+    if dev() {
+        "Compagnon POE2 Dev"
+    } else {
+        "Compagnon POE2"
+    }
+}
 
 /// La commande lancee a l'ouverture de Windows, si le lancement automatique est actif.
 #[cfg(windows)]
 pub fn autostart() -> Option<String> {
     use winreg::enums::HKEY_CURRENT_USER;
-    winreg::RegKey::predef(HKEY_CURRENT_USER).open_subkey(RUN_KEY).ok()?.get_value::<String, _>(RUN_NAME).ok()
+    winreg::RegKey::predef(HKEY_CURRENT_USER).open_subkey(RUN_KEY).ok()?.get_value::<String, _>(app_name()).ok()
 }
 
 /// Inscrit (ou retire) ce programme dans les lancements automatiques de l'utilisateur. Aucun droit d'administrateur requis.
@@ -271,9 +312,9 @@ pub fn set_autostart(on: bool) -> std::io::Result<()> {
     let (key, _) = winreg::RegKey::predef(HKEY_CURRENT_USER).create_subkey(RUN_KEY)?;
     if on {
         let exe = std::env::current_exe()?;
-        key.set_value(RUN_NAME, &format!("\"{}\" {AT_STARTUP}", exe.display()))
+        key.set_value(app_name(), &format!("\"{}\" {AT_STARTUP}", exe.display()))
     } else {
-        match key.delete_value(RUN_NAME) {
+        match key.delete_value(app_name()) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
             _ => Ok(()),
         }
@@ -365,6 +406,8 @@ pub mod pad {
     pub const RB: u32 = 0x200;
     pub const A: u32 = 0x1000;
     pub const B: u32 = 0x2000;
+    pub const X: u32 = 0x4000;
+    pub const Y: u32 = 0x8000;
     pub const L3: u32 = 0x40;
     pub const R3: u32 = 0x80;
     pub const LT: u32 = 0x1_0000;
@@ -390,6 +433,8 @@ pub mod pad {
         b |= match k0 & 0x0F { 0 => UP, 1 => UP | RIGHT, 2 => RIGHT, 3 => RIGHT | DOWN, 4 => DOWN, 5 => DOWN | LEFT, 6 => LEFT, 7 => LEFT | UP, _ => 0 };
         if k0 & 0x20 != 0 { b |= A; }
         if k0 & 0x40 != 0 { b |= B; }
+        if k0 & 0x10 != 0 { b |= X; }
+        if k0 & 0x80 != 0 { b |= Y; }
         if k1 & 0x01 != 0 { b |= LB; }
         if k1 & 0x02 != 0 { b |= RB; }
         if k1 & 0x10 != 0 { b |= BACK; }
@@ -403,6 +448,15 @@ pub mod pad {
         if x < 60 { b |= LEFT; }
         if x > 196 { b |= RIGHT; }
         Some(b)
+    }
+
+    /// Le bouton d'un nom de `settings::PAD_BUTTONS`.
+    pub fn bit(name: &str) -> u32 {
+        match name {
+            "START" => START, "BACK" => BACK, "L3" => L3, "R3" => R3, "LB" => LB, "RB" => RB, "LT" => LT, "RT" => RT,
+            "A" => A, "B" => B, "X" => X, "Y" => Y, "UP" => UP, "DOWN" => DOWN, "LEFT" => LEFT, "RIGHT" => RIGHT,
+            _ => 0,
+        }
     }
 
     /// Lit en continu une manette PlayStation branchee (USB ou Bluetooth) et range ses boutons dans `SONY`.
@@ -498,5 +552,15 @@ mod running_tests {
     #[ignore = "a lancer a la main, jeu ouvert"]
     fn the_running_game_is_seen() {
         assert!(super::game_running());
+    }
+}
+
+#[cfg(test)]
+mod edition_tests {
+    #[test]
+    fn the_normal_build_keeps_its_own_name() {
+        // Construite sans COMPAGNON_EDITION : c'est la vraie version.
+        assert!(!super::dev());
+        assert_eq!(super::app_name(), "Compagnon POE2");
     }
 }

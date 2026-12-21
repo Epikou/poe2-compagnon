@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE -->
+<html lang="en"><head><meta charset="utf-8"><title>Compagnon POE2</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./art/polices/polices.css">
+<link rel="stylesheet" href="./css/jetons.css">
+<link rel="stylesheet" href="./css/overlay.css">
+<link rel="stylesheet" href="./css/media.css"></head>
+<body class="lecteur">
+<div id="desk"><div class="win" id="win" data-theme="exile" data-frame="none">
+  <div class="bgl"></div>
+  <div class="lec">
+    <div class="tete" id="tete">
+      <span class="ico">♪</span><span class="quoi" id="quoi"></span>
+      <button id="plie" type="button">▾</button>
+    </div>
+    <form class="source" id="source" autocomplete="off">
+      <select id="srcsel"><option value="yt"></option><option value="tw"></option><option value="pc"></option><option value="sp"></option></select>
+      <input id="lien" type="text" spellcheck="false" maxlength="500"><button id="valide" type="submit">✓</button>
+    </form>
+    <div class="ecran" id="ecran"></div>
+    <div class="cmd">
+      <button id="prev" type="button">⏮</button><button id="lire" type="button">▶</button><button id="suiv" type="button">⏭</button>
+      <button id="muet" type="button">🔊</button><input id="vol" type="range" min="0" max="100" step="5">
+    </div>
+    <div class="etat" id="etat"></div>
+  </div>
+  <i class="grip e"></i><i class="grip se"></i>
+</div></div>
+<script type="module" src="./js/media.js"></script>
+</body></html>

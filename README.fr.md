@@ -30,9 +30,9 @@ Le Compagnon POE2 s'affiche par-dessus **Path of Exile 2** et te dit l'essentiel
 
 ## À ton goût
 
-Une barre discrète, un grand panneau, ou plusieurs panneaux placés où tu veux. Six thèmes, douze textures, sept cadres, dont un sculpté en pierre et or, et tes propres couleurs.
+Une barre discrète, un grand panneau, ou plusieurs panneaux placés où tu veux. Six thèmes, des textures, des fonds en ombre comme ceux des quêtes du jeu, des cadres dont un sculpté en pierre et or, tes propres couleurs, et la police **Fontin**, celle du jeu. Chaque panneau peut aussi avoir **sa propre apparence**.
 
-Un **mode édition** permet de placer et d'agrandir chaque élément directement par-dessus le jeu, avec une grille et une accroche. La ville et les maps ont chacune leur disposition, tout comme **la manette** et **le clavier-souris** : le compagnon passe de l'une à l'autre tout seul. Au premier lancement, tout est calculé pour la taille de ton écran.
+Le **mode édition** (touche **F2**, l'icône jaune du compagnon, ou **Start + Select** à la manette) réunit tout : placer et agrandir chaque élément par-dessus le jeu, avec une grille et une accroche, et tous les réglages en onglets. La ville et les maps ont chacune leur disposition, tout comme **la manette** et **le clavier-souris** : le compagnon suit le dernier appareil que tu touches, comme le jeu. Au premier lancement, tout est calculé pour la taille de ton écran, et un **tutoriel** te montre l'essentiel, pas à pas.
 
 <p align="center"><img src="images/themes.webp" alt="Le même panneau dans quatre thèmes : Exilé, Reliquaire, Vaal et Givre" width="100%"></p>
 
@@ -50,6 +50,10 @@ Tu as passé un dialogue trop vite ? Toute ton aventure reste à relire, ou à r
 
 <p align="center"><img src="images/histoire.webp" alt="La fenêtre du récit, avec un bouton de lecture par chapitre" width="430"></p>
 
+## Ta musique en jouant
+
+Un **lecteur multimédia** se pose où tu veux : une playlist **YouTube**, une chaîne **Twitch**, un dossier de musiques de ton PC, ou une télécommande pour **Spotify**. Tu changes de lien à la volée, tu le replies d'un clic, et il retient une place en ville et une en map. Le son du jeu, lui, reste à toi : le compagnon n'y touche jamais.
+
 ## Installation
 
 1. Télécharge **`Compagnon-POE2_…_x64-setup.exe`** depuis la [dernière version](https://github.com/Epikou/poe2-compagnon/releases/latest).
@@ -58,13 +62,20 @@ Tu as passé un dialogue trop vite ? Toute ton aventure reste à relire, ou à r
 
 Les mises à jour suivantes se font d'un clic, depuis l'onglet *À propos*.
 
+## Raccourcis
+
+| Clavier | Manette | Action |
+|---|---|---|
+| **F2** | **Start + Select** (Options + Create) | Ouvrir le mode édition, puis revenir au jeu |
+| **F3** | **L3 + R3** | Afficher ou masquer le compagnon |
+
+Chaque raccourci se change ou se coupe dans le mode édition, onglet *Panneaux*, groupe *Raccourcis*.
+
 ## À la manette
 
 | Boutons | Action |
 |---|---|
-| **Start + Select** (Options + Create) | Prendre les commandes du compagnon, puis revenir au jeu |
-| **L3 + R3** | Afficher ou masquer le compagnon |
-| **Croix ou stick gauche** | Passer de bouton en bouton, dans les panneaux et les réglages |
+| **Croix ou stick gauche** | Passer de bouton en bouton dans les panneaux |
 | **A / ✕** et **B / ○** | Valider, revenir au jeu |
 | **L2 / R2** et **L1 / R1** | Changer de panneau, changer d'onglet |
 
@@ -74,6 +85,8 @@ Manettes Xbox et PlayStation (DualShock 4, DualSense). C'est tout nouveau : dis-
 
 - Il **ne lit que le journal `Client.txt`** du jeu, en lecture seule.
 - Il ne lit pas la mémoire du jeu, ne modifie aucun de ses fichiers et **ne joue jamais à ta place**.
+- Pour savoir si tu joues au clavier ou à la manette, il regarde seulement si quelques touches de jeu sont appuyées (Espace, ZQSD, WASD, A, E, Q) : rien n'est enregistré, rien n'est envoyé au jeu.
+- Il ne touche jamais au son du jeu.
 - Il ne demande ni compte ni mot de passe. Tes données restent sur ton ordinateur.
 
 Comme le journal ne dit pas tout, c'est toi qui indiques le personnage que tu joues et les points que tu as déjà placés.
@@ -81,6 +94,7 @@ Comme le journal ne dit pas tout, c'est toi qui indiques le personnage que tu jo
 ## Limites connues
 
 - Les noms de compétences et de points passifs sont en anglais.
+- Les réglages du mode édition se font à la souris.
 - Le récit et les repères s'arrêtent à l'acte 4 pour l'instant.
 - La voix existe en français et en anglais, pas en espagnol.
 - Les builds fournis pour le Mercenaire et la Chasseresse n'ont pas d'ordre de points passifs.
@@ -111,7 +125,7 @@ Le programme se trouve ensuite dans `target/release/compagnon-poe2.exe`.
 - **Données de campagne et niveaux des gemmes** : [Exile-UI](https://github.com/Lailloken/Exile-UI), par Lailloken (licence MIT).
 - **Arbre passif** : projet Path of Building Community (PoE2).
 - **Textures et ornements** : Poly Haven, The Metropolitan Museum of Art, Openclipart (CC0).
-- **Polices** : Cinzel, Source Sans 3, Spectral (SIL Open Font License).
+- **Polices** : Fontin © Jos Buivenga ([exljbris](https://www.exljbris.com)), embarquée avec la permission de l'auteur ; Cinzel, Source Sans 3, Spectral (SIL Open Font License).
 - **Portraits des classes** : © Grinding Gear Games.
 
 <details>

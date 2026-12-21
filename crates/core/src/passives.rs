@@ -6,8 +6,9 @@
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PointKind {
+    #[default]
     #[serde(rename = "s")]
     Small,
     #[serde(rename = "n")]
@@ -21,8 +22,11 @@ pub enum PointKind {
 }
 
 /// Un point a prendre, tel qu'il est range dans le build.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PassivePoint {
+    /// Nom interne au jeu (`dexterity19`), celui que son journal ecrit quand le point est pris. Vide : build ancien.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub id: String,
     pub name: String,
     pub kind: PointKind,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -41,6 +45,8 @@ struct Node {
     stat: String,
     #[serde(default)]
     asc: Option<String>,
+    #[serde(rename = "i", default)]
+    game_id: String,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -157,7 +163,7 @@ impl Tree {
     fn take(&self, ids: &[u32], taken: &mut HashSet<u32>, out: &mut Vec<(u32, PassivePoint)>) {
         for &id in ids {
             if let (true, Some(n)) = (taken.insert(id), self.nodes.get(&id)) {
-                out.push((id, PassivePoint { name: n.name.clone(), kind: n.kind, stat: n.stat.clone() }));
+                out.push((id, PassivePoint { id: n.game_id.clone(), name: n.name.clone(), kind: n.kind, stat: n.stat.clone() }));
             }
         }
     }
@@ -186,6 +192,13 @@ mod tests {
 
     fn names(points: &[PassivePoint]) -> Vec<&str> {
         points.iter().map(|p| p.name.as_str()).collect()
+    }
+
+    #[test]
+    fn an_ordered_point_keeps_the_name_the_game_log_uses() {
+        let t = Tree::from_json(r#"{"starts":{"Monk":1},"nodes":{"1":{"n":"MONK","k":"s","c":[2]},"2":{"n":"Petit","k":"s","c":[],"i":"dexterity19"}}}"#).unwrap();
+        assert_eq!(t.order("Monk", &[vec![2]])[0].id, "dexterity19");
+        assert_eq!(tree().order("Monk", &[vec![2]])[0].id, "", "arbre sans noms internes");
     }
 
     #[test]

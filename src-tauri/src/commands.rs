@@ -14,7 +14,7 @@ use compagnon_core::progress::Progress;
 use compagnon_core::state::{Alert, GameState, Snapshot};
 use compagnon_core::tail::{LogTail, TailItem};
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::path::PathBuf;
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, State, WebviewWindow};
@@ -86,6 +86,8 @@ pub struct BuildSummary {
     pub ascendancy: u32,
     pub skills: u32,
     pub quests: u32,
+    /// Nom du build dans le planificateur du jeu, a y choisir ; vide s'il n'a pas pu y etre mis.
+    pub planner: String,
 }
 
 /// Un personnage connu, pour la liste des reglages et la fenetre de choix.
@@ -249,10 +251,13 @@ impl App {
         let _ = self.saved_progress.save(&self.paths.progress);
     }
 
-    /// En ville ou en map ? `None` : la zone n'est pas connue.
-    pub fn town(&self) -> Option<bool> {
+    /// En ville, en map, ou un menu du jeu ouvert ? `None` : la zone n'est pas connue.
+    pub fn place(&self) -> Option<&'static str> {
         let snap = self.snapshot();
-        snap.zone.is_some().then_some(snap.town)
+        if snap.tree_open {
+            return Some("menu");
+        }
+        snap.zone.is_some().then_some(disposition::place_name(snap.town))
     }
 
     /// La configuration suit l'endroit seulement : la commande reste celle qui est affichee (manette pas encore reconnue).
@@ -267,8 +272,8 @@ impl App {
 
     /// La configuration suit l'endroit et la manette : branchee, la sienne ; sinon, celle du clavier et de la souris.
     pub fn follow_input(&mut self, pad: bool) -> bool {
-        let town = self.town();
-        let changed = disposition::follow(&mut self.settings, pad, town);
+        let place = self.place();
+        let changed = disposition::follow(&mut self.settings, pad, place);
         if changed {
             let _ = self.save_settings();
         }
@@ -448,38 +453,48 @@ pub fn set_log_path(app: AppHandle, state: State<'_, Shared>, path: String) -> b
 /// Importe un build colle : un code Path of Building, ou un lien poe.ninja dont on va chercher le code.
 #[tauri::command]
 pub async fn import_build(app: AppHandle, text: String) -> Result<BuildSummary, String> {
-    let (code, page) = match build_import::poe_ninja(&text) {
-        Some(link) => (crate::ninja::fetch(&link).await?, link.page),
-        None => (text, String::new()),
+    let (code, from) = match build_import::poe_ninja(&text) {
+        Some(link) => {
+            let (code, league) = crate::ninja::fetch(&link).await?;
+            (code, Origin { author: link.player(), league, page: link.page })
+        }
+        None => (text, Origin::default()),
     };
     let state = app.state::<Shared>();
-    import_code(&app, &state, &code, page)
+    import_code(&app, &state, &code, from)
 }
 
-/// Le palier de build se montre avec chaque commande. Deja montre en ville ou en map seulement : c'est le choix du joueur, on n'y touche pas.
-fn show_build(s: &mut Settings) {
-    fn has(secs: &BTreeMap<String, bool>, panels: &[settings::Panel]) -> bool {
-        std::iter::once(secs).chain(panels.iter().map(|p| &p.secs)).any(|m| m.get("build") == Some(&true))
+/// Le build part aussi dans le planificateur de build du jeu, qui surligne les points prevus dans son arbre.
+/// Seulement si le jeu a deja son dossier dans Documents ; un fichier par personnage (ou un commun, sans nom).
+fn send_to_planner(app: &AppHandle, build: &Build, who: &str) -> Option<String> {
+    use tauri::Manager as _;
+    let file = compagnon_core::planner::planner_file(build)?;
+    let docs = app.path().document_dir().ok()?;
+    let game = docs.join("My Games").join("Path of Exile 2");
+    if !game.is_dir() {
+        return None;
     }
-    let input = |key: &str| key.split('/').next().unwrap_or_default().to_string();
-    let mut shown: BTreeSet<String> = s.confs.iter().filter(|(_, c)| has(&c.main.secs, &c.panels)).map(|(k, _)| input(k)).collect();
-    if has(&s.secs, &s.panels) {
-        shown.insert(s.input.clone());
-    }
-    if !shown.contains(&s.input) {
-        s.secs.insert("build".into(), true);
-    }
-    for (_, c) in s.confs.iter_mut().filter(|(k, _)| !shown.contains(&input(k))) {
-        c.main.secs.insert("build".into(), true);
-    }
+    let dir = game.join("BuildPlanner");
+    let name = if who.is_empty() { "Compagnon".to_string() } else { format!("Compagnon-{}", characters::file_key(who)) };
+    std::fs::create_dir_all(&dir).ok()?;
+    std::fs::write(dir.join(format!("{name}.build")), serde_json::to_vec_pretty(&file).ok()?).ok()?;
+    file["name"].as_str().map(str::to_string)
 }
 
-fn import_code(app: &AppHandle, state: &State<'_, Shared>, text: &str, page: String) -> Result<BuildSummary, String> {
+/// D'ou vient un build importe : la page poe.ninja, son personnage et sa ligue (vides pour un code colle).
+#[derive(Default)]
+struct Origin {
+    page: String,
+    author: String,
+    league: String,
+}
+
+fn import_code(app: &AppHandle, state: &State<'_, Shared>, text: &str, from: Origin) -> Result<BuildSummary, String> {
     let mut a = lock(state);
     let gems = GemTable::load(&a.paths.data.join("gems.json"));
     let tree = Tree::load(&a.paths.data.join("tree.json"));
     let mut build = build_import::import(text, &gems, &tree).map_err(|e| e.code().to_string())?;
-    build.url = page;
+    (build.url, build.author, build.league) = (from.page, from.author, from.league);
     if let Some(dir) = a.paths.build.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
@@ -493,12 +508,12 @@ fn import_code(app: &AppHandle, state: &State<'_, Shared>, text: &str, page: Str
     std::fs::write(&target, json).map_err(|_| "unwritable".to_string())?;
     a.settings.build_source = "imported".into();
     if !who.is_empty() {
-        a.chars.entry(who).or_default().build = "auto".into();
+        a.chars.entry(who.clone()).or_default().build = "auto".into();
         let _ = characters::save_prefs(&a.store().prefs(), &a.chars);
     }
-    show_build(&mut a.settings);
+    let planner = send_to_planner(app, &build, &who).unwrap_or_default();
     let _ = a.save_settings();
-    let summary = summary(&build);
+    let summary = BuildSummary { planner, ..summary(&build) };
     a.reload_build();
     let _ = app.emit("settings-changed", &a.settings);
     let _ = app.emit("snapshot", a.snapshot());
@@ -528,7 +543,7 @@ pub fn app_version(app: AppHandle) -> String {
     app.package_info().version.to_string()
 }
 
-fn overlay(app: &AppHandle) -> Result<WebviewWindow, String> {
+pub(crate) fn overlay(app: &AppHandle) -> Result<WebviewWindow, String> {
     app.get_webview_window("overlay").ok_or_else(|| "fenetre absente".to_string())
 }
 
@@ -544,12 +559,18 @@ pub fn panel_id(label: &str) -> Option<u32> {
 /// Celles qui n'existent que dans l'autre configuration (ville ou map) sont pretes, mais cachees.
 /// Jamais en tenant le verrou des reglages.
 pub fn bars(app: &AppHandle) -> Vec<WebviewWindow> {
-    let shown = {
+    let (shown, icon) = {
         let state = app.state::<Shared>();
         let a = lock(&state);
-        shown_panels(&a.settings)
+        (shown_panels(&a.settings), crate::icone::wanted(&a.settings, crate::clavier::pad_input()))
     };
-    app.webview_windows().into_iter().filter(|(label, _)| panel_id(label).is_some_and(|id| shown.contains(&id))).map(|(_, w)| w).collect()
+    let mut all: Vec<WebviewWindow> = app.webview_windows().into_iter().filter(|(label, _)| panel_id(label).is_some_and(|id| shown.contains(&id))).map(|(_, w)| w).collect();
+    // Le lecteur media va et vient avec les panneaux ; l'icone du compagnon aussi, au clavier et a la souris.
+    all.extend(app.get_webview_window(crate::media::LABEL));
+    if icon {
+        all.extend(app.get_webview_window(crate::icone::LABEL));
+    }
+    all
 }
 
 /// Les panneaux de la configuration affichee (0 : le principal).
@@ -557,10 +578,10 @@ fn shown_panels(s: &Settings) -> BTreeSet<u32> {
     std::iter::once(0).chain(s.panels.iter().map(|p| p.id)).collect()
 }
 
-/// Les panneaux dont la fenetre doit exister : ceux de la ville et de la map, pour la commande affichee.
+/// Les panneaux dont la fenetre doit exister : ceux de chaque endroit, pour la commande affichee.
 fn kept_panels(s: &Settings) -> BTreeSet<u32> {
     let mut ids = shown_panels(s);
-    for place in ["town", "map"] {
+    for place in disposition::PLACES {
         if let Some(c) = s.confs.get(&disposition::key(&s.input, place)) {
             ids.extend(c.panels.iter().map(|p| p.id));
         }
@@ -588,6 +609,14 @@ fn saved_place(s: &Settings, label: &str, playing: bool) -> (Option<(i32, i32)>,
     if label == HELP {
         return (s.hx.zip(s.hy), s.hrw.zip(s.hrh), HAnchor::Center, VAnchor::Top);
     }
+    if label == crate::media::LABEL {
+        // Deplie vers le haut : c'est le bas qui reste fixe quand il se replie ou se deplie.
+        let v = if s.media.up { VAnchor::Bottom } else { VAnchor::Top };
+        return (s.media.x.zip(s.media.y), s.media.rw.zip(s.media.rh), HAnchor::Left, v);
+    }
+    if label == crate::icone::LABEL {
+        return (s.icone.x.zip(s.icone.y), s.icone.rw.zip(s.icone.rh), HAnchor::Right, VAnchor::Top);
+    }
     let id = panel_id(label).unwrap_or(0);
     let (h, v) = anchors(s, id);
     match s.panels.iter().find(|p| p.id == id && id > 0) {
@@ -614,6 +643,16 @@ fn place_for(app: &AppHandle, win: &WebviewWindow, w: u32, h: u32) -> Option<(i3
         (None, _) if win.label() == HELP => {
             let m = screen_of_bar(app);
             (m.x + (m.w as i32 - w as i32) / if playing { 1 } else { 2 }, m.y)
+        }
+        // L'icone du compagnon : en haut a droite, la ou est l'aide manette (qui n'est pas la au clavier).
+        (None, _) if win.label() == crate::icone::LABEL => {
+            let m = screen_of_bar(app);
+            (m.x + m.w as i32 - w as i32 - 8, m.y + 8)
+        }
+        // Le lecteur, au premier lancement : en haut a droite, sous l'aide manette.
+        (None, _) if win.label() == crate::media::LABEL => {
+            let m = screen_of_bar(app);
+            (m.x + m.w as i32 - w as i32 - 24, m.y + 120)
         }
         _ => return None,
     };
@@ -643,6 +682,16 @@ pub fn place_help(app: &AppHandle) {
     }
 }
 
+/// Met cette fenetre a sa place retenue.
+pub fn place_one(app: &AppHandle, w: &WebviewWindow) {
+    let Ok(r) = rect_of(w) else { return };
+    match place_for(app, w, r.w, r.h) {
+        Some((x, y)) if (x, y) != (r.x, r.y) => put(w, x, y),
+        Some(_) => {}
+        None => keep_on_screen(w),
+    }
+}
+
 /// Remet chaque fenetre a sa place retenue (lancement, changement de personnage).
 pub fn place_all(app: &AppHandle) {
     for w in bars(app).into_iter().chain(app.get_webview_window(HELP)) {
@@ -668,6 +717,15 @@ fn remember_position(app: &AppHandle, win: &WebviewWindow) -> Result<(), String>
         (a.settings.gx, a.settings.gy, a.settings.grw, a.settings.grh) = (Some(r.x), Some(r.y), Some(r.w), Some(r.h));
     } else if win.label() == HELP {
         (a.settings.hx, a.settings.hy, a.settings.hrw, a.settings.hrh) = (Some(r.x), Some(r.y), Some(r.w), Some(r.h));
+    } else if win.label() == crate::media::LABEL {
+        // La place du contexte en cours (manette ou clavier, ville ou map) : les trois autres ne bougent pas.
+        let k = crate::settings::media_key(&a.settings.input, &a.settings.place);
+        let m = &mut a.settings.media;
+        (m.x, m.y, m.rw, m.rh) = (Some(r.x), Some(r.y), Some(r.w), Some(r.h));
+        m.places.insert(k, crate::settings::MediaPlace { x: r.x, y: r.y, rw: r.w, rh: r.h, pw: m.pw });
+    } else if win.label() == crate::icone::LABEL {
+        let m = &mut a.settings.icone;
+        (m.x, m.y, m.rw, m.rh) = (Some(r.x), Some(r.y), Some(r.w), Some(r.h));
     } else if id == 0 {
         (a.settings.x, a.settings.y, a.settings.rw, a.settings.rh) = (Some(r.x), Some(r.y), Some(r.w), Some(r.h));
     } else if let Some(p) = a.settings.panels.iter_mut().find(|p| p.id == id) {
@@ -685,11 +743,12 @@ pub fn sync_panels(app: &AppHandle) {
     // Un seul passage a la fois : deux passages simultanes creaient des fenetres en double.
     static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
     let _guard = ONE_AT_A_TIME.lock().unwrap_or_else(|p| p.into_inner());
-    let (shown, kept, ontop) = {
+    let (shown, kept, ontop, media) = {
         let state = app.state::<Shared>();
         let a = lock(&state);
-        (shown_panels(&a.settings), kept_panels(&a.settings), a.settings.ontop)
+        (shown_panels(&a.settings), kept_panels(&a.settings), a.settings.ontop, a.settings.media.on)
     };
+    let player = crate::media::sync(app, media, ontop);
     for (label, win) in app.webview_windows() {
         let Some(id) = panel_id(&label) else { continue };
         if !kept.contains(&id) {
@@ -704,7 +763,7 @@ pub fn sync_panels(app: &AppHandle) {
             continue;
         }
         let built = tauri::WebviewWindowBuilder::new(app, &label, tauri::WebviewUrl::App("overlay.html".into()))
-            .title("Compagnon POE2")
+            .title(crate::native::app_name())
             .initialization_script(format!("window.__PANEL__ = {id};"))
             .inner_size(420.0, 60.0)
             .decorations(false)
@@ -750,6 +809,15 @@ pub fn sync_panels(app: &AppHandle) {
             }
         }
     }
+    if let Some(win) = player.filter(|w| !w.is_visible().unwrap_or(false)) {
+        let now = rect_of(&win).map_or((380, 260), |r| (r.w, r.h));
+        if let Some((x, y)) = place_for(app, &win, now.0, now.1) {
+            put(&win, x, y);
+        }
+        if visible() && !crate::edition::editing() {
+            let _ = win.show();
+        }
+    }
 }
 
 /// Les fenetres du compagnon n'apparaissent pas dans Alt+Tab.
@@ -763,7 +831,7 @@ pub fn hide_from_switcher(win: &WebviewWindow) {
 }
 
 /// Memes options de navigateur que les fenetres declarees dans tauri.conf.json (elles doivent etre identiques partout).
-const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --autoplay-policy=no-user-gesture-required";
+pub const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,CalculateNativeWinOcclusion --disable-background-timer-throttling --disable-renderer-backgrounding --disable-backgrounding-occluded-windows --autoplay-policy=no-user-gesture-required";
 
 /// Ce que la fenetre occupe a l'ecran, sans la marge ou depassent les ornements : c'est cette place-la qu'on retient et qu'on borne a l'ecran.
 fn rect_of(win: &WebviewWindow) -> Result<Rect, String> {
@@ -909,7 +977,7 @@ pub fn reset_positions(app: AppHandle, state: State<'_, Shared>) -> Result<(), S
     let (screen, dpi) = main_screen(&app);
     {
         let mut a = lock(&state);
-        let pad = if a.settings.per_input { a.settings.input == "pad" } else { crate::manette::plugged() };
+        let pad = if a.settings.per_input { a.settings.input == "pad" } else { crate::clavier::pad_input() };
         disposition::replace_panels(&mut a.settings, pad, screen, dpi);
         a.save_settings().map_err(|e| e.to_string())?;
         let _ = app.emit("settings-changed", &a.settings);
@@ -1176,7 +1244,7 @@ pub fn use_default_build(app: AppHandle, state: State<'_, Shared>) {
 }
 
 fn summary(b: &Build) -> BuildSummary {
-    BuildSummary { name: b.name.clone(), source: b.source.clone(), steps: b.steps.len() as u32, passives: b.passives.len() as u32, ascendancy: b.ascendancy.len() as u32, skills: b.skills.len() as u32, quests: b.quests.len() as u32 }
+    BuildSummary { name: b.name.clone(), source: b.source.clone(), steps: b.steps.len() as u32, passives: b.passives.len() as u32, ascendancy: b.ascendancy.len() as u32, skills: b.skills.len() as u32, quests: b.quests.len() as u32, planner: String::new() }
 }
 
 /// Les personnages connus, celui qui est suivi en premier puis par nom.
@@ -1212,7 +1280,7 @@ pub fn list_characters(state: State<'_, Shared>) -> Vec<CharacterRow> {
 /// Tout ce qui suit un changement de personnage : fenetres, reglages, etat.
 pub fn announce_character(app: &AppHandle, mut a: std::sync::MutexGuard<'_, App>) {
     // La configuration de l'endroit ou est ce personnage, avec la commande presente.
-    a.follow_input(crate::manette::plugged());
+    a.follow_input(crate::clavier::pad_input());
     let settings = a.settings.clone();
     let snapshot = a.snapshot();
     drop(a);
@@ -1332,6 +1400,7 @@ pub fn credits(state: State<'_, Shared>) -> String {
 mod window_tests {
     use super::*;
     use crate::settings::Panel;
+    use std::collections::BTreeMap;
 
     fn panel(id: u32) -> Panel {
         Panel { id, secs: BTreeMap::new(), ..disposition::conf_of(&Settings::default()).main }
@@ -1353,7 +1422,7 @@ mod window_tests {
         let mut s = four();
         assert_eq!(shown_panels(&s), BTreeSet::from([0, 2, 3]));
         assert_eq!(kept_panels(&s), BTreeSet::from([0, 2, 3, 4]), "la map de la meme commande est prete, pas le clavier");
-        assert!(disposition::follow(&mut s, true, Some(false)));
+        assert!(disposition::follow(&mut s, true, Some("map")));
         assert_eq!(shown_panels(&s), BTreeSet::from([0, 2, 4]));
         assert_eq!(kept_panels(&s), BTreeSet::from([0, 2, 3, 4]), "aucune fenetre a recreer");
     }
@@ -1364,25 +1433,6 @@ mod window_tests {
         assert_eq!(saved_place(&s, "overlay", true).0, Some((10, 20)));
         let (at, size, ..) = saved_place(&s, "panel-4", true);
         assert_eq!((at, size), (None, None));
-    }
-
-    #[test]
-    fn an_imported_build_shows_for_each_input_unless_one_place_already_has_it() {
-        let mut s = four();
-        s.confs.get_mut("pad/map").unwrap().panels[0].secs.insert("build".into(), true);
-        s.secs.insert("build".into(), false);
-        for c in s.confs.values_mut() {
-            c.main.secs.insert("build".into(), false);
-        }
-        show_build(&mut s);
-        assert!(!s.confs["pad/map"].main.secs["build"], "deja montre dans un autre panneau");
-        assert!(!s.secs["build"], "le joueur ne le veut qu'en map : la ville reste comme il l'a laissee");
-        assert!(s.confs["mouse/town"].main.secs["build"] && s.confs["mouse/map"].main.secs["build"], "montre nulle part au clavier : il arrive aux deux endroits");
-        // Et dans l'autre sens : montre par la configuration active seulement.
-        s.confs.get_mut("pad/map").unwrap().panels[0].secs.insert("build".into(), false);
-        s.secs.insert("build".into(), true);
-        show_build(&mut s);
-        assert!(!s.confs["pad/map"].main.secs["build"]);
     }
 
     #[test]
@@ -1414,7 +1464,7 @@ mod window_tests {
     fn a_page_one_place_late_never_writes_the_town_layout_over_the_map_one() {
         let town = four();
         let mut now = town.clone();
-        assert!(disposition::follow(&mut now, true, Some(false)));
+        assert!(disposition::follow(&mut now, true, Some("map")));
         let mut sent = town;
         (sent.fs, sent.vvol) = (30, 12);
         for places in [false, true] {

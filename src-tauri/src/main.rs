@@ -3,13 +3,16 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod characters;
+mod clavier;
 mod commands;
 mod disposition;
 mod edition;
 mod geometry;
+mod icone;
 mod logpath;
 mod manette;
 mod marge;
+mod media;
 mod ninja;
 mod native;
 mod plein_ecran;
@@ -65,10 +68,15 @@ pub(crate) fn toggle_overlay(app: &AppHandle) {
 
 fn tray(app: &AppHandle) -> tauri::Result<()> {
     let toggle = MenuItem::with_id(app, "toggle", "Show / Hide", true, None::<&str>)?;
+    let settings = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
-    let menu = Menu::with_items(app, &[&toggle, &quit])?;
-    let mut builder = TrayIconBuilder::new().tooltip("Compagnon POE2").menu(&menu).on_menu_event(|app, event| match event.id.as_ref() {
+    let menu = Menu::with_items(app, &[&toggle, &settings, &quit])?;
+    let mut builder = TrayIconBuilder::new().tooltip(native::app_name()).menu(&menu).on_menu_event(|app, event| match event.id.as_ref() {
         "toggle" => toggle_overlay(app),
+        // Les reglages sont le mode edition : il s'ouvre sur le panneau principal.
+        "settings" => {
+            let _ = edition::open(app, 0);
+        }
         "quit" => app.exit(0),
         _ => {}
     });
@@ -97,6 +105,8 @@ fn watch(app: AppHandle) {
         let mut screen = Screen::default();
         let mut opened: Option<Instant> = None;
         let mut pad = disposition::Steady::new(manette::plugged(), Instant::now());
+        // La disposition montree : manette ou clavier et souris (le dernier appareil utilise, manette branchee).
+        let mut shown_input: Option<bool> = None;
         loop {
             std::thread::sleep(Duration::from_millis(500));
             let state = app.state::<Shared>();
@@ -106,7 +116,10 @@ fn watch(app: AppHandle) {
                 let tick = a.tick(editing);
                 // Ville ou map, manette branchee ou debranchee : la configuration voulue prend la place (jamais pendant un glisser ni l'edition).
                 // Tant que la manette n'est pas sure, seul l'endroit compte.
-                let plugged = pad.see(manette::plugged(), Instant::now());
+                // Le journal dit si la boutique ou le clavier du jeu sont ouverts : la disposition n'y change pas.
+                let log = a.snapshot();
+                clavier::from_log(log.shop, log.virtual_keyboards);
+                let plugged = pad.see(manette::plugged(), Instant::now()).map(|p| p && clavier::pad_input());
                 let held = editing || commands::moving();
                 let swapped = match plugged {
                     _ if held => false,
@@ -116,6 +129,11 @@ fn watch(app: AppHandle) {
                 let settings = (tick.settings_changed || swapped).then(|| a.settings.clone());
                 (tick, a.snapshot(), settings)
             };
+            // Manette posee pour le clavier (ou reprise) : l'aide manette et l'icone du compagnon suivent.
+            let input = clavier::pad_input();
+            if shown_input.replace(input) != Some(input) && !editing {
+                manette::refresh(&app);
+            }
             let (alerts, changed) = (tick.alerts, tick.changed);
             if let Some(settings) = settings {
                 // Autre profil : dit avant les reglages, les pages oublient ce qu'elles gardaient du precedent (pas au simple passage ville / map).
@@ -259,8 +277,11 @@ static EDITION: [u8; 12] = *b"1de5698a1a1a";
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_updater::Builder::new().build())
+        // Les fichiers du PC que lit le lecteur media : seulement ceux des dossiers que le joueur lui a donnes.
+        .register_uri_scheme_protocol("media", |_ctx, request| media::serve(&request))
         .setup(|app| {
             let handle = app.handle().clone();
+            media::watch_game(handle.clone());
             let dir = handle.path().app_data_dir()?;
             let paths = Paths {
                 data: data_dir(&handle),
@@ -293,12 +314,14 @@ fn main() {
             if let Some(win) = handle.get_webview_window("overlay") {
                 let _ = win.set_always_on_top(ontop);
             }
+            icone::create(&handle, ontop);
             commands::place_all(&handle);
             commands::sync_panels(&handle);
             tray(&handle)?;
             update::watch(handle.clone());
             watch_foreground(handle.clone());
             manette::watch(handle.clone());
+            clavier::watch(handle.clone());
             marge::watch();
             watch(handle);
             Ok(())
@@ -318,6 +341,11 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_snapshot,
+            media::media_files,
+            media::media_keyboard,
+            manette::pad_held,
+            media::media_spotify,
+            media::media_remote,
             commands::get_settings,
             commands::save_settings,
             commands::detect_log_path,
@@ -343,6 +371,7 @@ fn main() {
             manette::pick_close,
             manette::page_ready,
             manette::tuto_done,
+            manette::tuto_seen,
             manette::fullscreen_done,
             commands::set_autostart,
             commands::set_always_on_top,

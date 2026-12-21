@@ -2,14 +2,14 @@
 // La barre (ou le panneau) : affichage, alertes, manipulation.
 import { invoke, listen, inTauri, inFrame, devBar, broadcast } from './bridge.js';
 import { setLang, t } from './i18n.js';
-import { viewModel, render, secHtml, peekTarget, fitTips, tipHtml, tipActs, timeMerged, ptActsHtml, PEEK_DEFAULT, SECTIONS } from './sections.js';
+import { viewModel, retire, render, secHtml, peekTarget, fitTips, tipHtml, tipActs, timeMerged, ptActsHtml, PEEK_DEFAULT, SECTIONS } from './sections.js';
 import { trigger } from './alerts.js';
 import { startFx } from './fx.js';
 import { applyLook, artCadre, ART } from './look.js';
 import { habilleur } from './cadre.js';
-import { clampSize, rowsWidth, rowsWant, rowLayout, partage, foldPlan, barLimit, stackClasses, isDrag, lineHeight, densOf, panelCols, expandStep, popUp, DENS } from './layout.js';
+import { clampSize, zoomSize, rowsWidth, rowsWant, rowLayout, partage, foldPlan, barLimit, stackClasses, isDrag, lineHeight, densOf, panelCols, expandStep, popUp, DENS } from './layout.js';
 import { startMarquee } from './marquee.js';
-import { view, store, panelIds } from './panels.js';
+import { view, store, panelIds, blankPanel } from './panels.js';
 import { tellNews, speak, speaks, voiceLang, loadVoice, stopVoice, hasStory, hostVoice, sectionVoices, voices, volume, garderMemoire, oublier } from './voice.js';
 import { padFlat, padStart, padNext, padKeep, padIndex } from './pad.js';
 
@@ -19,6 +19,8 @@ const PANEL = Number(window.__PANEL__ ?? new URLSearchParams(location.search).ge
 const CADRE = inFrame;
 // Une seule page joue la voix, sinon les lectures se superposent.
 const PARLE = PANEL === 0 && !CADRE;
+// Les panneaux sont toujours verrouilles en jeu : on les deplace et on les redimensionne dans le mode edition.
+const FIXE = !CADRE;
 let ALL = null; // tous les reglages ; C n'en est que la vue de ce panneau
 
 const B = document.body;
@@ -76,6 +78,8 @@ function apply() {
   setLang(C.lang);
   const line = C.mode === 'line';
   B.classList.toggle('line', line);
+  // Verticale : en barre, les parties l'une sous l'autre et le texte passe a la ligne (rien n'est coupe).
+  B.classList.toggle('vert', line && C.disp === 'v');
   const stack = stackClasses(C);
   for (const k in stack) B.classList.toggle(k, stack[k]);
   for (const d of DENS) B.classList.toggle(`d-${d}`, d === dens());
@@ -93,13 +97,17 @@ function apply() {
   st.setProperty('--fs', `${C.fs}px`);
   st.setProperty('--lh', `${lineHeight(C.fs, dens())}px`);
   st.setProperty('--alpha', C.alpha / 100);
-  st.setProperty('--hl', C.hl);
+  st.setProperty('--calpha', (C.calpha ?? 100) / 100);
+  st.setProperty('--balpha', (C.balpha ?? 100) / 100);
+  // surbrillance « aucune » : la couleur d'origine pour le numero, plus de cadre lumineux autour du panneau
+  st.setProperty('--hl', C.hl && C.hl !== 'none' ? C.hl : '#22d3ee');
+  B.classList.toggle('sans-hl', C.hl === 'none');
   st.setProperty('--pw', `${C.pw}px`);
   st.setProperty('--ph', C.ph ? `${C.ph}px` : 'none');
   B.classList.toggle('no-icons', !C.icons);
   B.classList.toggle('no-details', !C.details);
   B.classList.toggle('gamecolors', !!C.gamecolors);
-  B.classList.toggle('locked', !!C.lock);
+  B.classList.toggle('locked', FIXE);
   B.classList.toggle('lightwin', lk.light);
   B.classList.toggle('fx-none', !C.fx);
   B.classList.toggle('fx-ambient', C.fx && C.ambient);
@@ -123,7 +131,7 @@ function paintVoice() {
 }
 function draw() {
   if (!C || !snap) return;
-  vm = viewModel(demo || snap, C, { fresh });
+  vm = retire(viewModel(demo || snap, C, { fresh }));
   if (ex.sec && (vm.message || sec(ex.sec).classList.contains('empty') || C.secs[ex.sec] === false)) ex = { sec: null, pinned: false, auto: false };
   vm.say = SAY = sectionVoices(demo || snap, C, voices()); // avant planFold : les boutons lecture prennent de la place
   cadrePrepare(B.classList.contains('rien'));
@@ -131,10 +139,10 @@ function draw() {
   userWidths(true);
   hiddenTips = render(win, vm, C, { now: Date.now() < nowUntil, open: ex.sec, pinned: ex.pinned, fold });
   // Sous un cadre a grands coins, le bandeau du panneau porte un titre : l'acte en cours, sinon le nom du compagnon.
-  // Rien a montrer : le panneau principal ne garde que sa roue ; un autre panneau s'efface, sauf quand on le regle.
+  // Rien a montrer : le panneau s'efface entierement, roue comprise (le principal aussi), sauf quand on le regle.
   const rien = !vm.message && !win.classList.contains('town') && !SECTIONS.some((n) => C.secs[n] !== false && !sec(n).classList.contains('empty'));
   if (B.classList.contains('rien') !== rien) { B.classList.toggle('rien', rien); cadrePrepare(rien); foldSig = ''; if (!rien) planFold(); }
-  const blank = rien && PANEL !== 0 && !CADRE && !B.classList.contains('pfocus');
+  const blank = blankPanel({ nothing: rien, message: !!vm.message, panel: PANEL, settings: C, inFrame: CADRE, focused: B.classList.contains('pfocus') });
   if (B.classList.contains('blank') !== blank) { B.classList.toggle('blank', blank); fit(); }
   ptitle.textContent = vm.zone?.act != null ? t('pbar.act', { act: vm.zone.act }) : t('pbar.title');
   layoutRows();
@@ -182,7 +190,7 @@ function userWidths(on) {
   const line = C.mode === 'line';
   for (const n of RESIZABLE) {
     const e = sec(n);
-    const w = on && line && !fold[n] && C.w[n];
+    const w = on && line && C.disp !== 'v' && !fold[n] && C.w[n];
     e.style.flex = w ? 'none' : '';
     e.style.width = w ? `${w}px` : '';
     e.style.maxWidth = w ? 'none' : '';
@@ -216,10 +224,10 @@ function measure(shown, free = false) {
  */
 function planFold() {
   const line = C.mode === 'line';
-  if (!line || vm.message) { fold = {}; foldSig = ''; foldMin = 0; tight = false; return; }
+  if (!line || vm.message || C.disp === 'v') { fold = {}; foldSig = ''; foldMin = 0; tight = false; return; }
   const limit = screenMax();
   const now = Date.now() < nowUntil;
-  const sig = JSON.stringify([limit, win.style.getPropertyValue('--art-x'), C.lw, C.rows, C.fs, dens(), C.icons, C.w, C.secs, C.order, C.lang, C.theme, B.classList.contains('fontin'), now, Object.keys(vm.say),
+  const sig = JSON.stringify([limit, win.style.getPropertyValue('--art-x'), C.lw, C.rows, C.fs, dens(), C.icons, C.w, C.secs, C.order, C.lang, C.theme, win.dataset.police, now, Object.keys(vm.say),
     SECTIONS.map((n) => secHtml(n, vm, dens(), { line: true }).html), vm.pts ? ptActsHtml(vm.pts) : '']);
   if (sig === foldSig) return;
   foldSig = sig;
@@ -256,12 +264,22 @@ function layoutRows() {
   const multi = line && C.rows > 1;
   const all = [...secs.querySelectorAll('.sec')];
   const limit = screenMax();
-  const spread = line && !vm.message && (multi || C.lw > 0 || tight);
+  const spread = line && !vm.message && C.disp !== 'v' && (multi || C.lw > 0 || tight);
   B.classList.toggle('wide', line && (C.lw > 0 || tight));
   win.style.minWidth = line && foldMin ? `${foldMin}px` : '';
   win.style.setProperty('--fold', win.style.minWidth || '0px');
   win.style.width = line && C.lw ? `${Math.min(C.lw, limit)}px` : '';
-  if (!spread) { for (const e of all) if (!(line && C.w[e.dataset.sec] && !fold[e.dataset.sec])) e.style.flex = ''; return; }
+  // Verticale, cran normal : chaque chose a ne pas rater sur sa ligne, avec sa recompense ; rien n'est cache.
+  if (line && C.disp === 'v') {
+    const miss = sec('miss');
+    if (miss.dataset.d === 'normal' && !miss.classList.contains('ico') && vm.miss.items.length > 0) {
+      const b = miss.querySelector('.body'); b._h = null;
+      b.innerHTML = vm.miss.items.map((x) => `<div class="tip">${tipHtml(x)}${tipActs(x, vm.miss.undo && x === vm.miss.items[0])}</div>`).join('');
+      const more = miss.querySelector('.more'); if (more) more.textContent = '';
+      hiddenTips = 0;
+    }
+  }
+  if (!spread) { for (const e of all) if (!(line && C.disp !== 'v' && C.w[e.dataset.sec] && !fold[e.dataset.sec])) e.style.flex = ''; return; }
   // Cran normal : les astuces sont mesurees entieres, c'est la largeur trouvee qui decidera combien en montrer.
   const miss = sec('miss');
   const tips = miss.dataset.d === 'normal' && !miss.classList.contains('ico') && vm.miss.items.length > 0;
@@ -295,7 +313,8 @@ win.addEventListener('mouseenter', () => { hovering = true; });
 win.addEventListener('mouseleave', () => { hovering = false; });
 const resetMarquee = startMarquee(
   // En barre : chaque texte coupe (au cran etendu, chacune des deux lignes) ; en panneau : la colonne entiere.
-  () => (C?.mode === 'line'
+  () => (C?.mode === 'line' && C.disp === 'v' ? []
+    : C?.mode === 'line'
     ? [...secs.querySelectorAll(`.sec:not(.empty):not(.ico)${C.scroll ? '' : '[data-sec=miss][data-d=full]'} .body`)].flatMap((b) => { const ls = [...b.querySelectorAll('.l1,.l2')]; return (ls.length ? ls : [b]).map((el) => ({ el, axis: 'x' })); })
     : [{ el: secs, axis: 'y', sign: C?.pdir === 'up' ? -1 : 1 }]),
   // A ne pas rater, en barre etendue : le texte coupe defile toujours, meme sans l'option.
@@ -581,7 +600,7 @@ function startMove(e, el) {
 let moved = false;
 function movable(el) {
   el.addEventListener('pointerdown', (e) => {
-    if (!C || C.lock || e.button !== 0 || e.target.closest('.grip,.ptacts,.ptok,.all')) return;
+    if (!C || FIXE || e.button !== 0 || e.target.closest('.grip,.ptacts,.ptok,.all')) return;
     const x0 = e.screenX;
     const y0 = e.screenY;
     const stop = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', stop); };
@@ -602,17 +621,17 @@ movable(handle);
 movable(secs);
 movable(skrow);
 
-// ---------- roue : clic = reglages ----------
+// ---------- roue : clic = reglages, c'est-a-dire le mode edition (il sert de menu) ----------
 handle.addEventListener('click', (e) => {
   e.stopPropagation();
-  if (popup === 'menu') { closePopup(); return; }
   if (popup) closePopup();
-  openPopup('menu', C.mode === 'line' ? win : handle, null);
+  // Deja dans le mode edition : la fiche du panneau s'ouvre d'elle-meme.
+  if (!CADRE) invoke('edit_start', { id: PANEL });
 });
 
 // ---------- panneau : la poignee fine (visible au survol) deplace toute la fenetre, sans attendre ----------
 pbar.addEventListener('pointerdown', (e) => {
-  if (!C || C.lock || e.button !== 0) return;
+  if (!C || FIXE || e.button !== 0) return;
   e.preventDefault();
   startMove(e, pbar);
 });
@@ -621,9 +640,9 @@ pbar.addEventListener('pointerdown', (e) => {
 const clamp = (v, a, b) => Math.max(a, Math.min(b, Math.round(v)));
 function grip(g, start, move, reset) {
   g.addEventListener('click', (e) => e.stopPropagation());
-  g.addEventListener('dblclick', (e) => { e.stopPropagation(); if (C.lock) return; reset(); apply(); save(); });
+  g.addEventListener('dblclick', (e) => { e.stopPropagation(); if (FIXE) return; reset(); apply(); save(); });
   g.addEventListener('pointerdown', (e) => {
-    if (C.lock || e.button !== 0) return;
+    if (FIXE || e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
     closeLight();
@@ -641,7 +660,7 @@ for (const n of RESIZABLE) {
 // Le trait entre deux elements « A ne pas rater » : l'un s'elargit, l'autre cede. Double-clic : partage automatique.
 // (les elements sont recrees a chaque affichage : c'est leur section, elle toujours la, qui ecoute)
 const missSec = sec('miss');
-const trait = (e) => (C && !C.lock && e.target.closest('.isep')) || null;
+const trait = (e) => (C && !FIXE && e.target.closest('.isep')) || null;
 missSec.addEventListener('click', (e) => { if (e.target.closest('.isep')) e.stopPropagation(); }, true);
 let dernierAppui = 0; // deux appuis rapproches : le suivi de la souris cache le double-clic de la page
 missSec.addEventListener('pointerdown', (e) => {
@@ -679,7 +698,22 @@ grip(win.querySelector('.grip.e'), W, (r, dx) => resizeTo(r, dx, 0, true, false)
 grip(win.querySelector('.grip.s'), W, (r, dx, dy) => resizeTo(r, 0, dy, false, true), () => { C.fs = 15; C.ph = 0; });
 grip(win.querySelector('.grip.se'), W, (r, dx, dy) => resizeTo(r, dx, dy, true, true), () => { C.lw = 0; C.pw = 420; C.fs = 15; C.ph = 0; });
 // L'ecran d'edition, qui montre cette page dans un cadre, change la taille comme les poignees.
-if (CADRE) window.TAILLE = { change: (r, dx, dy) => { resizeTo(r, dx, dy, true, C.mode !== 'line' || Math.abs(dy) > 3); apply(); }, fin: save, debut: W, ligne: () => C.mode === 'line' };
+// Le coin zoome tout le panneau (la disposition ne change pas) ; le bord droit ne change que la largeur.
+let z0 = null;
+if (CADRE) {
+  window.TAILLE = {
+    debut: () => { z0 = { fs: C.fs, lw: C.lw, pw: C.pw, ph: C.ph, w: { ...C.w } }; return W(); },
+    change: (r, dx, dy) => {
+      if (!z0) return;
+      const z = zoomSize(z0, r, dx, dy, { libre: C.mode !== 'line' || C.disp === 'v' });
+      if (C.mode === 'line') Object.assign(C, { fs: z.fs, lw: z.lw, w: z.w }); else Object.assign(C, { fs: z.fs, pw: z.pw || C.pw, ph: z.ph });
+      apply();
+    },
+    largeur: (r, dx) => { resizeTo(r, dx, 0, true, false); apply(); },
+    fin: save,
+    ligne: () => C.mode === 'line',
+  };
+}
 
 // ---------- relire le recit ----------
 // La fenetre principale joue la voix ; les autres panneaux lui passent la demande et recoivent l'etat.
@@ -753,8 +787,6 @@ document.addEventListener('contextmenu', (e) => { if (inTauri) e.preventDefault(
 
 // Les polices embarquees arrivent apres le premier dessin : les largeurs sont alors a reprendre.
 document.fonts?.addEventListener?.('loadingdone', () => { lastSize = ''; foldSig = ''; draw(); fit(); });
-// Fontin n'est pas fournie : les themes Wraeclast et Exile ne la prennent que si elle est installee.
-document.fonts?.load?.('12px "Fontin SC"').then((found) => B.classList.toggle('fontin', found.length > 0)).catch(() => {});
 
 (async () => {
   devBar();
@@ -764,10 +796,6 @@ document.fonts?.load?.('12px "Fontin SC"').then((found) => B.classList.toggle('f
   if (PARLE) { await loadVoice(); sayVoice({ has: await hasStory(snap, C) }); } else broadcast('voice-ask', null);
   apply();
   fit();
-  // Premiere arrivee en jeu : l'application demande le tutoriel.
-  await listen('tuto-open', () => { if (PANEL === 0) openPopup('tuto', win, null); });
-  // Fin de l'edition : les reglages se rouvrent sur le panneau qu'on reglait.
-  await listen('menu-open', (e) => { if (PANEL === 0) openPopup('menu', C.mode === 'line' ? win : handle, { panel: e.payload?.id ?? 0 }); });
   if (inTauri) invoke('page_ready');
 })();
 

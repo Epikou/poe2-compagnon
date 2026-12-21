@@ -1,39 +1,32 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
-// Fenetre annexe : le menu de reglages, le recit complet ou la bulle de survol.
+// Fenetre annexe : le recit complet, la bulle de survol, le tutoriel ; et, dans le mode edition, les onglets du menu (« carte ») et la fiche d'un panneau.
+import { adresseDe } from './media-liens.js';
+import { CLAVIER, MANETTE, nomTouche, combinaison, doublon, montre } from './raccourcis.js';
 import { invoke, listen, broadcast, inTauri, DEFAULTS } from './bridge.js';
 import { setLang, t, pick } from './i18n.js';
-import { esc } from './sections.js';
+import { esc, ACTIVE } from './sections.js';
 import { play } from './sound.js';
-import { speaks, loadVoice, storyActs, storyButtons, hostVoice, sampleOf, tutoOf, suiviExtrait } from './voice.js';
-import { THEME, FRAMES, themeOf, themePatch, applyLook, look, artUrl, ART, artCadre } from './look.js';
+import { speaks, loadVoice, storyActs, storyButtons, hostVoice, sampleOf, suiviExtrait } from './voice.js';
+import { THEME, FRAMES, FONDUS, themeOf, themePatch, applyLook, look, artUrl, ART, artCadre } from './look.js';
 import { choixDe, inverse, moulure } from './cadre.js';
-import { view, setIn, removePanel, panelIds } from './panels.js';
-import { FLAGS, FLAG_NAMES, THEMES, BGS, FRAME_NAMES, LINKS, EVENTS, BAD_EVENTS, EVO, EVS, SECS, ANCHORS, ANCHOR_LABELS,
-  CHECK_ROWS, VOICE_LANGS, VOIX, REPETER, FICHE, FICHE_AIDE, visibleMenu, disabledWhy, buildGaps, isNinja, sectionOwner, toggleSection, panelNumber, opensTo, openPatch, resetLayout, focusTarget } from './menu.js';
+import { view, setIn, removePanel, panelIds, mainGone, shownIds, lookOf, personnalise, TOUS } from './panels.js';
+import { FLAGS, FLAG_NAMES, THEMES, BGS, FRAME_NAMES, LINKS, EVENTS, BAD_EVENTS, EVO, EVS, SECS, MENU, APPARENCE,
+  CHECK_ROWS, VOICE_LANGS, VOIX, REPETER, FICHE, FICHE_AIDE, FICHE_MEDIA, disabledWhy, buildGaps, isNinja, sectionOwner, toggleSection, panelNumber, resetLayout } from './menu.js';
 import { moveSection } from './layout.js';
-import { PRESETS, presetOf, tryPreset, undoPreset, confKey } from './presets.js';
-import { TUTO_STEPS } from './tuto.js';
 import { padFamily, padKeysHtml } from './pad.js';
 
 const root = document.getElementById('root');
 const MENU_MAX = 680;
 let C = null;
 let kind = null;
-let tab = 0;
-let tabName = 'tab.panels';
-/** Le panneau que le menu regle : 0 = le principal. */
+/** Le panneau que regle cette fenetre : 0 = le principal, un numero, 'aide', 'media', ou TOUS (les reglages communs). */
 let sel = 0;
+/** Onglet de la carte (menu du mode edition), et panneau dont l'onglet Apparence regle l'apparence. */
+let carteNom = 'panneaux';
+/** Cette page est l'onglet de la barre du mode edition. */
+let dansCarte = false;
+let cible = TOUS;
 let syncers = [];
-/** Par configuration (confKey) : la disposition d'avant le premier prereglage essaye depuis l'ouverture de la fenetre, pour pouvoir y revenir. */
-let undo = {};
-/** Le personnage en cours s'il a ses propres reglages, sinon '' (les communs) : les copies de `undo` ne valent que pour ces reglages-la. */
-let profil = '';
-async function lireProfil() {
-  try {
-    const who = (await invoke('list_characters'))?.find((r) => r.current);
-    return who?.ownSettings ? who.name : '';
-  } catch { return profil; }
-}
 /** Le journal du jeu manque : le menu simple montre aussi de quoi l'indiquer. */
 let sansJournal = false;
 
@@ -41,6 +34,8 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 /** Les reglages tels que le panneau choisi les voit. */
 const V = () => view(C, sel);
 const get = (path) => path.split('.').reduce((o, k) => o?.[k], V());
+/** Un sous-texte : dans l'info-bulle, pour garder chaque ligne sur une ligne. */
+const sous = (text) => `<i class="info" title="${esc(text)}">ⓘ</i>`;
 const ICON_PLAY = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path fill="currentColor" d="M4 2.500v11l9-5.500z"/></svg>';
 
 /** Annonce la taille du contenu : l'application dimensionne, place et montre la fenetre. */
@@ -56,7 +51,7 @@ function ready() {
       // la marge du cadre, en haut et en bas, fait partie de la fenetre
       const cs = getComputedStyle(box);
       const frame = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
-      height = Math.min(MENU_MAX, around + pane.scrollHeight + Math.ceil(frame));
+      height = Math.min(kind === 'fiche' || kind === 'carte' ? Infinity : MENU_MAX, around + pane.scrollHeight + Math.ceil(frame));
     }
     invoke('popup_ready', { width: Math.ceil(r.width), height: Math.ceil(height) });
   });
@@ -73,24 +68,26 @@ function tint() {
   const lk = applyLook(root, C, kind === 'story' || kind === 'bubble' ? undefined : { menu: true });
   document.body.classList.toggle('lightwin', lk.light);
   document.body.classList.toggle('halo', lk.halo);
-  root.style.setProperty('--hl', C.hl);
+  root.style.setProperty('--hl', C.hl && C.hl !== 'none' ? C.hl : '#22d3ee');
   root.style.setProperty('--orn-titre', artUrl('ornements/feuille-aldine.svg'));
 }
 
-/** Le panneau que regle l'onglet Panneaux se signale a l'ecran ('panel-focus' { id } ; null : plus aucun). */
-let focused = null;
-function focusPanel() {
-  const id = C ? focusTarget({ kind, tab: tabName, sel, count: panelIds(C).length }) : null;
-  if (id === focused) return;
-  focused = id;
-  broadcast('panel-focus', { id });
-}
-
 function sync() {
-  if (!panelIds(C).includes(sel)) sel = 0;
+  if (typeof sel === 'number' && sel !== TOUS && !panelIds(C).includes(sel)) sel = 0;
   tint();
   syncers.forEach((f) => f());
-  if (kind === 'menu') focusPanel();
+}
+/** Redessine ce qui est ouvert (la langue a change). */
+function refait() {
+  if (kind === 'carte') carte(carteNom);
+  else if (kind === 'fiche') ({ aide: ficheAide, media: ficheMedia }[sel] || fiche)();
+}
+/** Plusieurs reglages d'un coup, chacun la ou il va (l'apparence propre d'un panneau, sinon pour tous). */
+async function patch(obj) {
+  let n = C;
+  for (const [k, v] of Object.entries(obj)) n = setIn(n, sel, k, v);
+  await save(n);
+  sync();
 }
 
 /** `places` : les panneaux reviennent aussi a la place que disent ces reglages (sinon l'application garde la leur). */
@@ -102,7 +99,7 @@ async function save(next, places = false) {
 async function set(path, value) {
   await save(setIn(C, sel, path, value));
   if (path === 'ontop') invoke('set_always_on_top', { on: !!value });
-  if (path === 'lang' || path === 'advanced') { setLang(C.lang); (kind === 'tuto' ? tuto : menu)(); return; }
+  if (path === 'lang') { setLang(C.lang); refait(); return; }
   sync();
 }
 
@@ -223,18 +220,79 @@ async function story() {
 }
 
 // ---------- menu ----------
-/** Schema de chaque prereglage, dessine dans un ecran de 72 x 44 : barre fine, barre moyenne, panneau, barre et panneau lateral. */
-const PRESET_ART = {
-  discret: '<rect class="on" x="21" y="4" width="30" height="3" rx="1"/>',
-  equilibre: '<rect class="on" x="11" y="4" width="50" height="6" rx="1"/><path class="in" d="M15 7h8M27 7h10M41 7h7M52 7h5"/>',
-  complet: '<rect class="on" x="46" y="8" width="21" height="28" rx="1.5"/><path class="in" d="M50 13h13M50 18h10M50 23h13M50 28h8M50 32h11"/>',
-  deux: '<rect class="on" x="21" y="4" width="30" height="3" rx="1"/><rect class="on" x="49" y="14" width="18" height="17" rx="1.5"/><path class="in" d="M53 19h10M53 23h7M53 27h10"/>',
-};
 let charsFill = null;
 let checksFill = null;
 let padFill = null;
 const opened = {}; // la voix : le sujet deplie
 const BLOCKS = {
+  // Les raccourcis : un clic attend la touche (ou deux boutons de la manette) ; Echap annule ; la case les coupe.
+  raccourcis() {
+    const box = el('div', 'keys');
+    let famille = padFamily('xbox', C.hsym);
+    invoke('pad_state').then((p) => { famille = padFamily(p?.kind, C.hsym); sync(); }).catch(() => {});
+    let attend = null; // { cle, fin() }
+    const valeur = (k) => C.keys?.[k] ?? DEFAULTS.keys[k];
+    const garde = (k, v) => set('keys', { ...DEFAULTS.keys, ...C.keys, [k]: v });
+    const stop = () => { const a = attend; attend = null; document.body.classList.remove('capture'); a?.fin(); sync(); };
+    for (const k of [...CLAVIER, ...MANETTE]) {
+      const pad = MANETTE.includes(k);
+      const row = el('div', 'row key');
+      const label = el('span', '', t(`keys.${k}`));
+      const btn = el('button', 'kbtn');
+      const msg = el('small', 'kmsg');
+      const on = el('input', 'sw');
+      on.type = 'checkbox';
+      on.setAttribute('aria-label', t('keys.on'));
+      const dit = (txt) => { msg.textContent = txt || ''; };
+      const choisi = (v) => {
+        const autre = doublon({ ...DEFAULTS.keys, ...C.keys }, k, v);
+        if (autre) { dit(t('keys.dup', { k: t(`keys.${autre}`) })); return false; }
+        stop(); dit(''); garde(k, v); return true;
+      };
+      const ecoute = () => {
+        if (attend) stop();
+        dit(t(pad ? 'keys.waitpad' : 'keys.wait'));
+        document.body.classList.add('capture');
+        btn.textContent = t(pad ? 'keys.presspad' : 'keys.press');
+        btn.classList.add('attend');
+        const touche = (ev) => {
+          ev.preventDefault(); ev.stopImmediatePropagation();
+          if (ev.key === 'Escape') { stop(); dit(''); return; }
+          if (pad) return;
+          const n = nomTouche(ev);
+          if (!n) { dit(t('keys.bad')); return; }
+          choisi(n);
+        };
+        addEventListener('keydown', touche, true);
+        let sonde = null;
+        const debut = Date.now();
+        if (pad) {
+          sonde = setInterval(async () => {
+            if (Date.now() - debut > 15000) { stop(); dit(''); return; }
+            const c = combinaison(await invoke('pad_held').catch(() => []) || []);
+            if (c && attend?.cle === k) choisi(c);
+          }, 60);
+        }
+        attend = { cle: k, fin: () => { removeEventListener('keydown', touche, true); clearInterval(sonde); btn.classList.remove('attend'); } };
+      };
+      btn.onclick = () => (attend?.cle === k ? (stop(), dit('')) : ecoute());
+      on.onchange = () => {
+        if (!on.checked) { if (attend?.cle === k) stop(); dit(''); garde(k, ''); return; }
+        // Rallume : la valeur de depart si elle est libre, sinon on demande laquelle.
+        if (!doublon({ ...DEFAULTS.keys, ...C.keys }, k, DEFAULTS.keys[k])) garde(k, DEFAULTS.keys[k]); else { on.checked = false; ecoute(); }
+      };
+      row.append(label, ctl(btn, on));
+      box.append(row, msg);
+      syncers.push(() => {
+        const v = valeur(k);
+        if (attend?.cle !== k) btn.textContent = v ? montre(v, famille) : t('keys.off');
+        btn.title = t(pad ? 'keys.clickpad' : 'keys.click');
+        btn.disabled = false;
+        on.checked = !!v;
+      });
+    }
+    return box;
+  },
   // Ce que la voix lit toute seule : chaque sujet se deplie sur ses parties et sa regle de repetition.
   voixquoi() {
     const box = el('div', 'vq');
@@ -256,7 +314,7 @@ const BLOCKS = {
       for (const [part, name, sub] of parts) {
         const row = el('div', 'row');
         const text = el('span', '', t(name));
-        if (sub) text.append(el('small', '', t(`${name}.sub`)));
+        if (sub) text.insertAdjacentHTML('beforeend', sous(t(`${name}.sub`)));
         const i = toggle(name, (on) => set('voff', on ? C.voff.filter((x) => x !== part) : [...(C.voff || []), part]));
         syncers.push(() => { i.checked = !off(part); });
         row.append(text, ctl(i));
@@ -303,7 +361,7 @@ const BLOCKS = {
     }
     const row = el('div', 'row');
     const text = el('span', '', t('vq.oubli'));
-    text.append(el('small', '', t('vq.oubli.sub')));
+    text.insertAdjacentHTML('beforeend', sous(t('vq.oubli.sub')));
     const go = el('button', 'act', t('vq.oubli.go'));
     go.onclick = () => {
       broadcast('voix-oubli', null);
@@ -312,15 +370,6 @@ const BLOCKS = {
     };
     row.append(text, ctl(go));
     box.append(row);
-    return box;
-  },
-  // Les panneaux se placent et se reglent dans l'ecran d'edition.
-  edition() {
-    const box = el('div');
-    const b = el('button', 'act go edgo');
-    b.innerHTML = `<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h16M2 13h16M7 2v16M13 2v16"/></svg>${esc(t('edit.go'))}`;
-    b.onclick = () => invoke('edit_start', { id: sel });
-    box.append(b, el('p', 'hint', t('edit.sub')));
     return box;
   },
   flags() {
@@ -334,27 +383,6 @@ const BLOCKS = {
     }
     return box;
   },
-  // Prereglages : une disposition toute faite en un clic, dessinee sur sa carte ; celle en cours est marquee,
-  // et « Annuler » ramene a la disposition d'avant le premier essai (depuis l'ouverture de la fenetre).
-  presets() {
-    const box = el('div');
-    const grid = el('div', 'presets');
-    const back = el('button', 'act', t('d.preset.undo'));
-    const go = async (st, places) => { undo = st.undo; sel = 0; await save(st.settings, places); sync(); ready(); };
-    for (const name of PRESETS) {
-      const b = el('button', 'pcard');
-      b.innerHTML = `<svg viewBox="0 0 72 44" aria-hidden="true"><rect class="scr" x=".5" y=".5" width="71" height="43" rx="2"/>${PRESET_ART[name] || ''}</svg>`
-        + `<span><b>${esc(t(`d.preset.${name}`))}</b><small>${esc(t(`d.preset.${name}.sub`))}</small></span><em>${esc(t('preset.active'))}</em>`;
-      // Les places relues a l'instant : un panneau a pu etre deplace depuis l'ouverture de la fenetre.
-      b.onclick = async () => { const settings = (await invoke('get_settings')) || C; await go(tryPreset({ undo, settings }, name)); };
-      grid.appendChild(b);
-      syncers.push(() => { const on = presetOf(C) === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    }
-    back.onclick = () => go(undoPreset({ undo, settings: C }), true);
-    box.append(grid, back);
-    syncers.push(() => { back.hidden = !undo[confKey(C)]; });
-    return box;
-  },
   delpanel() {
     const btn = el('button', 'act danger');
     confirmable(btn, () => t('panel.remove', { n: panelNumber(C, sel) }), async () => {
@@ -364,37 +392,53 @@ const BLOCKS = {
       sync();
       ready();
     });
-    syncers.push(() => { btn.hidden = sel === 0; });
+    // Le principal aussi : le suivant prend sa place, ou il ne reste plus aucun panneau a cet endroit.
+    syncers.push(() => { btn.hidden = sel === 0 && mainGone(C); });
     return btn;
   },
-  // « S'ouvre vers » : la bulle d'une barre, ou l'empilement des cases d'un panneau.
-  dir() {
+  // Le cote fixe et le sens d'ouverture : deduits de la place du panneau (tiers de l'ecran, moities).
+  ancrage() {
+    const p = el('p', 'hint place');
+    syncers.push(() => { const v = V(); p.textContent = t('f.place', { a: t(`f.anc.${v.anchor || 'left'}`), d: t(v.pdir === 'up' ? 'f.dir.up' : 'f.dir.down') }); });
+    return p;
+  },
+  // Pour ce panneau : comme les autres, ou sa propre apparence (une copie de toute l'apparence, a regler ensuite).
+  lookfiche() {
+    const box = el('div');
     const row = el('div', 'row');
-    const go = async (value) => {
-      let next = C;
-      for (const [k, v] of Object.entries(openPatch(value))) next = setIn(next, sel, k, v);
-      await save(next);
-      sync();
-    };
-    row.append(el('span', '', t('opt.pdir')), ctl(seg([['down', 'opt.pdown'], ['up', 'opt.pup']], () => opensTo(V()), go)));
+    row.append(el('span', '', t('look.for')), ctl(seg([[false, 'look.same'], [true, 'look.own']], () => !!lookOf(C, sel), async (on) => { await save(personnalise(C, sel, on)); sync(); ready(); })));
+    const grs = el('div', 'gr-in');
+    grs.append(...groupes(APPARENCE, 'fl:'));
+    syncers.push(() => { grs.hidden = !lookOf(C, sel); });
+    box.append(row, grs);
+    return box;
+  },
+  // Aide manette : ce que montre l'edition (en jeu ou aux commandes), chacun avec sa densite et sa place.
+  moment() {
+    const row = el('div', 'row');
+    row.append(el('span', '', t('f.moment')), ctl(seg([['game', 'opt.hgame'], ['ctl', 'opt.hctl']], () => moment, (id) => { moment = id; broadcast('aide-moment', id); ficheAide(); })));
     return row;
   },
-  // Point d'attache : le cote qui ne bouge pas quand le panneau change de largeur. En hauteur, il suit « S'ouvre vers ».
-  anchor() {
-    const row = el('div', 'row');
-    const label = el('span');
-    label.innerHTML = `<small>${esc(t('anchor.hint'))}</small>`;
-    const grid = el('div', 'agrid');
-    for (const h of ANCHORS) {
-      const b = el('button', `a-${h}`);
-      b.title = t(ANCHOR_LABELS[h]);
-      b.setAttribute('aria-label', b.title);
-      b.onclick = async () => { await save(setIn(C, sel, 'anchor', h)); sync(); };
-      grid.appendChild(b);
-      syncers.push(() => b.classList.toggle('on', V().anchor === h));
-    }
-    row.append(label, grid);
-    return row;
+  // Lecteur media : ce qui est joue, selon la source.
+  mediaquoi() {
+    const box = el('div');
+    const row = el('div', 'row col');
+    const input = el('input', 'champ');
+    input.type = 'text';
+    input.spellcheck = false;
+    input.onchange = () => set('media.url', input.value.trim().slice(0, 500));
+    row.append(input);
+    const note = el('p', 'hint');
+    box.append(row, note);
+    syncers.push(() => {
+      const src = C.media?.src || 'yt';
+      input.placeholder = t(`media.url.${src}`);
+      if (document.activeElement !== input) input.value = adresseDe(src, C.media?.url);
+      row.hidden = src === 'sp';
+      note.textContent = src === 'sp' ? t('media.sp.note') : src === 'pc' ? t('media.pick') : '';
+      note.hidden = !note.textContent;
+    });
+    return box;
   },
   // Un theme est un ensemble : le choisir pose aussi son fond et son cadre conseilles (chacun se change ensuite a part).
   themes() {
@@ -406,9 +450,9 @@ const BLOCKS = {
       b.innerHTML = `<i class="tprev" data-theme="${v}"><u>12</u><s></s><s></s><em></em></i><span>${esc(t(`theme.${v}`))}</span>`;
       b.firstChild.style.setProperty('--tex', th.bg === 'none' ? 'none' : artUrl(`fonds/${th.bg}.webp`));
       b.firstChild.style.setProperty('--tex-voile', `${th.voile}%`);
-      b.onclick = async () => { await save({ ...C, ...themePatch(v) }); sync(); };
+      b.onclick = () => patch(themePatch(v));
       box.appendChild(b);
-      syncers.push(() => b.classList.toggle('on', C.theme === v));
+      syncers.push(() => b.classList.toggle('on', V().theme === v));
     }
     return box;
   },
@@ -418,12 +462,12 @@ const BLOCKS = {
     for (const name of BGS) {
       const b = el('button', 'thumb');
       const pic = el('i', 'bprev');
-      pic.style.setProperty('--tex', name === 'none' ? 'none' : artUrl(`fonds/${name}.webp`));
+      if (FONDUS[name]) { pic.classList.add('oprev'); pic.style.setProperty('--dir', FONDUS[name]); } else pic.style.setProperty('--tex', name === 'none' ? 'none' : artUrl(`fonds/${name}.webp`));
       b.append(pic, el('span', '', t(`bg.${name}`)));
-      b.title = t(`bg.${name}`);
+      b.title = FONDUS[name] ? `${t(`bg.${name}`)} : ${t(`bg.${name}.sub`)}` : t(`bg.${name}`);
       b.onclick = () => set('bg', name);
       box.appendChild(b);
-      syncers.push(() => b.classList.toggle('on', C.bg === name));
+      syncers.push(() => b.classList.toggle('on', V().bg === name));
     }
     return box;
   },
@@ -431,7 +475,7 @@ const BLOCKS = {
   artinv() {
     const row = el('div', 'artinv');
     const b = el('button', 'act', t('art.inv'));
-    b.onclick = async () => { await save({ ...C, ...inverse(C) }); sync(); };
+    b.onclick = () => patch(inverse(V()));
     row.append(b);
     return row;
   },
@@ -445,13 +489,13 @@ const BLOCKS = {
       if (f) for (const [k, v] of [['--u', artUrl(`cadres/cadre-${name}.svg`)], ['--s', f.slice], ['--w', f.tw || f.w], ['--r', f.rep], ['--ts', f.ts]]) pic.style.setProperty(k, v);
       if (name === ART) {
         pic.className = 'aprev';
-        syncers.push(() => { const e = choixDe(C); pic.style.setProperty('--u', artCadre(moulure(C))); pic.style.setProperty('--fl', artCadre(`${e.artPierre}-${e.artOr}-normale-grosse-h`)); });
+        syncers.push(() => { const e = choixDe(V()); pic.style.setProperty('--u', artCadre(moulure(V()))); pic.style.setProperty('--fl', artCadre(`${e.artPierre}-${e.artOr}-normale-grosse-h`)); });
       }
       b.append(pic, el('span', '', t(`frame.${name}`)));
       b.title = t(`frame.${name}`);
       b.onclick = () => set('frame', name);
       box.appendChild(b);
-      syncers.push(() => b.classList.toggle('on', (C.frame || 'none') === name));
+      syncers.push(() => b.classList.toggle('on', (V().frame || 'none') === name));
     }
     return box;
   },
@@ -460,24 +504,28 @@ const BLOCKS = {
     const [, path, label, sub] = it;
     const row = el('div', 'row');
     const span = el('span');
-    span.innerHTML = esc(t(label)) + (sub ? `<small>${esc(t(sub))}</small>` : '');
+    span.innerHTML = esc(t(label)) + (sub ? sous(t(sub)) : '');
     const input = el('input', 'color');
     input.type = 'color';
     input.setAttribute('aria-label', t(label));
-    input.onchange = () => set(path, input.value);
+    // Ouvert : la pipette peut prendre une couleur a l'ecran ; le mode edition efface son voile jusqu'a la fin du choix.
+    input.onclick = () => broadcast('pipette', true);
+    input.onblur = () => broadcast('pipette', false);
+    input.onchange = () => { broadcast('pipette', false); set(path, input.value); };
     const auto = el('button', 'mini auto', t('opt.auto'));
     auto.title = t('opt.auto.title');
     auto.onclick = () => set(path, '');
     // Une couleur retouchee a l'affichage pour rester lisible : la ligne le dit.
+    // sous la ligne, sur toute la largeur (pas dans la colonne du libelle)
     const note = el('small', 'note');
-    span.appendChild(note);
-    row.append(span, ctl(input, auto));
+    row.append(span, ctl(input, auto), note);
     syncers.push(() => {
-      const th = themeOf(C.theme);
-      input.value = C[path] || (path === 'plain' ? th.fond : path === 'cTime' ? th.text : th.accent);
-      auto.classList.toggle('on', !C[path]);
-      const lk = look(C);
-      note.textContent = !C[path] ? '' : path === 'plain' ? (lk.note ? t(`win.note.${lk.note}`) : '') : (path === 'accent' ? lk.accentNote : lk.adjusted.includes(path)) ? t('accent.note') : '';
+      const v = V();
+      const th = themeOf(v.theme);
+      input.value = v[path] || (path === 'plain' ? th.fond : path === 'cTime' ? th.text : th.accent);
+      auto.classList.toggle('on', !v[path]);
+      const lk = look(v);
+      note.textContent = !v[path] ? '' : path === 'plain' ? (lk.note ? t(`win.note.${lk.note}`) : '') : (path === 'accent' ? lk.accentNote : lk.adjusted.includes(path)) ? t('accent.note') : '';
       note.hidden = !note.textContent;
     });
     return row;
@@ -496,9 +544,11 @@ const BLOCKS = {
     const fill = () => {
       box.innerHTML = '';
       const v = V();
-      const mine = v.order.filter((name) => v.secs[name]);
+      // Les parties retirees ne se proposent plus.
+      const order = v.order.filter((n) => ACTIVE.includes(n));
+      const mine = order.filter((name) => v.secs[name]);
       const move = (name, delta) => set('order', moveSection(v.order, name, delta, mine));
-      for (const name of [...mine, ...v.order.filter((n) => !v.secs[n])]) {
+      for (const name of [...mine, ...order.filter((n) => !v.secs[n])]) {
         const on = !!v.secs[name];
         const owner = on ? null : sectionOwner(C, sel, name);
         const row = el('div', on ? 'cl on' : 'cl');
@@ -616,7 +666,7 @@ const BLOCKS = {
   autostart() {
     const row = el('div', 'row');
     const label = el('span');
-    label.innerHTML = esc(t('opt.autostart')) + `<small>${esc(t('opt.autostart.sub'))}</small>`;
+    label.innerHTML = esc(t('opt.autostart')) + sous(t('opt.autostart.sub'));
     const input = el('input', 'sw');
     input.type = 'checkbox';
     input.setAttribute('aria-label', t('opt.autostart'));
@@ -728,7 +778,8 @@ const BLOCKS = {
         await refresh();
         const gaps = buildGaps(summary, ninja);
         if (gaps.length) say('warn', `${t('paste.gap', { list: gaps.map((g) => t(`gap.${g}`)).join(', ') })}${ninja ? '' : ` ${t('paste.gap.link')}`}`);
-        else say('ok', t('paste.ok', { n: summary.steps }));
+        // Le build est aussi dans le planificateur du jeu : on dit au joueur ou le choisir.
+        else say('ok', summary.planner ? `${t('paste.ok')} ${t('paste.planner', { name: summary.planner })}` : t('paste.ok'));
       } catch (e) {
         const code = String(e);
         say('ko', t(code.includes('network') ? 'paste.network' : code.includes('notfound') ? 'paste.notfound' : code.includes('link') ? 'paste.link' : code.includes('empty') ? 'paste.nothing' : 'paste.bad'));
@@ -804,7 +855,8 @@ const BLOCKS = {
   },
   tuto() {
     const b = el('button', 'act', t('tuto.again'));
-    b.onclick = () => { kind = 'tuto'; step = 0; sel = 0; tuto(); };
+    // Le tutoriel se rejoue dans l'ecran d'edition, par-dessus tout : rien n'y change.
+    b.onclick = () => broadcast('tuto-start', null);
     return b;
   },
   credits() {
@@ -813,7 +865,9 @@ const BLOCKS = {
     const text = el('div', 'credits');
     text.hidden = true;
     b.onclick = async () => { text.hidden = !text.hidden; if (!text.textContent) text.textContent = await invoke('credits'); ready(); };
-    box.append(b, text);
+    // Fontin, la police des quetes du jeu : embarquee avec la permission de son auteur, qui demande a etre mentionne.
+    const fontin = el('p', 'hint credit-fontin', t('credits.fontin'));
+    box.append(b, fontin, text);
     return box;
   },
 };
@@ -828,8 +882,9 @@ function ctl(...nodes) {
 /** Un choix parmi quelques-uns : `options` [valeur, libelle], `now` rend la valeur du moment, `go` la change. */
 function seg(options, now, go) {
   const s = el('div', 'seg');
-  for (const [value, label] of options) {
+  for (const [value, label, sub] of options) {
     const b = el('button', '', t(label));
+    if (sub) b.title = t(sub);
     b.onclick = () => go(value);
     s.appendChild(b);
     syncers.push(() => { const on = now() === value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
@@ -865,9 +920,9 @@ function line(it) {
   const label = el('span');
   if (type === 'seg') {
     const choice = seg(b, () => get(a), (value) => set(a, value));
-    if (c) { label.innerHTML = esc(t(c)) + (d ? `<small>${esc(t(d))}</small>` : ''); row.append(label, ctl(choice)); } else { row.classList.add('col'); row.appendChild(choice); }
+    if (c) { label.innerHTML = esc(t(c)) + (d ? sous(t(d)) : ''); row.append(label, ctl(choice)); } else { row.classList.add('col'); row.appendChild(choice); }
   } else if (type === 'sw') {
-    label.innerHTML = esc(t(b)) + (c ? `<small>${esc(t(c))}</small>` : '');
+    label.innerHTML = esc(t(b)) + (c ? sous(t(c)) : '');
     const input = el('input', 'sw');
     input.type = 'checkbox';
     input.setAttribute('aria-label', t(b));
@@ -876,7 +931,7 @@ function line(it) {
     // Dans une langue sans lecture, son interrupteur se montre coupe (le choix du joueur est garde).
     syncers.push(() => { input.checked = !!get(a) && !(it.voix && !speaks(C)); });
   } else if (type === 'range') {
-    label.innerHTML = esc(t(b)) + (g ? `<small>${esc(t(g))}</small>` : '');
+    label.innerHTML = esc(t(b)) + (g ? sous(t(g)) : '');
     const input = el('input');
     const value = el('span', 'val');
     // `inv` : le curseur montre l'inverse de la valeur enregistree (transparence <-> opacite).
@@ -899,7 +954,7 @@ function line(it) {
 function item(it) {
   const node = line(it);
   if (it.sub) node.classList.add('sub');
-  if (it.si) syncers.push(() => { node.hidden = !it.si(C); });
+  if (it.si) syncers.push(() => { node.hidden = !it.si(V()); });
   if (it.off || it.voix) syncers.push(() => {
     const why = disabledWhy(it, V(), C);
     node.classList.toggle('dis', !!why);
@@ -912,10 +967,10 @@ function item(it) {
 /** Barre de titre facon fenetre : on la saisit pour deplacer, la croix ferme. */
 function close() {
   if (kind === 'fiche') { broadcast('fiche-ferme', null); return; }
+  if (kind === 'carte') return;
   hush();
   kind = null;
   broadcast('menu-etat', false);
-  focusPanel();
   invoke('hide_popup');
 }
 
@@ -930,42 +985,116 @@ function titleBar(title, extra) {
   return bar;
 }
 
-function menu() {
-  syncers = [];
-  root.innerHTML = '<div class="menu"><i class="bgl"></i><div class="tabs" role="tablist"></div><div class="panes"></div></div>';
-  const level = el('div', 'seg lvl');
-  for (const [value, label] of [[false, 'menu.simple'], [true, 'menu.advanced']]) {
-    const b = el('button', !!C.advanced === value ? 'on' : '', t(label));
-    b.onclick = () => { if (!!C.advanced !== value) set('advanced', value); };
-    level.appendChild(b);
+// ---------- groupes repliables : une ligne de resume, un clic deplie, « Plus de reglages » deplie encore ----------
+// Ce qui est deplie est retenu pendant la seance (jusqu'a la fermeture de l'application).
+const RETENU = 'menu-ed:ouverts';
+/** Deplies a la premiere ouverture : la langue, mes personnages, le theme, la voix du conteur, et la forme d'un panneau. */
+export const OUVERTS = ['apropos:lang', 'persos:chars', 'look:theme', 'son:voix', 'f:forme'];
+const ouverts = new Set((() => { try { return JSON.parse(sessionStorage.getItem(RETENU) || 'null') ?? OUVERTS; } catch { return OUVERTS; } })());
+const retiens = () => { try { sessionStorage.setItem(RETENU, JSON.stringify([...ouverts])); } catch { /* sans stockage : rien n'est retenu */ } };
+function repli(bouton, contenu, cle, peint) {
+  const paint = () => { const on = ouverts.has(cle); contenu.hidden = !on; bouton.setAttribute('aria-expanded', on); peint(on); };
+  bouton.onclick = () => { if (ouverts.has(cle)) ouverts.delete(cle); else ouverts.add(cle); retiens(); paint(); ready(); };
+  syncers.push(paint);
+}
+/** Le resume d'un groupe ferme : ce que montrent ses premiers reglages. */
+function resume(lst) {
+  const v = V();
+  const parts = [];
+  for (const it of lst) {
+    const [type, a, b] = it;
+    if ((it.si && !it.si(v)) || disabledWhy(it, v, C)) continue;
+    if (type === 'sw') { if (get(a)) parts.push(t(b)); } else if (type === 'seg') {
+      const o = b.find(([x]) => x === get(a));
+      if (o) parts.push(t(o[1]));
+    } else if (type === 'range') parts.push(`${t(b)} ${it.inv ? it.inv - Number(get(a)) : get(a)}${it[6]}`);
+    else if (type === 'themes') parts.push(t(`theme.${v.theme}`));
+    else if (type === 'bgs') parts.push(t(`bg.${v.bg}`));
+    else if (type === 'frames') parts.push(t(`frame.${v.frame || 'none'}`));
+    else if (type === 'color') parts.push(v[a] || t('opt.auto'));
+    else if (type === 'flags') parts.push(FLAG_NAMES[C.lang]);
+    else if (type === 'contenus') parts.push(nommes());
+    else if (type === 'lookfiche') parts.push(t(lookOf(C, sel) ? 'look.own' : 'look.same'));
+    else if (type === 'mediaquoi') parts.push(adresseDe(C.media?.src || 'yt', C.media?.url));
   }
-  root.querySelector('.bgl').after(titleBar(t('menu.title'), level));
-  const tabs = root.querySelector('.tabs');
-  const panes = root.querySelector('.panes');
-  const list = visibleMenu(!!C.advanced, sansJournal);
-  const show = (i) => {
-    tab = i;
-    tabName = list[i][0];
-    focusPanel();
-    [...tabs.children].forEach((x, k) => { x.classList.toggle('on', k === i); x.setAttribute('aria-selected', k === i); });
-    [...panes.children].forEach((x, k) => x.classList.toggle('on', k === i));
-    ready();
-  };
-  list.forEach(([name, items], i) => {
-    const b = el('button', '', t(name));
-    b.dataset.tab = name;
-    b.setAttribute('role', 'tab');
-    b.onclick = () => { tabName = name; show(i); };
-    tabs.appendChild(b);
-    const pane = el('div', 'pane');
-    pane.setAttribute('role', 'tabpanel');
-    items.forEach((it) => pane.appendChild(item(it)));
-    panes.appendChild(pane);
-  });
+  return parts.filter(Boolean).slice(0, 4).join(' · ');
+}
+const nommes = () => V().order.filter((n) => V().secs?.[n] && ACTIVE.includes(n)).map((n) => t(SECS[n][0])).join(', ');
+/** Les lignes, rangees dans leurs groupes : ['grp', id, titre] en ouvre un, ['plus', titre] ouvre son second niveau. `pre` : nom des groupes retenus. */
+function groupes(items, pre) {
+  const out = [];
+  let g = null;
+  for (const it of items) {
+    if (it[0] === 'grp') {
+      const box = el('div', 'gr');
+      const b = el('button', 'gr-t');
+      b.innerHTML = `<i>▶</i><b>${esc(t(it[2]))}</b><span class="res"></span>`;
+      const c = el('div', 'gr-c');
+      const lst = [];
+      g = { c, pc: null, lst, cle: pre + it[1] };
+      box.append(b, c);
+      repli(b, c, g.cle, (on) => { box.classList.toggle('on', on); b.querySelector('.res').textContent = on ? '' : resume(lst); });
+      out.push(box);
+    } else if (!g) out.push(item(it));
+    else if (it[0] === 'plus') {
+      const b = el('button', 'gr-p');
+      b.innerHTML = `<i>▶</i>${esc(t(it[1] || 'f.more'))}`;
+      g.pc = el('div', 'gr-pc');
+      g.c.append(b, g.pc);
+      repli(b, g.pc, `${g.cle}+`, (on) => b.classList.toggle('on', on));
+    } else {
+      (g.pc || g.c).append(item(it));
+      if (!g.pc) g.lst.push(it);
+    }
+  }
+  return out;
+}
+
+// ---------- la carte : un onglet du menu, dans la barre du mode edition ----------
+const ONGLETS = { panneaux: 'tab.panels', persos: 'tab.build', look: 'tab.look', son: 'tab.sound', apropos: 'tab.about' };
+/** « Tu regles : » tous les panneaux, ou l'un d'eux (avec sa propre apparence ou non). */
+function cibleLigne() {
+  const box = el('div', 'cible');
+  const row = el('div', 'row');
+  const choix = el('select');
+  choix.setAttribute('aria-label', t('look.target'));
+  const nom = (id, texte) => { const o = el('option', '', texte + (lookOf(C, id) ? ` · ${t('look.own.short')}` : '')); o.value = String(id); return o; };
+  choix.append(nom(TOUS, t('look.all')));
+  for (const id of shownIds(C)) choix.append(nom(id, t('panel.name', { n: panelNumber(C, id) })));
+  if (C.haide !== false) choix.append(nom('aide', t('f.aide')));
+  if (C.media?.on) choix.append(nom('media', t('media.name')));
+  choix.value = String(cible);
+  if (choix.value !== String(cible)) { cible = TOUS; choix.value = String(TOUS); }
+  choix.onchange = () => { const v = choix.value; cible = v === 'aide' || v === 'media' ? v : Number(v); carte('look'); };
+  const perso = seg([[false, 'look.same'], [true, 'look.own']], () => !!lookOf(C, cible), async (on) => { await save(personnalise(C, cible, on)); sync(); ready(); });
+  perso.hidden = cible === TOUS;
+  row.append(el('span', '', t('look.target')), ctl(choix, perso));
+  const note = el('p', 'hint');
+  syncers.push(() => { note.hidden = cible === TOUS || !!lookOf(C, cible); note.textContent = t('look.follows'); });
+  box.append(row, note);
+  return box;
+}
+function carte(nom) {
+  syncers = [];
+  carteNom = ONGLETS[nom] ? nom : 'panneaux';
+  dansCarte = true;
+  document.body.classList.add('dans-carte');
+  root.innerHTML = '<div class="menu carte"><div class="pane on"></div></div>';
+  const pane = root.querySelector('.pane');
+  const items = MENU.find(([n]) => n === ONGLETS[carteNom])[1];
+  if (carteNom === 'look') {
+    sel = cible;
+    const box = el('div');
+    box.append(...groupes(items, 'look:'));
+    pane.append(cibleLigne(), box);
+    // Un panneau qui suit les autres : l'apparence commune se voit, grisee.
+    syncers.push(() => box.classList.toggle('suit', cible !== TOUS && !lookOf(C, cible)));
+  } else {
+    sel = TOUS;
+    pane.append(...groupes(items, `${carteNom}:`));
+  }
   sync();
-  // On reste sur le meme onglet quand on change de niveau, s'il existe encore.
-  show(Math.max(0, list.findIndex(([name]) => name === tabName)));
-  focusPanel();
+  ready();
 }
 
 /** Un bouton lecture / pause de cette fenetre : la fenetre principale joue, comme pour les panneaux. */
@@ -983,7 +1112,6 @@ function listenTo(b, which, paint) {
 const hush = () => { if (extrait.ferme(voice.id)) broadcast('voice-play', { ids: [] }); };
 
 // ---------- fiche d'un panneau (mode edition) ----------
-const plis = { secs: false, more: false };
 /** Le cadre d'une fiche : sa barre (`mark` : ce que porte l'encoche, `title` : le nom) et ses lignes. */
 function cadre(mark, title, nodes) {
   root.innerHTML = '<div class="menu fiche"><i class="bgl"></i><div class="pane on"></div></div>';
@@ -995,242 +1123,79 @@ function cadre(mark, title, nodes) {
   ready();
 }
 const PAD_ICON = '<svg viewBox="0 0 24 16" width="17" height="12" fill="currentColor"><path d="M7 1h10c4 0 6.500 5 6.500 9.500 0 3-1.500 4.500-3.200 4.500-2.300 0-3-3.500-5.300-3.500H9C6.700 11.500 6 15 3.700 15 2 15 .5 13.500.5 10.500.5 6 3 1 7 1z"/></svg>';
+const NOTE_ICON = '♪';
+const si = (it, f) => Object.assign([...it], it, { si: f });
+const enLigne = (v) => v.mode === 'line';
+const APP_FICHE = [['grp', 'app', 'h.look.panel'], ['lookfiche']];
 /** La fiche de l'aide manette : memes gestes, ses propres reglages. `moment` : en jeu, ou aux commandes (apres Start + Select). */
 let moment = 'game';
 function ficheAide() {
   syncers = [];
-  const row = el('div', 'row');
-  row.append(el('span', '', t('f.moment')), ctl(seg([['game', 'opt.hgame'], ['ctl', 'opt.hctl']], () => moment, (id) => { moment = id; broadcast('aide-moment', id); ficheAide(); })));
-  const wide = (it) => { const n = item(it); n.classList.add('large'); return n; };
+  sel = 'aide';
   const del = el('button', 'act danger');
   confirmable(del, () => t('f.aide.del'), () => broadcast('aide-suppr', null));
-  cadre(() => PAD_ICON, t('f.aide'), [row, wide(FICHE_AIDE[moment]), item(FICHE_AIDE.mode), wide(FICHE_AIDE.hsym), item(FICHE_AIDE.hfs), item(FICHE_AIDE.place), del]);
+  cadre(() => PAD_ICON, t('f.aide'), [...groupes([
+    ['grp', 'aff', 'f.aide.aff'], ['moment'], FICHE_AIDE[moment], ['plus'], FICHE_AIDE.mode, FICHE_AIDE.hsym,
+    ['grp', 'pad', 'h.pad'], FICHE_AIDE.pad,
+    ...APP_FICHE,
+  ], 'fa:'), el('p', 'hint place', t('f.place.free')), item(FICHE_AIDE.place), del]);
+}
+function ficheMedia() {
+  syncers = [];
+  sel = 'media';
+  const del = el('button', 'act danger');
+  confirmable(del, () => t('media.del'), () => broadcast('media-suppr', null));
+  cadre(() => NOTE_ICON, t('media.name'), [...groupes([
+    ['grp', 'src', 'media.source'], FICHE_MEDIA.src, FICHE_MEDIA.quoi,
+    ['grp', 'lec', 'media.play'], FICHE_MEDIA.auto, FICHE_MEDIA.vol, FICHE_MEDIA.mini, FICHE_MEDIA.up,
+    ...APP_FICHE,
+  ], 'fm:'), el('p', 'hint place', t('f.place.free')), del]);
 }
 function fiche() {
   syncers = [];
-  const fold = (key, label, sub, ...nodes) => {
-    const box = el('div', 'pli');
-    const b = el('button', 'plib');
-    const body = el('div', 'plic');
-    body.append(...nodes);
-    const paint = () => {
-      b.innerHTML = `<b>${esc(t(label))}</b><small>${esc(sub())}</small><i></i>`;
-      b.setAttribute('aria-expanded', plis[key]);
-      box.classList.toggle('on', plis[key]);
-      body.hidden = !plis[key];
-    };
-    b.onclick = () => { plis[key] = !plis[key]; paint(); ready(); };
-    syncers.push(paint);
-    box.append(b, body);
-    return box;
-  };
-  const named = () => V().order.filter((n) => V().secs[n]).map((n) => t(SECS[n][0])).join(', ');
-  const rows = item(FICHE.rows);
-  syncers.push(() => { rows.hidden = V().mode !== 'line'; });
-  cadre(() => panelNumber(C, sel), t('panel.name', { n: '' }).trim(), [
-    item(FICHE.mode), rows, item(FICHE.dens), item(FICHE.dir),
-    fold('secs', 'h.content', named, item(FICHE.contenus)),
-    fold('more', 'f.more', () => t('f.more.sub'), item(FICHE.fs), item(FICHE.anchor)),
-    item(FICHE.delpanel),
-  ]);
-}
-
-// ---------- tutoriel du premier lancement ----------
-let step = 0;
-const TUTO_BODY = {
-  welcome: () => { const box = el('div'); box.append(BLOCKS.flags(), BLOCKS.voicenote(null, true)); return box; },
-  // Un exemple a essayer : rien n'est change dans les vrais panneaux.
-  panels: () => {
-    const st = { two: false, mode: 'line', dir: 'down', dens: 'normal' };
-    const box = el('div');
-    const list = el('div', 'bcard trows');
-    const stage = el('div', 'stage');
-    const place = C.lang === 'fr' ? 'La Clairière' : 'Clearfell';
-    const texts = {
-      compact: [place, `${t('sec.build')} 4`],
-      normal: [`${place} (2)`, `${t('sec.build')} 4 : Ice Strike`],
-      full: [`${place} (2) · ${t('pbar.act', { act: 1 })}`, `${t('sec.build')} 4 : Ice Strike · ${t('d.build.now')}`],
-    };
-    const paint = () => {
-      stage.className = `stage ${st.mode} ${st.dir}`;
-      const one = (n) => `<div class="sp"><small>${esc(t('panel.name', { n }))}</small><div class="sb">${texts[st.dens].map((x) => `<span>${esc(x)}</span>`).join('')}</div><em>${esc(t('tuto.panels.hover'))}</em></div>`;
-      stage.innerHTML = one(1) + (st.two ? one(2) : '');
-      list.querySelectorAll('[data-k]').forEach((b) => b.classList.toggle('on', st[b.dataset.k] === b.dataset.v));
-      list.querySelector('.chip').textContent = st.two ? '−' : '+';
-      list.querySelector('.chip').title = t(st.two ? 'tuto.panels.less' : 'panel.add');
-      ready();
-    };
-    const row = (label, sub, ...nodes) => { const r = el('div', 'row'); const s = el('span', '', label); s.append(el('small', '', sub)); r.append(s, ctl(...nodes)); list.append(r); };
-    const pickOne = (k, options) => {
-      const s = el('div', 'seg');
-      for (const [v, label] of options) { const b = el('button', '', t(label)); b.dataset.k = k; b.dataset.v = v; b.onclick = () => { st[k] = v; paint(); }; s.append(b); }
-      return s;
-    };
-    const add = el('button', 'chip add');
-    add.onclick = () => { st.two = !st.two; paint(); };
-    row(t('tuto.panels.add'), t('tuto.panels.add.sub'), add);
-    row(t('opt.mode'), t('tuto.panels.mode.sub'), pickOne('mode', [['line', 'opt.line'], ['panel', 'opt.panel']]));
-    row(t('opt.pdir'), t('tuto.panels.dir.sub'), pickOne('dir', [['down', 'opt.pdown'], ['up', 'opt.pup']]));
-    row(t('d.dens'), t('d.dens.sub'), pickOne('dens', [['compact', 'd.dens.compact'], ['normal', 'd.dens.normal'], ['full', 'd.dens.full']]));
-    box.append(list, stage);
-    paint();
-    return box;
-  },
-  // La voix s'essaie ici, avec les vrais reglages de l'onglet Sons et voix.
-  voice: () => {
-    const box = el('div');
-    const play = el('button', 'act go');
-    const label = (on) => { play.innerHTML = `<i class="vplay${on ? ' on' : ''}"></i>${esc(t(on ? 'voix.pause' : 'tuto.voice.play'))}`; play.classList.add('govoix'); };
-    syncers.push(() => { play.disabled = !speaks(C); });
-    listenTo(play, tutoOf, label);
-    const lore = el('div', 'bcard vlore');
-    lore.innerHTML = `<i class="vplay"></i><small>${esc(t('tuto.voice.lore'))}</small>`;
-    box.append(play, BLOCKS.voicenote(null), item(Object.assign(['sw', 'voice', 'opt.voice'], { voix: true })),
-      item(Object.assign(['seg', 'vlang', VOICE_LANGS, 'opt.vlang', 'opt.vlang.sub'], { off: (v) => !v.voice, why: 'why.voice' })), item(Object.assign(['vvol'], { voix: true, off: (v) => !v.voice, why: 'why.voice' })), lore);
-    return box;
-  },
-  menu: () => {
-    const d = el('div', 'demo');
-    d.innerHTML = `<i class="dh"><svg viewBox="0 0 16 16"><path d="M6.6 1h2.8l.4 2 1.3.6 1.8-1.1 2 2-1.1 1.8.6 1.3 2 .4v2.8l-2 .4-.6 1.3 1.1 1.8-2 2-1.8-1.1-1.3.6-.4 2H6.600l-.4-2-1.3-.6-1.8 1.100-2-2 1.100-1.8-.6-1.300-2-.4V6.600l2-.4.6-1.300L1.100 3.100l2-2 1.800 1.100 1.300-.6zM8 5.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5z" fill-rule="evenodd"/></svg></i><span>12</span><span>${C.lang === 'fr' ? 'La Clairière' : 'Clearfell'}</span><span class="dd">·</span><span class="dd">…</span>`;
-    return d;
-  },
-  pad: () => BLOCKS.padinfo(),
-  build: () => {
-    const box = el('div');
-    const site = el('button', 'act', `${t('tuto.build.site')} ↗`);
-    site.onclick = () => invoke('open_link', { name: 'ninja' });
-    box.append(site, BLOCKS.paste());
-    box.querySelectorAll('.brow')[1]?.remove(); // pas de « build fourni » ici
-    box.append(el('h4', '', t('kofi.h')), BLOCKS.kofi());
-    return box;
-  },
-  // les memes cartes que dans les reglages : un clic, et le compagnon change tout de suite
-  layout: () => BLOCKS.presets(),
-};
-
-function tuto() {
-  hush();
-  syncers = [];
-  const name = TUTO_STEPS[step];
-  const last = step === TUTO_STEPS.length - 1;
-  root.innerHTML = '<div class="menu tuto"><i class="bgl"></i><div class="pane on"></div><div class="tfoot"></div></div>';
-  const finish = async () => { const first = !C.tuto; hush(); C.tuto = true; C = (await invoke('save_settings', { settings: C })) || C; await invoke('hide_popup'); if (first) invoke('tuto_done'); };
-  const dots = el('span', 'dots');
-  TUTO_STEPS.forEach((_, i) => dots.appendChild(el('i', i === step ? 'on' : '')));
-  root.querySelector('.bgl').after(titleBar(t('tuto.title'), dots));
-  root.querySelector('.x').onclick = finish;
-  const pane = root.querySelector('.pane');
-  pane.append(el('h3', '', t(`tuto.${name}.h`)), el('p', 'tp', t(`tuto.${name}.p`)), TUTO_BODY[name]());
-  const foot = root.querySelector('.tfoot');
-  const skip = el('button', 'act', t(step ? 'tuto.back' : 'tuto.skip'));
-  skip.onclick = () => { if (step) { step -= 1; tuto(); } else finish(); };
-  const next = el('button', 'act go', t(last ? 'tuto.done' : 'tuto.next'));
-  next.onclick = () => { if (last) finish(); else { step += 1; tuto(); } };
-  foot.append(skip, next);
-  sync();
-  ready();
+  cadre(() => panelNumber(C, sel), t('panel.name', { n: '' }).trim(), [...groupes([
+    ['grp', 'forme', 'f.forme'], FICHE.mode, si(FICHE.disp, enLigne), si(FICHE.rows, (v) => enLigne(v) && v.disp !== 'v'), FICHE.dens,
+    ['grp', 'cont', 'h.content'], FICHE.contenus,
+    ...APP_FICHE,
+  ], 'f:'), BLOCKS.ancrage(), item(FICHE.delpanel)]);
 }
 
 // ---------- ouverture ----------
 async function open(payload) {
   kind = payload.kind;
-  // La fiche vit dans l'ecran d'edition : elle ne dit rien aux panneaux.
-  if (kind !== 'fiche') broadcast('menu-etat', kind === 'menu' || kind === 'tuto');
+  // La fiche et la carte vivent dans l'ecran d'edition : elles ne disent rien aux panneaux.
+  if (kind !== 'fiche' && kind !== 'carte') broadcast('menu-etat', false);
   C = await invoke('get_settings');
-  if (kind === 'menu' || kind === 'tuto') {
-    const [snap, who] = await Promise.all([invoke('get_snapshot'), lireProfil()]);
-    sansJournal = snap?.logStatus === 'missing';
-    profil = who;
-  }
   setLang(C.lang);
   // Le menu s'ouvre sur le panneau depuis lequel on l'a appele, ou sur celui qu'on demande (retour de l'ecran d'edition).
   const wanted = payload.payload?.panel ?? payload.panel;
-  sel = (kind === 'menu' || kind === 'fiche') && panelIds(C).includes(wanted) ? wanted : 0;
+  sel = kind === 'fiche' && panelIds(C).includes(wanted) ? wanted : 0;
   tint();
-  if (kind !== 'menu') focusPanel();
-  undo = {};
-  if (kind === 'menu' && payload.payload?.tab) tabName = payload.payload.tab;
   if (kind === 'bubble') bubble(payload.payload);
   else if (kind === 'story') await story();
-  else if (kind === 'tuto') { step = 0; tuto(); }
-  else if (kind === 'fiche') (payload.payload === 'aide' ? ficheAide : fiche)();
-  else menu();
+  else if (kind === 'carte') carte(payload.payload?.tab);
+  else if (kind === 'fiche') ({ aide: ficheAide, media: ficheMedia }[payload.payload] || fiche)();
 }
 
 Promise.resolve(listen('popup-open', (e) => open(e.payload))).then(() => { if (inTauri) invoke('page_ready'); });
 listen('characters-changed', async () => {
-  if (kind === 'menu') charsFill?.();
-  if (kind !== 'menu' && kind !== 'tuto') return;
-  const who = await lireProfil();
-  if (who === profil) return; // meme reglages : un simple changement de build, de niveau ou d'endroit
-  profil = who;
-  undo = {};
-  sync();
+  if (kind === 'carte') charsFill?.();
 });
 listen('snapshot', (e) => {
-  const manque = e.payload?.logStatus === 'missing';
-  const montrer = manque && !sansJournal && kind === 'menu' && !C.advanced;
-  sansJournal = manque;
-  if (montrer) menu(); // (retrouve : le bloc reste jusqu'a la prochaine ouverture, avec son message)
-  else if (kind === 'menu') checksFill?.();
+  sansJournal = e.payload?.logStatus === 'missing';
+  if (kind === 'carte') checksFill?.();
 });
-listen('pad-help', () => { if (kind === 'menu' || kind === 'tuto') padFill?.(); });
+listen('pad-help', () => { if (kind === 'fiche') padFill?.(); });
 
-// ---------- manette ----------
-// Les boutons arrivent de l'application (rien n'est envoye au jeu) : stick ou croix pour se deplacer, A valide, B ferme,
-// boutons d'epaule pour changer d'onglet.
-function padTargets() {
-  const asked = root.querySelectorAll('.ask button');
-  if (asked.length) return [...asked];
-  return [...root.querySelectorAll('.pane.on button, .pane.on input, .pane.on select, .pane.on a, .tabs button')].filter((x) => !x.disabled && x.offsetParent && !x.closest('[inert]'));
-}
-function padMove(dir) {
-  const all = padTargets();
-  if (!all.length) return;
-  const cur = all.includes(document.activeElement) ? document.activeElement : null;
-  if (!cur) { all[0].focus(); return; }
-  if ((dir === 'left' || dir === 'right') && cur.type === 'range') {
-    cur.value = Number(cur.value) + (dir === 'right' ? 1 : -1) * Number(cur.step || 1);
-    cur.dispatchEvent(new Event('input')); cur.dispatchEvent(new Event('change'));
-    return;
-  }
-  const a = cur.getBoundingClientRect();
-  const [cx, cy] = [a.x + a.width / 2, a.y + a.height / 2];
-  let best = null; let score = Infinity;
-  for (const x of all) {
-    if (x === cur) continue;
-    const r = x.getBoundingClientRect();
-    const [dx, dy] = [r.x + r.width / 2 - cx, r.y + r.height / 2 - cy];
-    const along = dir === 'up' ? -dy : dir === 'down' ? dy : dir === 'left' ? -dx : dx;
-    const across = Math.abs(dir === 'up' || dir === 'down' ? dx : dy);
-    if (along < 4) continue;
-    const s = along + across * 3;
-    if (s < score) { score = s; best = x; }
-  }
-  if (best) { best.focus(); best.scrollIntoView({ block: 'nearest' }); }
-}
-function padStep(selector, delta) {
-  const list = [...root.querySelectorAll(selector)];
-  const i = list.findIndex((x) => x.classList.contains('on'));
-  if (list.length) list[(Math.max(0, i) + delta + list.length) % list.length].click();
-}
-listen('pad', (e) => {
-  if (kind !== 'menu') return;
-  const b = e.payload;
-  if (['up', 'down', 'left', 'right'].includes(b)) padMove(b);
-  else if (b === 'ok') document.activeElement?.click?.();
-  else if (b === 'tabprev' || b === 'tabnext') padStep('.tabs button', b === 'tabnext' ? 1 : -1);
-});
 listen('settings-changed', (e) => {
-  if (kind === 'menu' || kind === 'tuto' || kind === 'fiche') { C = e.payload; sync(); }
+  const langue = C?.lang;
+  if (kind === 'fiche' || kind === 'carte') { C = e.payload; if (C.lang !== langue) { setLang(C.lang); refait(); } else sync(); }
   // l'histoire et la bulle suivent aussi un changement d'apparence
   else if (kind) { C = e.payload; tint(); }
 });
 // Fermee de l'exterieur (clic sur la roue, changement de zone) : plus aucun panneau n'est signale.
-listen('popup-closed', () => { hush(); focused = null; kind = null; broadcast('menu-etat', false); });
+listen('popup-closed', () => { hush(); kind = null; broadcast('menu-etat', false); });
 listen('voice-state', (e) => { voice = { ...voice, ...(e.payload || {}) }; paintStory(true); extrait.etat(voice.id); dispatchEvent(new Event('voix')); });
-// Fontin n'est pas fournie : les themes Wraeclast et Exile ne la prennent que si elle est installee (comme la barre).
-document.fonts?.load?.('12px "Fontin SC"').then((found) => document.body.classList.toggle('fontin', found.length > 0)).catch(() => {});
 // Les reglages sont une fenetre a part : ils restent ouverts jusqu'a la croix (ou Echap).
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (kind === 'fiche') broadcast('fiche-echap', null); else close(); } });
 document.addEventListener('contextmenu', (e) => { if (inTauri && !e.target.closest('textarea,input')) e.preventDefault(); });
@@ -1240,5 +1205,5 @@ if (!inTauri) {
   loadVoice();
   hostVoice({ listen, broadcast, snap: () => null, settings: () => C });
   document.body.style.background = '#1c2226';
-  open({ kind: new URLSearchParams(location.search).get('kind') || 'menu', panel: Number(new URLSearchParams(location.search).get('panel')) || 0, payload: { html: '<div class="item">Exemple <span class="dim">→</span> <span class="perm">+1</span><small>Détail</small></div>' } });
+  open({ kind: new URLSearchParams(location.search).get('kind') || 'carte', panel: Number(new URLSearchParams(location.search).get('panel')) || 0, payload: { html: '<div class="item">Exemple <span class="dim">→</span> <span class="perm">+1</span><small>Détail</small></div>' } });
 }

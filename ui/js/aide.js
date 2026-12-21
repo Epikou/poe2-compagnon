@@ -23,11 +23,15 @@ function draw() {
   const shown = dens === 'off' ? 'compact' : dens;
   B.classList.toggle('line', C.hmode !== 'panel');
   for (const d of ['compact', 'normal', 'full']) B.classList.toggle(`d-${d}`, d === shown);
-  const lk = applyLook(win, C);
+  // Une apparence propre a l'aide manette passe avant celle de tous.
+  const V = { ...C, ...(C.hlook || {}) };
+  const lk = applyLook(win, V);
   B.classList.toggle('lightwin', lk.light);
-  win.classList.toggle('halo', C.alpha < 85 || lk.halo);
+  win.classList.toggle('halo', V.alpha < 85 || lk.halo);
   win.style.setProperty('--fs', `${C.hfs}px`);
-  win.style.setProperty('--alpha', C.alpha / 100);
+  win.style.setProperty('--alpha', (V.alpha ?? 100) / 100);
+  win.style.setProperty('--calpha', (V.calpha ?? 100) / 100);
+  win.style.setProperty('--balpha', (V.balpha ?? 100) / 100);
   box.innerHTML = helpHtml(H.ctx, padFamily(H.kind, C.hsym), shown);
   habit.prepare(C, lk.frame === ART ? { panneau: C.hmode === 'panel', serre: shown === 'compact', jeu: 1 } : null);
   fit();
@@ -53,7 +57,8 @@ const grow = (from, dx) => { C.hfs = Math.max(10, Math.min(34, Math.round(from.f
 const sizeNow = () => ({ fs: C.hfs, w: win.getBoundingClientRect().width });
 const keep = async () => { const all = await invoke('get_settings'); invoke('save_settings', { settings: { ...all, hfs: C.hfs } }); };
 win.addEventListener('pointerdown', (e) => {
-  if (!C || C.lock || e.button !== 0) return;
+  // Toujours verrouillee en jeu : elle se deplace dans le mode edition.
+  if (!C || !inFrame || e.button !== 0) return;
   if (e.target.closest('.grip')) {
     const from = sizeNow();
     resize = (dx) => grow(from, dx);
@@ -66,6 +71,8 @@ win.addEventListener('pointerdown', (e) => {
   window.addEventListener('pointermove', go);
   window.addEventListener('pointerup', stop);
 });
+// En jeu, un clic sur l'aide ouvre le menu, c'est-a-dire le mode edition (comme l'icone du compagnon).
+win.addEventListener('click', (e) => { if (!inFrame && e.button === 0) invoke('edit_start', { id: 0 }); });
 listen('drag', (e) => resize?.(e.payload.dx / (window.devicePixelRatio || 1)));
 listen('drag-end', () => {
   if (!resize) return;
@@ -82,7 +89,6 @@ document.addEventListener('contextmenu', (e) => { if (inTauri) e.preventDefault(
 listen('pad-help', (e) => { H = e.payload; draw(); });
 listen('settings-changed', (e) => { C = e.payload; draw(); });
 document.fonts?.addEventListener?.('loadingdone', fit);
-document.fonts?.load?.('12px "Fontin SC"').then((found) => B.classList.toggle('fontin', found.length > 0)).catch(() => {});
 (async () => {
   C = await invoke('get_settings');
   for (const k of ['hgame', 'hctl', 'hmode', 'hsym']) if (!inTauri && q.get(k)) C[k] = q.get(k);

@@ -327,6 +327,8 @@ export async function tellNews(snap, settings) {
   vu = etat;
   const r = buildNews(news, snap);
   news = r.mem;
+  // Paliers, points cles, competences, ascendance : retires, le planificateur de build du jeu les guide. Reste la recompense a choisir.
+  r.news = r.news.filter((k) => k === 'choice');
   const m = manifest || (await loadVoice());
   // Les alertes du meme instant (changement de zone) coupent la lecture d'avant, et peuvent vider la memoire : on passe apres elles.
   if (r.news.length) setTimeout(() => enFile(annonces(r.news, r.mem, snap, settings, m, memoire), settings, true), 250);

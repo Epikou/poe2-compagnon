@@ -13,10 +13,10 @@ const pub = (p) => new URL(`../../public/${p}`, import.meta.url);
 const base = () => ({ ...structuredClone(DEFAULTS), ...themePatch('reliquaire') });
 const look0 = (over, opts) => look({ ...base(), ...over }, opts);
 
-describe('fonds : Uni + les douze textures', () => {
+describe('fonds : Uni, les quatre fondus, les douze textures', () => {
   it('valeurs permises, dans l\'ordre de la grille', () => {
-    expect(BGS).toEqual(['none', 'pierre', 'ardoise', 'obsidienne', 'muraille', 'cuir', 'parchemin', 'fer', 'fer-rouille', 'bois-noirci', 'damas', 'damas-cramoisi', 'brocart']);
-    expect(TEXTURES).toEqual(BGS.slice(1));
+    expect(BGS).toEqual(['none', 'ombre-g', 'ombre-d', 'ombre-h', 'ombre-b', 'pierre', 'ardoise', 'obsidienne', 'muraille', 'cuir', 'parchemin', 'fer', 'fer-rouille', 'bois-noirci', 'damas', 'damas-cramoisi', 'brocart']);
+    expect(TEXTURES).toEqual(BGS.slice(5));
   });
   it('chaque texture existe dans art/fonds, les anciennes photos ont disparu', () => {
     for (const n of TEXTURES) expect(existsSync(pub(`art/fonds/${n}.webp`)), n).toBe(true);
@@ -200,7 +200,7 @@ describe('menu : onglet Apparence', () => {
   });
   it('libelles des fonds et des cadres dans les trois langues', () => {
     const keys = labelKeys();
-    const need = [...BGS.map((b) => `bg.${b}`), ...FRAME_NAMES.map((f) => `frame.${f}`), 'h.frame', 'frame.hint', 'why.sobre'];
+    const need = [...BGS.map((b) => `bg.${b}`), ...FRAME_NAMES.map((f) => `frame.${f}`), 'h.frame', 'why.sobre'];
     for (const k of need) { expect(keys, k).toContain(k); for (const l of ['us', 'es', 'fr']) expect(DICTS[l][k], `${l} ${k}`).toBeTypeOf('string'); }
   });
   it('titre du panneau encadre : l\'acte, sinon le nom du compagnon', () => {

@@ -11,6 +11,7 @@ const txt = (html) => String(html).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, '
 
 // L'exemple du document : personnage 4, Le Val rouge (zone 6), 3 morts dont 2 ici.
 const snap = (over = {}) => ({
+  treeOpen: true,
   character: { level: 4 },
   zone: { id: 'g1_5', act: 1, level: 6, names: { us: 'Red Vale', fr: 'Le Val rouge' }, known: true },
   status: 'below',
@@ -177,27 +178,27 @@ describe('rendu par cran (un seul moteur)', () => {
   const r = (name, dens, over, opts = L, set = SET) => secHtml(name, vmOf(over, set), dens, opts);
 
   it('compact : exactement le tableau du document', () => {
-    expect(txt(r('zone', 'compact').html)).toBe('▸ 6 −2');
-    expect(txt(r('miss', 'compact').html)).toBe('1 bonus +2');
+    // valide avec le joueur : la zone avec son niveau et l'ecart ; a ne pas rater, la premiere chose (le « +2 » a part)
+    expect(txt(r('zone', 'compact').html)).toBe('Le Val rouge (6) −2');
+    expect(txt(r('miss', 'compact').html)).toBe('Beira de la Meute → +10 % froid');
+    expect(r('miss', 'compact').more).toBe('+2');
     expect(txt(r('build', 'compact').html)).toBe('6 Cloche tempête');
     expect(txt(r('pts', 'compact').html)).toBe('3 pts');
     expect(txt(r('adv', 'compact').html)).toBe('−2 niv.');
-    expect(r('lore', 'compact').state).toBe('icon');
+    expect(txt(r('lore', 'compact').html)).toBe('Le campement'); // le titre, et l'icone de l'histoire
     expect(txt(r('time', 'compact').html)).toBe('0:42 ☠ 3');
   });
   it('compact : pastilles et couleurs de statut', () => {
     expect(r('zone', 'compact').html).toMatch(/class="delta bad/);
     expect(r('zone', 'compact', { character: { level: 7 }, status: 'above' }).html).toMatch(/class="delta good[^"]*">\+1</);
     expect(r('zone', 'compact', { character: { level: 6 }, status: 'equal' }).html).toMatch(/class="delta mid[^"]*">±0</);
-    expect(r('miss', 'compact').html).toMatch(/class="pill[^"]*">1</);
-    expect(r('miss', 'compact').html).toMatch(/class="pill hollow[^"]*">\+2</);
     expect(r('build', 'compact').html).toMatch(/class="pill[^"]*">6</);
     expect(r('adv', 'compact').tone).toBe('bad');
     expect(r('time', 'compact').html).toMatch(/class="dth bad/);
     expect(r('time', 'compact', { zoneDeaths: 1 }).html).not.toMatch(/class="dth bad/);
   });
   it('compact : variantes', () => {
-    expect(txt(r('miss', 'compact', { tips: [{ kind: 'pick', text: { fr: 'a' }, reward: { fr: 'b' } }] }).html)).toBe('1');
+    expect(txt(r('miss', 'compact', { tips: [{ kind: 'pick', text: { fr: 'a' }, reward: { fr: 'b' } }] }).html)).toBe('a → b');
     expect(txt(r('build', 'compact', { buildStep: { level: 6, skill: { fr: 'Cloche tempête' }, detail: {}, reached: true } }).html)).toBe('Prends Cloche tempête');
     expect(txt(r('adv', 'compact', { advice: { code: 'survive', n: 2 } }).html)).toBe('☠ 2 ici');
     expect(txt(r('time', 'compact', { sessionDeaths: 0, zoneDeaths: 0 }).html)).toBe('0:42');
@@ -219,15 +220,9 @@ describe('rendu par cran (un seul moteur)', () => {
     expect(r('adv', 'compact', { advice: null }, L, { ...SET, autohide: false }).state).toBe('icon');
     expect(r('adv', 'normal', { advice: null }, L, { ...SET, autohide: false }).state).toBe('ok');
   });
-  it('normal', () => {
-    expect(txt(r('zone', 'normal').html)).toBe('Le Val rouge (6) −2');
-    expect(txt(r('miss', 'normal').html)).toContain('Beira de la Meute → +10 % froid');
-    expect(r('miss', 'normal').more).toBe('+2');
-    expect(txt(r('build', 'normal').html)).toBe('Niv. 6 : Cloche tempête + lie-la à Onde de givre');
-    expect(txt(r('pts', 'normal').html)).toContain('3 à placer');
-    expect(txt(r('pts', 'normal').html)).toContain('Remorseless');
-    expect(txt(r('adv', 'normal').html)).toBe(t('adv.behind2', { n: 2 }));
-    expect(txt(r('lore', 'normal').html)).toBe('Le campement');
+  it('normal : le resume du recit, pas encore le texte entier', () => {
+    expect(txt(r('lore', 'normal').html)).toContain('Tu arrives au campement.');
+    expect(txt(r('lore', 'normal').html)).not.toContain('Long.');
     expect(txt(r('time', 'normal').html)).toBe('0:42 · 3 morts');
   });
   it('etendu en barre : deux lignes', () => {
@@ -254,7 +249,7 @@ describe('rendu par cran (un seul moteur)', () => {
     expect(txt(r('build', 'full').html)).toContain('dans 2 niveaux · palier 3/14');
     expect(txt(r('pts', 'full').html)).toContain('15% de dégâts');
     expect(txt(r('pts', 'full').html)).toContain('Attack Speed');
-    expect(txt(r('lore', 'full').html)).toContain('Tu arrives au campement.');
+    expect(txt(r('lore', 'full').html)).toContain('Long.'); // le texte entier, celui de la voix
     expect(txt(r('time', 'full').html)).toBe('0:42 3 morts · 2 ici');
   });
   it('etendu en panneau : tout, avec les titres et le lien du recit', () => {
@@ -263,18 +258,18 @@ describe('rendu par cran (un seul moteur)', () => {
     for (const s of ['Beira de la Meute', 'Trois pierres', 'Coffre', 'Boss optionnel', 'Les trois']) expect(txt(m)).toContain(s);
     expect(m).toMatch(/class="ttl"/);
     expect(r('lore', 'full', {}, P).html).toMatch(/data-act="story"/);
-    expect(txt(r('lore', 'full', {}, P).html)).toContain(t('d.lore.all'));
+    expect(txt(r('lore', 'full', {}, P).html)).toContain(t('story.title'));
     expect(txt(r('time', 'full', {}, P).html)).toContain('0:42 · 3 morts · 2 ici');
     expect(txt(r('build', 'full', { buildStep: { level: 6, skill: { fr: 'X' }, detail: {}, reached: false } }, P).html)).not.toContain('palier');
     // pour la bulle native : ni titre ni lien (la bulle n'a pas de clic)
     const B = { line: false, bubble: true };
     expect(r('lore', 'full', {}, B).html).not.toMatch(/data-act|class="ttl"/);
-    expect(txt(r('lore', 'full', {}, B).html)).toContain('Tu arrives au campement.');
+    expect(txt(r('lore', 'full', {}, B).html)).toContain('Long.');
   });
   it('compact en panneau : le texte principal suit les pastilles', () => {
     const P = { line: false };
-    expect(r('miss', 'compact', {}, P).html).toMatch(/class="xtra/);
     expect(txt(r('miss', 'compact', {}, P).html)).toContain('Beira de la Meute');
+    expect(txt(r('miss', 'compact', {}, P).html)).toContain('+2');
     expect(txt(r('lore', 'compact', {}, P).html)).toContain('Le campement');
   });
   it('le texte des donnees est echappe a tous les crans', () => {

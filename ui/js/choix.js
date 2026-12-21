@@ -204,5 +204,4 @@ document.addEventListener('keydown', (e) => {
   if (key) { e.preventDefault(); light(at + key); } else if (e.key === 'Enter') { e.preventDefault(); buttons[at]?.click(); } else if (e.key === 'Escape') choose(null);
 });
 document.addEventListener('contextmenu', (e) => { if (inTauri && !(logView && e.target === logView.input)) e.preventDefault(); });
-document.fonts?.load?.('12px "Fontin SC"').then((found) => document.body.classList.toggle('fontin', found.length > 0)).catch(() => {});
 if (!inTauri) { document.body.style.background = '#1c2226'; if (location.search.includes('full')) warn(); else if (location.search.includes('log')) askLog(); else show(); }

@@ -15,6 +15,9 @@ pub struct CharacterProgress {
     pub visited: BTreeSet<String>,
     /// Points passifs du build que le joueur dit avoir deja places.
     pub passives_taken: u32,
+    /// Points de l'arbre que le jeu dit pris (noms internes), ou que le joueur a coches a la main.
+    #[serde(skip_serializing_if = "BTreeSet::is_empty")]
+    pub tree: BTreeSet<String>,
     /// Niveau du dernier palier du build que le joueur dit avoir deja pris.
     pub step_done: u32,
     /// Points d'ascendance du build deja pris, et ceux que la derniere epreuve vient peut-etre de donner.
