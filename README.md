@@ -96,7 +96,7 @@ Since the log does not say everything, you are the one who tells it which charac
 - Skill and passive point names are in English only.
 - Edit mode settings are made with the mouse.
 - The story and the markers stop at act 4 for now.
-- The voice exists in English and French, not in Spanish.
+- The voice exists in English and French (female or male narrator in French, picked in *Sound & voice*), not in Spanish.
 - The builds included for the Mercenary and the Huntress have no passive point order.
 
 A problem, an idea? [Open an issue](https://github.com/Epikou/poe2-compagnon/issues).

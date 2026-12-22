@@ -3,6 +3,8 @@
 
 Usage : python tools/voix.py <dossier des wav> [langue]
 Sortie : ui/public/voix/<langue>/<id>.ogg et ui/public/voix/index.json
+Une autre voix d'une langue (ex. « fr-f », la conteuse) : seulement ses ogg, memes noms ; la liste reste celle de la langue
+(l'application retombe sur la voix d'origine si un fichier manque).
 """
 import glob
 import json
@@ -28,6 +30,10 @@ for wav in sorted(glob.glob(os.path.join(src, "*.wav"))):
             for i in range(0, len(data), 8192):
                 f.write(data[i:i + 8192])
     have.add(name)
+
+if "-" in lang:
+    print(f"{len(have)} lectures dans {out} (liste inchangee : voix d'appoint de « {lang.split('-')[0]} »)")
+    sys.exit(0)
 
 # Deux zones peuvent porter le meme recit : elles partagent le fichier de la premiere.
 zones, by_text = {}, {}

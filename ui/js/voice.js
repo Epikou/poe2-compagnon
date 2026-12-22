@@ -7,8 +7,16 @@ export const VOICES = ['fr', 'us'];
 export const voiceLang = (settings) => (VOICES.includes(settings?.vlang) ? settings.vlang : settings?.lang);
 /** Dans une langue sans lecture, la voix se tait (le reglage du joueur, lui, est garde). */
 export const speaks = (settings, m) => !voiceLang(settings) || (m?.langs || VOICES).includes(voiceLang(settings));
-/** Le fichier d'une lecture, dans la langue de la voix. */
-export const voiceFile = (id, settings) => `./voix/${VOICES.includes(voiceLang(settings)) ? voiceLang(settings) : VOICES[0]}/${id}.ogg`;
+/** En francais, deux conteurs : la femme (par defaut, dossier fr-f) ou l'homme (dossier fr). */
+export const GENRES = ['f', 'h'];
+/** Les fichiers a essayer pour une lecture, dans l'ordre : la voix choisie, puis la voix d'origine de la langue (jamais de silence). */
+export function voiceFiles(id, settings) {
+  const lang = VOICES.includes(voiceLang(settings)) ? voiceLang(settings) : VOICES[0];
+  const base = `./voix/${lang}/${id}.ogg`;
+  return lang === 'fr' && settings?.vgenre !== 'h' ? [`./voix/fr-f/${id}.ogg`, base] : [base];
+}
+/** Le fichier d'une lecture, dans la langue et la voix choisies. */
+export const voiceFile = (id, settings) => voiceFiles(id, settings)[0];
 
 /** « Inutile de tout nettoyer » n'est vrai qu'une fois faites les lignes « A ne pas rater » : s'il y en a, le conseil le precise. */
 function adviceLines(snap, manifest) {
@@ -135,16 +143,21 @@ function next(settings, mine) {
   chaining = false;
   currentId = id || null;
   if (!id) { current = null; tell(); return; }
-  const a = new Audio(voiceFile(id, settings));
+  const files = voiceFiles(id, settings);
+  let k = 0;
+  const a = new Audio(files[0]);
   current = a;
   a.volume = level(settings);
   let done = false;
   const then = (wait) => { if (done || mine !== run) return; done = true; if (queue.length) { chaining = true; tell(); } setTimeout(() => next(settings, mine), wait); };
+  // Le fichier de la voix choisie manque : celui de la voix d'origine, sans silence.
+  const repli = () => { if (done || mine !== run) return; if (k + 1 < files.length) { k += 1; a.src = files[k]; jouer(); } else then(0); };
   a.onended = () => then(700);
-  a.onerror = () => then(0);
+  a.onerror = repli;
   a.onplay = a.onpause = tell;
   // Retenu seulement quand on l'entend vraiment : une lecture coupee avant de commencer reste due.
-  a.play().then(() => { if (item.cles) noter(item.who, item.cles); }, () => then(0));
+  const jouer = () => { const essai = k; a.play().then(() => { if (item.cles) noter(item.who, item.cles); }, () => { if (essai === k && a.error == null) then(0); }); };
+  jouer();
 }
 
 /** Arrete la lecture en cours et vide la file. `quiet` : sans l'annoncer (une autre lecture demarre aussitot). */

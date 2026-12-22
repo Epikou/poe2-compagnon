@@ -6,7 +6,7 @@ import { view, setIn, panelIds } from './panels.js';
 import { THEME, BGS, OMBRES, FRAME_NAMES, ART, POLICES, themeOf, onAccent } from './look.js';
 import { CHOIX } from './cadre.js';
 import { PAD_KEYS } from './pad.js';
-import { speaks } from './voice.js';
+import { speaks, voiceLang } from './voice.js';
 
 export { FLAGS, FLAG_NAMES } from './drapeaux.js';
 
@@ -48,6 +48,8 @@ const noFx = (v) => !v.fx;
 const noVoice = (v) => !v.voice;
 /** Langues de la voix ; « auto » suit la langue de l'application. */
 export const VOICE_LANGS = [['auto', 'opt.auto'], ['fr', 'vlang.fr'], ['us', 'vlang.us']];
+/** Le conteur en francais : la femme (par defaut) ou l'homme. */
+export const VOICE_GENRES = [['f', 'vgenre.f'], ['h', 'vgenre.h']];
 /** Reglages de la voix : grises dans une langue sans lecture. */
 const F = (it) => Object.assign(it, { voix: true });
 const sobre = (v) => v.theme === 'sobre';
@@ -130,7 +132,9 @@ export const MENU = [
   ['tab.look', APPARENCE],
   ['tab.sound', [
     G('voix', 'h.voice'), ['voicenote'], F(['sw', 'voice', 'opt.voice']),
-    D(['seg', 'vlang', VOICE_LANGS, 'opt.vlang', 'opt.vlang.sub'], noVoice, 'why.voice'), F(D(['vvol'], noVoice, 'why.voice')),
+    D(['seg', 'vlang', VOICE_LANGS, 'opt.vlang', 'opt.vlang.sub'], noVoice, 'why.voice'),
+    Object.assign(D(['seg', 'vgenre', VOICE_GENRES, 'opt.vgenre', 'opt.vgenre.sub'], noVoice, 'why.voice'), { si: (v) => voiceLang(v) === 'fr' }),
+    F(D(['vvol'], noVoice, 'why.voice')),
     PLUS('voice.what'), F(D(['voixquoi'], noVoice, 'why.voice')),
     G('sons', 'h.sounds'), ['range', 'svol', 'opt.svol', 0, 100, 5, '%', 'opt.svol.sub'], PLUS('h.evsounds'), ['evtable'],
   ]],

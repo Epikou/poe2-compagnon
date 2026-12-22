@@ -96,7 +96,7 @@ Comme le journal ne dit pas tout, c'est toi qui indiques le personnage que tu jo
 - Les noms de compétences et de points passifs sont en anglais.
 - Les réglages du mode édition se font à la souris.
 - Le récit et les repères s'arrêtent à l'acte 4 pour l'instant.
-- La voix existe en français et en anglais, pas en espagnol.
+- La voix existe en français (conteuse ou conteur, au choix dans *Sons et voix*) et en anglais, pas en espagnol.
 - Les builds fournis pour le Mercenaire et la Chasseresse n'ont pas d'ordre de points passifs.
 
 Un problème, une idée ? [Ouvre un ticket](https://github.com/Epikou/poe2-compagnon/issues).

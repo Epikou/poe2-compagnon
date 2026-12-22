@@ -155,6 +155,8 @@ pub struct Settings {
     pub vvol: u32,
     /// Langue de la voix : « auto » suit celle de l'application.
     pub vlang: String,
+    /// Le conteur en francais : "f" (la femme, par defaut) ou "h" (l'homme).
+    pub vgenre: String,
     pub vstory: bool,
     pub vtown: bool,
     pub vbonus: bool,
@@ -414,7 +416,7 @@ fn defaults() -> Value {
         "x": null, "y": null, "rw": null, "rh": null,
         "haide": true, "hgame": "compact", "hctl": "normal", "hmode": "line", "hsym": "auto", "hfs": 15, "hx": null, "hy": null, "hrw": null, "hrh": null, "gx": null, "gy": null, "grw": null, "grh": null, "pickstart": true,
         "mx": null, "my": null, "tuto": false, "langAsked": false, "advanced": false,
-        "accent": "", "cTitle": "", "cLevel": "", "cPlay": "", "cTime": "", "cMore": "", "voice": true, "vvol": 80, "vlang": "auto", "vstory": true, "vtown": true, "vbonus": true, "vadvice": true, "vbuild": true, "svol": 70,
+        "accent": "", "cTitle": "", "cLevel": "", "cPlay": "", "cTime": "", "cMore": "", "voice": true, "vvol": 80, "vlang": "auto", "vgenre": "f", "vstory": true, "vtown": true, "vbonus": true, "vadvice": true, "vbuild": true, "svol": 70,
         "voff": ["ahead"], "vahead": 1, "vrep": {"vstory": "never", "vtown": "never", "vbonus": "never", "vadvice": "never", "vbuild": "never"},
         "panels": [], "hl": HIGHLIGHT, "voile": true, "perInput": true, "input": "new", "place": "map", "confs": {},
         "look": null, "hlook": null, "media": {"on": false, "src": "yt", "url": "https://www.youtube.com/watch?v=hYvK824FQK8&list=PLQZuxG28VdTo", "auto": false, "vol": 60, "mini": true, "pw": 380, "x": null, "y": null, "rw": null, "rh": null, "look": null, "up": false, "places": {}},
@@ -436,6 +438,7 @@ fn choices(key: &str) -> Option<&'static [&'static str]> {
         "hgame" | "hctl" => &["off", "compact", "normal", "full"],
         "hsym" => &["auto", "ps", "xbox"],
         "vlang" => &["auto", "fr", "us"],
+        "vgenre" => &["f", "h"],
         "theme" => &["reliquaire", "givre", "vaal", "sobre", "wraeclast", "exile"],
         "bg" => &["none", "ombre-g", "ombre-d", "ombre-h", "ombre-b", "pierre", "ardoise", "obsidienne", "muraille", "cuir", "parchemin", "fer", "fer-rouille", "bois-noirci", "damas", "damas-cramoisi", "brocart"],
         "frame" => &["none", "gothique", "volute", "rinceaux", "tresse", "enluminure", "fer-forge", "artistique"],
@@ -1194,6 +1197,11 @@ mod tests {
         assert_eq!((s.vvol, s.svol, s.accent.as_str(), s.vlang.as_str()), (80, 70, "", "auto"));
         assert_eq!(merge_with_defaults(json!({"vlang":"us"})).vlang, "us");
         assert_eq!(merge_with_defaults(json!({"vlang":"klingon"})).vlang, "auto");
+        // Le conteur francais : la femme par defaut, et pour des reglages qui n'ont pas encore la cle.
+        assert_eq!(Settings::default().vgenre, "f");
+        assert_eq!(merge_with_defaults(json!({"vlang":"fr"})).vgenre, "f");
+        assert_eq!(merge_with_defaults(json!({"vgenre":"h"})).vgenre, "h");
+        assert_eq!(merge_with_defaults(json!({"vgenre":"x"})).vgenre, "f");
     }
 
     #[test]

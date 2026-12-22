@@ -75,7 +75,11 @@
     "opt.icone": "Icône du compagnon",
     "opt.icone.sub": "L'icône jaune en haut à droite, au clavier et à la souris : un clic ouvre le mode édition. Elle se déplace et se redimensionne dans le mode édition.",
     "icone.title": "Compagnon POE2 : ouvrir le menu",
-    "keys.back": "{b} ou {esc} : sortir du mode édition (ferme d'abord ce qui est ouvert)."
+    "keys.back": "{b} ou {esc} : sortir du mode édition (ferme d'abord ce qui est ouvert).",
+    "opt.vgenre": "Voix du conteur",
+    "opt.vgenre.sub": "en français",
+    "vgenre.f": "Femme",
+    "vgenre.h": "Homme"
   },
   "us": {
     "ed.add": "Add",
@@ -153,7 +157,11 @@
     "opt.icone": "Companion icon",
     "opt.icone.sub": "The yellow icon at the top right, with keyboard and mouse: a click opens edit mode. Move and resize it in edit mode.",
     "icone.title": "POE2 Companion: open the menu",
-    "keys.back": "{b} or {esc}: leave edit mode (closes what is open first)."
+    "keys.back": "{b} or {esc}: leave edit mode (closes what is open first).",
+    "opt.vgenre": "Narrator's voice",
+    "opt.vgenre.sub": "in French",
+    "vgenre.f": "Woman",
+    "vgenre.h": "Man"
   },
   "es": {
     "ed.add": "Añadir",
@@ -231,6 +239,10 @@
     "opt.icone": "Icono del compañero",
     "opt.icone.sub": "El icono amarillo arriba a la derecha, con teclado y ratón: un clic abre el modo edición. Se mueve y se redimensiona en el modo edición.",
     "icone.title": "Compañero POE2: abrir el menú",
-    "keys.back": "{b} o {esc}: salir del modo edición (cierra antes lo que esté abierto)."
+    "keys.back": "{b} o {esc}: salir del modo edición (cierra antes lo que esté abierto).",
+    "opt.vgenre": "Voz del narrador",
+    "opt.vgenre.sub": "en francés",
+    "vgenre.f": "Mujer",
+    "vgenre.h": "Hombre"
   }
 }

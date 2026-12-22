@@ -57,7 +57,7 @@ describe('cadre artistique', () => {
     expect(look({ ...DEFAULTS, theme: 'sobre', frame: ART }).frame).toBe('none');
   });
   it('menu : ses lignes ne sortent que pour lui, avec leurs textes', () => {
-    const lignes = MENU.flatMap(([, items]) => items).filter((it) => it.si);
+    const lignes = MENU.flatMap(([, items]) => items).filter((it) => it.si && it[1] !== 'vgenre'); // vgenre : voix-genre.test.js
     expect(lignes.length).toBe(CHOIX.length + 1);
     expect(lignes.every((it) => it.si({ frame: ART }) && !it.si({ frame: 'tresse' }) && !it.si({ frame: ART, theme: 'sobre' }))).toBe(true);
     for (const [k] of CHOIX) expect(settingPaths()).toContain(k);
