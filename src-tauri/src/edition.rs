@@ -7,7 +7,7 @@ use crate::geometry::Rect;
 use crate::settings::Settings;
 use crate::{disposition, manette, native};
 use serde_json::{json, Value};
-use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering::SeqCst};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering::{Relaxed, SeqCst}};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, State, WebviewWindow};
 
@@ -195,6 +195,8 @@ fn close(app: &AppHandle) {
         let _ = commands::set_always_on_top(app.clone(), settings.ontop);
         let front = native::foreground();
         let show = native::should_show(settings.gameonly, front.as_ref().map(|f| f.0.as_str()), front.as_ref().is_some_and(|f| f.1), in_game);
+        // Les panneaux reviennent : le compagnon n'est plus masque (sinon l'aide manette et l'icone resteraient cachees avec des panneaux visibles).
+        manette::HIDDEN.store(false, Relaxed);
         if show {
             for w in commands::bars(&app) {
                 let _ = w.show();
@@ -203,10 +205,12 @@ fn close(app: &AppHandle) {
         if let Ok(w) = window(&app) {
             let _ = w.hide();
         }
+        // La manette et le clavier reviennent au jeu (○ comme Echap ou Enregistrer) ; sans jeu ouvert, rien ne change.
+        native::focus_game();
         READY.store(false, SeqCst);
         EDITING.store(false, SeqCst);
-        // Fin de l'edition : retour direct au jeu, sans rouvrir les reglages.
-        manette::refresh(&app);
+        // Fin de l'edition : retour direct au jeu, sans rouvrir les reglages (la question d'apres le tutoriel vient maintenant).
+        manette::after_edition(&app);
     });
 }
 

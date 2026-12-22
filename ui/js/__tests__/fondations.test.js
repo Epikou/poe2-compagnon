@@ -16,7 +16,7 @@ describe('un son par evenement', () => {
   it('par defaut : aucun son, plus d\'interrupteur general', () => {
     expect(Object.values(DEFAULTS.evs).every((v) => v === 'none')).toBe(true);
     expect(DEFAULTS.sound).toBeUndefined();
-    expect(DEFAULTS).toMatchObject({ svol: 70, accent: '', voice: true, vvol: 80, vstory: true, vtown: true, vbonus: true, vadvice: true, panels: [] });
+    expect(DEFAULTS).toMatchObject({ svol: 70, accent: '', voice: true, vvol: { f: 80, h: 80 }, vstory: true, vtown: true, vbonus: true, vadvice: true, panels: [] });
   });
 });
 

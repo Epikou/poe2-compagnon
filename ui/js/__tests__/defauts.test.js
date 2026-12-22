@@ -25,9 +25,7 @@ describe('les pages et l\'application', () => {
   });
 
   it('connaissent les memes phrases a faire taire', () => {
-    // Les annonces du build sont retirees du menu ; l'application les connait encore (reglages d'avant).
-    const retirees = ['palier', 'keystone', 'skills', 'ascend'];
-    expect(VOIX.flatMap(([, , parts]) => parts.map((p) => p[0])).sort()).toEqual(liste('VOICES').filter((v) => !retirees.includes(v)).sort());
+    expect(VOIX.flatMap(([, , parts]) => parts.map((p) => p[0])).sort()).toEqual(liste('VOICES').sort());
   });
 
   it('toute commande appelee existe dans l\'application', () => {

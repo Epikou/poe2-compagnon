@@ -1,5 +1,5 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
-//! Le clavier : la touche du mode edition (F2), celle qui masque le compagnon (F3), et le dernier appareil utilise
+//! Le clavier : la touche du menu radial (F2), celle qui masque le compagnon (F3), et le dernier appareil utilise
 //! quand une manette est branchee (la manette, ou le clavier et la souris).
 //! Ecoute passive : l'etat de quelques touches seulement, jamais une saisie ; rien n'est envoye au jeu.
 
@@ -64,7 +64,7 @@ fn key_pressed() {
     KEYBOARD.store(next(k, true, false, SHOP.load(Relaxed), TYPING.load(Relaxed)), Relaxed);
 }
 
-/// Les codes des touches a surveiller : mode edition, masquer, puis les touches de jeu.
+/// Les codes des touches a surveiller : menu radial, masquer, puis les touches de jeu.
 fn codes(app: &AppHandle) -> (Option<i32>, Option<i32>) {
     let state = app.state::<Shared>();
     let a = state.lock().unwrap_or_else(|p| p.into_inner());
@@ -89,10 +89,7 @@ pub fn watch(app: AppHandle) {
             let now = (down(edit), down(hide), play);
             if !crate::edition::editing() {
                 if now.0 && !before.0 {
-                    let a = app.clone();
-                    std::thread::spawn(move || {
-                        let _ = crate::edition::open(&a, 0);
-                    });
+                    crate::manette::toggle_radial(&app, false);
                 } else if now.1 && !before.1 {
                     crate::toggle_overlay(&app);
                 }

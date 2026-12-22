@@ -549,7 +549,7 @@ mod tests {
     fn a_new_player_keeps_his_language_and_gets_the_six_configurations() {
         let from = Settings { lang: "es".into(), log_path: Some("X:/Client.txt".into()), ..Settings::default() };
         let s = start_settings(&from, false, at(1920, 1080), 1.0);
-        assert_eq!((s.lang.as_str(), s.log_path.as_deref(), s.tuto, s.advanced, s.build_source.as_str()), ("es", Some("X:/Client.txt"), false, false, "default"));
+        assert_eq!((s.lang.as_str(), s.log_path.as_deref(), s.tuto, s.advanced, s.build_source.as_str()), ("es", Some("X:/Client.txt"), false, false, "none"));
         let look = &start()["look"];
         assert_eq!((s.input.as_str(), s.place.as_str(), s.per_input, s.bg.as_str(), s.police.as_str()), ("mouse", "map", true, look["bg"].as_str().unwrap(), "fontin"));
         assert_eq!(s.confs.keys().collect::<Vec<_>>(), ["mouse/menu", "mouse/town", "pad/map", "pad/menu", "pad/town"]);

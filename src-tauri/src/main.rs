@@ -267,7 +267,8 @@ fn watch_foreground(app: AppHandle) {
                 if !commands::popup_stays(&app) {
                     let _ = app.emit("popup-closed", ());
                 }
-            } else if show && hidden_by_us {
+            } else if show && hidden_by_us && !manette::HIDDEN.load(Relaxed) {
+                // Un compagnon que le joueur a masque reste masque.
                 hidden_by_us = false;
                 for w in &bars {
                     let _ = w.show();
@@ -377,6 +378,7 @@ fn main() {
             manette::pad_state,
             manette::pick_ready,
             manette::pick_close,
+            manette::radial_pick,
             manette::page_ready,
             manette::tuto_done,
             manette::tuto_seen,

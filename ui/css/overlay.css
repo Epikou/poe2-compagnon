@@ -277,7 +277,7 @@ body.cols .sec[data-sec=zone]{flex-basis:100%}
 
 /* ouverture des réglages : une petite roue au coin, posée à l'intérieur du cadre ; elle n'apparaît qu'au survol, ou quand il n'y a rien d'autre à montrer */
 .handle{position:absolute;z-index:7;left:3px;top:3px;width:17px;height:17px;border:0;padding:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;background:var(--surface);color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent);opacity:0;transform:scale(.7);transition:opacity .14s,transform .14s,background .14s}
-.handle svg{display:block;width:11px;height:11px;fill:currentColor}
+.handle svg{display:block;width:12px;height:12px;fill:none}
 body:not(.line) .handle{z-index:9}
 body:not(.line):not(.d-compact) .win:not([data-frame=none]) .handle{left:7px;top:7px}
 body.pup:not(.line) .handle{top:auto;bottom:3px}
@@ -445,6 +445,10 @@ body.lightwin .ptok:is([data-act$=-done],[data-act$=-undo]):hover{color:#fff}
 .win a.all.padcur{padding:0 .5em;border-radius:3px}
 .win .vplay.padcur::before{border-left-color:var(--on-accent)}
 .win .vplay.padcur.on::before{border-color:transparent var(--on-accent)}
+/* mode Play : le bouton lecture vise prend la couleur de surbrillance des panneaux */
+.win .vplay.padcur{background:var(--hl)!important;border-color:var(--hl)!important;box-shadow:0 0 0 4px #000,0 0 12px 5px var(--hl)!important}
+.win .ptok.padcur{background:var(--hl)!important;border-color:var(--hl)!important;color:#06151a!important;box-shadow:0 0 0 3px #000,0 0 10px 4px var(--hl)!important}
+.win .vplay.padcur::before{border-left-color:#06151a}.win .vplay.padcur.on::before{border-color:transparent #06151a}
 
 /* panneau entierement vide : il s'efface (le script le garde quand les reglages le designent) */
 body.blank #desk>*{display:none}
@@ -492,5 +496,5 @@ body.line.vert :is(.zsub,.zst,.ltx){display:block}
 body.line.vert .sec[data-sec=miss] div.tip{display:block}
 body.line.vert .sec .body{line-height:1.3}
 body.line.vert .it+.it{margin-left:0;padding-left:0;border-left:0;padding-top:.25em;border-top:1px solid var(--line)}
-/* plus de roue sur les panneaux : l'icone jaune du compagnon (clavier et souris), F2 ou Start + Select ouvrent le menu */
+/* plus de roue sur les panneaux : l'icone jaune du compagnon (clavier et souris), F2 ou le menu radial de la manette (L3 + R3) ouvrent le menu */
 .handle{display:none!important}

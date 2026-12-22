@@ -104,7 +104,7 @@ describe('chemins et libelles', () => {
   });
   it('les nouveaux reglages sont tous pilotes, les anciens ont disparu', () => {
     const paths = settingPaths();
-    for (const p of ['accent', 'plain', 'svol', 'voice', 'vvol', 'vstory', 'vtown', 'vbonus', 'vadvice', 'panels', 'bg', 'theme', 'lang', 'secs', 'order', 'mode', 'rows', 'dens', 'voff', 'vahead', 'hgame', 'hctl', 'hmode', 'hsym', 'media.src', 'media.url', 'media.vol', ...VOIX.map(([k]) => `vrep.${k}`)]) expect(paths, p).toContain(p);
+    for (const p of ['accent', 'plain', 'svol', 'voice', 'vvol.f', 'vvol.h', 'vstory', 'vtown', 'vbonus', 'vadvice', 'panels', 'bg', 'theme', 'lang', 'secs', 'order', 'mode', 'rows', 'dens', 'voff', 'vahead', 'hgame', 'hctl', 'hmode', 'hsym', 'media.src', 'media.url', 'media.vol', ...VOIX.map(([k]) => `vrep.${k}`)]) expect(paths, p).toContain(p);
     for (const k of EVENTS) { expect(paths).toContain(`ev.${k}`); expect(paths).toContain(`evs.${k}`); }
     expect(paths).not.toContain('sound');
     expect(paths).not.toContain('beep');
@@ -113,7 +113,7 @@ describe('chemins et libelles', () => {
   it('chaque libelle existe dans les trois langues', () => {
     const keys = labelKeys();
     for (const key of keys) for (const l of ['us', 'es', 'fr']) expect(DICTS[l][key], `${l} ${key}`).toBeTypeOf('string');
-    for (const k of ['snd.none', ...SOUNDS.map((s) => `snd.${s}`), 'col.screen', 'col.sound', 'snd.play', 'voice.sample', 'voice.hint', 'voice.what', 'panel.name', 'panel.remove', 'f.more', 'vq.oubli', 'vq.part.ahead.sub', 'panel.in', 'panel.only', 'sec.last', 'btn.confirm', 'opt.auto', 'why.texo', 'why.fx', 'why.voice', 'why.sobre']) expect(keys, k).toContain(k);
+    for (const k of ['snd.none', ...SOUNDS.map((s) => `snd.${s}`), 'col.screen', 'col.sound', 'snd.play', 'vvol.ex.f', 'vvol.ex.h', 'voice.hint', 'voice.what', 'panel.name', 'panel.remove', 'f.more', 'vq.oubli', 'vq.part.ahead.sub', 'panel.in', 'panel.only', 'sec.last', 'btn.confirm', 'opt.auto', 'why.texo', 'why.fx', 'why.voice', 'why.sobre']) expect(keys, k).toContain(k);
   });
   it('les cles devenues inutiles ont quitte les trois fichiers', () => {
     const gone = ['when.both', 'when.town', 'when.map', 'when.both.sub', 'opt.duo', 'h.edit', 'h.panels', 'h.padhelp', 'h.anchor', 'why.rows', 'tuto.voice.stop', 'd.lore.play', 'opt.top', 'opt.middle', 'opt.bottom', 'tab.display', 'tab.fx', 'tab.alerts', 'tab.window', 'opt.sound', 'opt.sound.sub', 'h.bgdrawn', 'h.bgphoto', 'h.pop', 'win.hint', 'opt.up', 'opt.down', 'beep.bip', 'beep.test', 'ev.sound', 'h.vanchor', 'h.behaviour', 'h.general', 'h.detail', 'h.options', 'h.react', 'h.format', 'h.sections', 'opt.details.sub', 'opt.plain', 'opt.plain.sub', 'opt.plain.reset'];
@@ -151,15 +151,15 @@ describe('reglages sans effet : grises, avec la raison', () => {
     }
   });
   it('ce qui est lu : grise sans la voix', () => {
-    expect(disabledWhy(find('tab.sound', 'vvol'), { ...base(), lang: 'fr', voice: false })).toBe('why.voice');
+    expect(disabledWhy(find('tab.sound', 'vvols'), { ...base(), lang: 'fr', voice: false })).toBe('why.voice');
     expect(why('tab.sound', 'voixquoi', null, { lang: 'fr', voice: false })).toBe('why.voice');
     expect(why('tab.sound', 'voixquoi', null, { lang: 'fr', voice: true })).toBeNull();
     expect(why('tab.sound', 'voixquoi', null, { lang: 'es', voice: true })).toBe('voice.hint');
   });
-  it('ce qui est lu : quatre sujets, leurs parties et leur repetition, d\'accord avec les reglages d\'origine', () => {
-    // Les annonces du build (paliers, points cles, competences, ascendance) sont retirees : le planificateur du jeu les guide.
-    expect(VOIX.map(([k]) => k)).toEqual(['vstory', 'vtown', 'vbonus', 'vadvice']);
-    expect(VOIX.flatMap(([, , parts]) => parts.map(([p]) => p)).sort()).toEqual(['ahead', 'back', 'behind1', 'behind2', 'choice', 'first', 'survive']);
+  it('ce qui est lu : cinq sujets, leurs parties et leur repetition, d\'accord avec les reglages d\'origine', () => {
+    // Les annonces du build sont revenues dans la liste, allumees de base (le planificateur du jeu guide deja).
+    expect(VOIX.map(([k]) => k)).toEqual(['vstory', 'vtown', 'vbonus', 'vadvice', 'vbuild']);
+    expect(VOIX.flatMap(([, , parts]) => parts.map(([p]) => p)).sort()).toEqual(['ahead', 'ascend', 'back', 'behind1', 'behind2', 'choice', 'first', 'keystone', 'palier', 'skills', 'survive']);
     for (const [k] of VOIX) { expect(DEFAULTS[k], k).toBe(true); expect(REPETER, k).toContain(DEFAULTS.vrep[k]); }
     expect(DEFAULTS.vrep).toEqual({ vstory: 'never', vtown: 'never', vbonus: 'never', vbuild: 'never', vadvice: 'never' });
     expect(DEFAULTS.voff).toEqual(['ahead']); // zone trop facile : coupee de base
@@ -256,5 +256,18 @@ describe('retours de la version rose', () => {
     expect(src('popup.js')).toContain("b.onclick = () => broadcast('tuto-start', null);");
     expect(src('edition.js')).toContain("'tuto-start': () => tutoStart(false),");
     expect(src('edition.js')).toContain("onglet = 'apropos'; demandeCarte(); etatBarre();");
+  });
+});
+
+describe('couleurs : la note « clarte ajustee » ne bouge rien', () => {
+  it('une marque ⓘ a place reservee a cote du libelle (infobulle), jamais une ligne de texte qui pousse la disposition', () => {
+    const js = readFileSync('ui/js/popup.js', 'utf8');
+    expect(js).toContain("const note = el('i', 'info cnote', 'ⓘ');");
+    expect(js).toContain("note.classList.toggle('vu', !!texte);");
+    expect(js).not.toContain("const note = el('small', 'note');");
+    const css = readFileSync('ui/css/popup.css', 'utf8');
+    // la place est toujours prise : visible ou non, la ligne garde sa forme
+    expect(css).toContain('.cnote{visibility:hidden;');
+    expect(css).toContain('.cnote.vu{visibility:visible;');
   });
 });

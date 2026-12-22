@@ -1,9 +1,10 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
 import { describe, it, expect, beforeEach } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { setLang, t, DICTS } from '../i18n.js';
 import { DEFAULTS } from '../bridge.js';
 import { viewModel, secHtml, townSkills } from '../sections.js';
-import { padFlat, padStart, padNext, padKeep, padIndex, helpHtml, helpKeys, padFamily, helpDens, HELP, GLYPHS } from '../pad.js';
+import { padFlat, padStart, padNext, padKeep, padIndex, helpHtml, helpKeys, padFamily, helpDens, HELP, GLYPHS, GEAR } from '../pad.js';
 
 beforeEach(() => setLang('fr'));
 
@@ -37,13 +38,32 @@ describe('aide manette', () => {
     expect(compact).not.toContain(t('ph.menu'));
     expect(helpHtml('ctl', 'ps', 'normal')).toContain('Retour au jeu');
   });
+  it('en jeu : L3 + R3 suivi du rouage (le menu radial), rien d\'autre ; plus de Start + Select', () => {
+    expect(HELP.game).toEqual([[['l3', 'r3'], 'gear', 'ph.menu']]);
+    const n = helpHtml('game', 'ps', 'normal', DEFAULTS.keys);
+    expect(n).toContain(t('ph.menu'));
+    expect(n).not.toContain(t('ph.hide'));
+    const c = helpHtml('game', 'ps', 'compact', DEFAULTS.keys);
+    expect(c.match(/class="hi"/g)).toHaveLength(1);
+    expect(c).toContain(GEAR);
+    expect(HELP.radial).toBeTruthy();
+    for (const l of ['us', 'es', 'fr']) for (const v of Object.values(DICTS[l])) expect(String(v)).not.toMatch(/Start \+ Select/);
+  });
+  it('un rouage redessine : au trait fin, huit dents regulieres, le meme partout (aide manette, poignee des panneaux)', () => {
+    expect(GEAR).toMatch(/^<path d="M[\d. L]+Z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"\/><circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.3"\/>$/);
+    expect(GEAR.match(/L/g)).toHaveLength(31); // 8 dents x 4 points
+    const html = readFileSync('ui/overlay.html', 'utf8');
+    expect(html).toContain(`<svg class="gear" viewBox="0 0 16 16">${GEAR}</svg>`);
+    expect(html).not.toContain('M6.6 1h2.8');
+    expect(readFileSync('ui/js/pad.js', 'utf8')).not.toContain('M6.600 1h2.800');
+  });
   it('les symboles suivent la manette, sauf choix du joueur', () => {
     expect([padFamily('ps', 'auto'), padFamily('xbox', 'auto'), padFamily('ps', 'xbox'), padFamily('none', 'ps')]).toEqual(['ps', 'xbox', 'xbox', 'ps']);
     expect(GLYPHS.xbox.l3).toContain('LS');
     expect(GLYPHS.ps.l3).toContain('L3');
   });
   it('chaque contexte a sa densite', () => {
-    expect(Object.keys(HELP).map((c) => helpDens(c, DEFAULTS))).toEqual(['compact', 'normal', 'normal']);
+    expect(Object.keys(HELP).map((c) => helpDens(c, DEFAULTS))).toEqual(['compact', 'normal', 'normal', 'normal']);
   });
   it('tous ses textes existent dans les trois langues', () => {
     for (const lang of ['us', 'es', 'fr']) for (const k of helpKeys()) expect(DICTS[lang][k], `${lang} ${k}`).toBeTruthy();

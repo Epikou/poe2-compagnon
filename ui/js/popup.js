@@ -6,11 +6,11 @@ import { invoke, listen, broadcast, inTauri, DEFAULTS } from './bridge.js';
 import { setLang, t, pick } from './i18n.js';
 import { esc, ACTIVE } from './sections.js';
 import { play } from './sound.js';
-import { speaks, loadVoice, storyActs, storyButtons, hostVoice, sampleOf, suiviExtrait } from './voice.js';
+import { speaks, voiceLang, loadVoice, storyActs, storyButtons, hostVoice, creeEcoute } from './voice.js';
 import { THEME, FRAMES, FONDUS, themeOf, themePatch, applyLook, look, artUrl, ART, artCadre } from './look.js';
 import { choixDe, inverse, moulure } from './cadre.js';
 import { view, setIn, removePanel, panelIds, mainGone, shownIds, lookOf, personnalise, TOUS } from './panels.js';
-import { FLAGS, FLAG_NAMES, THEMES, BGS, FRAME_NAMES, LINKS, EVENTS, BAD_EVENTS, EVO, EVS, SECS, MENU, APPARENCE,
+import { FLAGS, FLAG_NAMES, THEMES, BGS, FRAME_NAMES, LINKS, EVENTS, BAD_EVENTS, EVO, EVS, SECS, MENU, APPARENCE, VOICE_GENRES,
   CHECK_ROWS, VOICE_LANGS, VOIX, REPETER, FICHE, FICHE_AIDE, FICHE_MEDIA, disabledWhy, buildGaps, isNinja, sectionOwner, toggleSection, panelNumber, resetLayout } from './menu.js';
 import { moveSection } from './layout.js';
 import { padFamily, padKeysHtml, raccourciHtml, bouton, touche } from './pad.js';
@@ -27,6 +27,9 @@ let carteNom = 'panneaux';
 let dansCarte = false;
 let cible = TOUS;
 let syncers = [];
+/** Ce que le tutoriel met en avant dans l'onglet (data-brille) : une pulsation douce. */
+let brilles = new Set();
+const brille = () => { for (const n of root.querySelectorAll('[data-brille]')) n.classList.toggle('tuto-brille', brilles.has(n.dataset.brille)); };
 /** Le journal du jeu manque : le menu simple montre aussi de quoi l'indiquer. */
 let sansJournal = false;
 
@@ -65,7 +68,8 @@ if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => { if (root.f
  * Les reglages et le tutoriel : un ton plus calme (voile a 55 %, cadre a sa borne basse). L'histoire et la bulle : exactement comme un panneau.
  */
 function tint() {
-  const lk = applyLook(root, C, kind === 'story' || kind === 'bubble' ? undefined : { menu: true });
+  // Les onglets et les fiches du mode edition prennent son apparence propre (elook, toujours la).
+  const lk = applyLook(root, kind === 'carte' || kind === 'fiche' ? view(C, 'edition') : C, kind === 'story' || kind === 'bubble' ? undefined : { menu: true });
   document.body.classList.toggle('lightwin', lk.light);
   document.body.classList.toggle('halo', lk.halo);
   root.style.setProperty('--hl', C.hl && C.hl !== 'none' ? C.hl : '#22d3ee');
@@ -315,7 +319,13 @@ const BLOCKS = {
       const fold = el('button', 'vqb');
       const body = el('div', 'vqc');
       const sw = toggle(label, (on) => set(cat, on));
-      head.append(fold, sw);
+      // Femme / Homme (en francais) et l'ecoute d'un exemple, a cote de la case.
+      const genre = seg(VOICE_GENRES, () => C.vg?.[cat], (g) => set(`vg.${cat}`, g));
+      genre.classList.add('vqg');
+      const oreille = ecouteBouton(cat, 'vq.ex');
+      oreille.classList.add('vqp');
+      syncers.push(() => { genre.hidden = voiceLang(C) !== 'fr'; });
+      head.append(fold, genre, oreille, sw);
       for (const [part, name, sub] of parts) {
         const row = el('div', 'row');
         const text = el('span', '', t(name));
@@ -520,18 +530,22 @@ const BLOCKS = {
     const auto = el('button', 'mini auto', t('opt.auto'));
     auto.title = t('opt.auto.title');
     auto.onclick = () => set(path, '');
-    // Une couleur retouchee a l'affichage pour rester lisible : la ligne le dit.
-    // sous la ligne, sur toute la largeur (pas dans la colonne du libelle)
-    const note = el('small', 'note');
-    row.append(span, ctl(input, auto), note);
+    // Une couleur retouchee a l'affichage pour rester lisible : une marque ⓘ le dit (son texte en infobulle).
+    // Sa place est toujours reservee a cote du libelle : qu'elle paraisse ou non, la ligne garde sa forme.
+    const note = el('i', 'info cnote', 'ⓘ');
+    span.append(note);
+    row.append(span, ctl(input, auto));
     syncers.push(() => {
       const v = V();
       const th = themeOf(v.theme);
       input.value = v[path] || (path === 'plain' ? th.fond : path === 'cTime' ? th.text : th.accent);
       auto.classList.toggle('on', !v[path]);
       const lk = look(v);
-      note.textContent = !v[path] ? '' : path === 'plain' ? (lk.note ? t(`win.note.${lk.note}`) : '') : (path === 'accent' ? lk.accentNote : lk.adjusted.includes(path)) ? t('accent.note') : '';
-      note.hidden = !note.textContent;
+      const texte = !v[path] ? '' : path === 'plain' ? (lk.note ? t(`win.note.${lk.note}`) : '') : (path === 'accent' ? lk.accentNote : lk.adjusted.includes(path)) ? t('accent.note') : '';
+      note.title = texte;
+      note.setAttribute('aria-label', texte);
+      note.setAttribute('aria-hidden', !texte);
+      note.classList.toggle('vu', !!texte);
     });
     return row;
   },
@@ -622,14 +636,43 @@ const BLOCKS = {
     }
     return box;
   },
-  // Volume de la voix, avec un extrait pour l'entendre.
-  vvol() {
-    const row = item(['range', 'vvol', 'opt.vvol', 0, 100, 5, '%']);
-    const hear = el('button', 'vplay vol');
-    listenTo(hear, sampleOf, (on) => { hear.classList.toggle('on', on); hear.title = t(on ? 'voix.pause' : 'voice.sample'); hear.setAttribute('aria-label', hear.title); });
-    row.querySelector('.ctl').prepend(hear);
-    row.querySelector('.ctl').classList.add('wide');
-    return row;
+  // Deux volumes : celui de la conteuse et celui du conteur, chacun avec ▶ / ■ pour l'entendre (une fois).
+  vvols() {
+    const box = el('div', 'vrates');
+    for (const g of ['f', 'h']) {
+      const row = item(['range', `vvol.${g}`, `opt.vvol.${g}`, 0, 100, 5, '%']);
+      const hear = ecouteBouton(`vvol.${g}`, `vvol.ex.${g}`);
+      // Le volume change pendant l'ecoute : l'exemple le suit aussitot.
+      const input = row.querySelector('input');
+      input.addEventListener('input', () => ecoute.suit({ ...C, vvol: { ...C.vvol, [g]: Number(input.value) } }));
+      row.querySelector('.ctl').prepend(hear);
+      row.querySelector('.ctl').classList.add('wide');
+      // Une seule voix hors du francais : celle du conteur.
+      if (g === 'f') syncers.push(() => { row.hidden = voiceLang(C) !== 'fr'; });
+      box.append(row);
+    }
+    return box;
+  },
+  // Deux reglettes : la vitesse de la conteuse et celle du conteur. 1x = la vitesse de base de cette voix.
+  vrates() {
+    const box = el('div', 'vrates');
+    for (const g of ['f', 'h']) {
+      const row = item(['range', `vrate.${g}`, `opt.vrate.${g}`, 0.9, 1.1, 0.02, '×']);
+      const input = row.querySelector('input');
+      const value = row.querySelector('.val');
+      const fmt = () => { value.textContent = `${Number(input.value).toFixed(2).replace('.', C.lang === 'us' ? '.' : ',')}×`; };
+      input.addEventListener('input', () => { fmt(); ecoute.suit({ ...C, vrate: { ...C.vrate, [g]: Number(input.value) } }); });
+      const def = el('button', 'mini vdef', t('vrate.def'));
+      def.onclick = () => set(`vrate.${g}`, 1);
+      // ▶ / ■ : un exemple dans cette voix, a la vitesse de la reglette (elle change en direct).
+      const hear = ecouteBouton(`vrate.${g}`, `vrate.ex.${g}`);
+      const c = row.querySelector('.ctl');
+      c.prepend(hear, def);
+      c.classList.add('wide');
+      syncers.push(() => { fmt(); def.disabled = Number(input.value) === 1; });
+      box.append(row);
+    }
+    return box;
   },
   // Les personnages connus : un clic choisit celui qu'on joue (son build et ses reglages suivent).
   chars() {
@@ -761,6 +804,7 @@ const BLOCKS = {
     const box = el('div');
     box.innerHTML = `<textarea spellcheck="false"></textarea><div class="brow"><button class="act go"></button><button class="act"></button></div><div class="brow"><button class="act"></button></div><div class="bmsg"></div>`;
     const ta = box.querySelector('textarea');
+    ta.dataset.brille = 'paste';
     const msg = box.querySelector('.bmsg');
     const [go, none, def] = box.querySelectorAll('button');
     ta.placeholder = t('paste.ph');
@@ -800,6 +844,7 @@ const BLOCKS = {
       const b = el('button');
       b.innerHTML = `${esc(label)} ↗<small>${esc(t(`link.${name}`))}</small>`;
       b.onclick = () => invoke('open_link', { name });
+      if (name === 'ninja') b.dataset.brille = 'ninja';
       box.appendChild(b);
     }
     return box;
@@ -1063,24 +1108,29 @@ function cibleLigne() {
   const row = el('div', 'row');
   const choix = el('select');
   choix.setAttribute('aria-label', t('look.target'));
-  const nom = (id, texte) => { const o = el('option', '', texte + (lookOf(C, id) ? ` · ${t('look.own.short')}` : '')); o.value = String(id); return o; };
+  const nom = (id, texte) => { const o = el('option', '', texte + (id !== 'edition' && lookOf(C, id) ? ` · ${t('look.own.short')}` : '')); o.value = String(id); return o; };
   choix.append(nom(TOUS, t('look.all')));
   for (const id of shownIds(C)) choix.append(nom(id, t('panel.name', { n: panelNumber(C, id) })));
   if (C.haide !== false) choix.append(nom('aide', t('f.aide')));
   if (C.media?.on) choix.append(nom('media', t('media.name')));
+  // Le mode edition lui-meme : sa barre, ses onglets et ses fiches.
+  if (dansCarte) choix.append(nom('edition', t('look.edition')));
   choix.value = String(cible);
   if (choix.value !== String(cible)) { cible = TOUS; choix.value = String(TOUS); }
-  choix.onchange = () => { const v = choix.value; cible = v === 'aide' || v === 'media' ? v : Number(v); carte('look'); };
+  choix.onchange = () => { const v = choix.value; cible = v === 'aide' || v === 'media' || v === 'edition' ? v : Number(v); carte('look'); };
   const perso = seg([[false, 'look.same'], [true, 'look.own']], () => !!lookOf(C, cible), async (on) => { await save(personnalise(C, cible, on)); sync(); ready(); });
-  perso.hidden = cible === TOUS;
+  // « Tous les panneaux » n'a rien a suivre ; le mode edition a toujours ses propres reglages.
+  perso.hidden = cible === TOUS || cible === 'edition';
   row.append(el('span', '', t('look.target')), ctl(choix, perso));
   const note = el('p', 'hint');
-  syncers.push(() => { note.hidden = cible === TOUS || !!lookOf(C, cible); note.textContent = t('look.follows'); });
+  syncers.push(() => { note.hidden = cible === TOUS || cible === 'edition' || !!lookOf(C, cible); note.textContent = t('look.follows'); });
   box.append(row, note);
   return box;
 }
 function carte(nom) {
   syncers = [];
+  ecoute.stop();
+  ecouteBtns = {};
   carteNom = ONGLETS[nom] ? nom : 'panneaux';
   dansCarte = true;
   document.body.classList.add('dans-carte');
@@ -1099,22 +1149,38 @@ function carte(nom) {
     pane.append(...groupes(items, `${carteNom}:`));
   }
   sync();
+  brille();
   ready();
 }
 
-/** Un bouton lecture / pause de cette fenetre : la fenetre principale joue, comme pour les panneaux. */
-const extrait = suiviExtrait();
-function listenTo(b, which, paint) {
-  let id = null;
-  const now = () => paint(!!id && voice.id === id && !!voice.playing);
-  paint(false);
-  which().then((x) => { id = x; now(); });
-  addEventListener('voix', now);
-  broadcast('voice-ask', null);
-  b.onclick = () => { if (voice.id === id) broadcast('voice-toggle', null); else { extrait.lance(id); broadcast('voice-play', { ids: [id] }); } };
+/** Fermer la fenetre arrete l'exemple qu'elle jouait, pas les autres voix. */
+const hush = () => { ecoute.stop(); peintEcoute(); };
+
+// L'exemple d'une voix (et celui du volume, et ceux des vitesses) se joue ici meme, une fois : lecture / arret, il suit la voix, la vitesse et le volume en direct.
+const ecoute = creeEcoute(typeof Audio === 'undefined' ? class { play() { return Promise.resolve(); } pause() {} removeAttribute() {} } : Audio, () => peintEcoute());
+let ecouteBtns = {};
+function peintEcoute() {
+  for (const [k, { b, label }] of Object.entries(ecouteBtns)) {
+    const on = ecoute.joue() === k;
+    b.classList.toggle('on', on);
+    b.title = t(on ? 'voix.stop' : label);
+    b.setAttribute('aria-label', b.title);
+    b.setAttribute('aria-pressed', on);
+  }
 }
-/** Fermer la fenetre arrete l'extrait qu'elle avait lance, pas les autres voix. */
-const hush = () => { if (extrait.ferme(voice.id)) broadcast('voice-play', { ids: [] }); };
+/** Le bouton ▶ / ■ d'un exemple : `quoi` le type de voix (ou la reglette d'une voix : 'vvol.f', 'vrate.h'...). */
+function ecouteBouton(quoi, label) {
+  const b = el('button', 'vplay vol ecoute');
+  ecouteBtns[quoi] = { b, label };
+  b.onclick = () => {
+    // la lecture du compagnon se tait pendant l'exemple
+    if (ecoute.joue() !== quoi) broadcast('voice-play', { ids: [] });
+    ecoute.bascule(quoi, C);
+    peintEcoute();
+  };
+  syncers.push(() => { ecoute.suit(C); peintEcoute(); });
+  return b;
+}
 
 // ---------- fiche d'un panneau (mode edition) ----------
 /** Le cadre d'une fiche : sa barre (`mark` : ce que porte l'encoche, `title` : le nom) et ses lignes. */
@@ -1132,7 +1198,7 @@ const NOTE_ICON = '♪';
 const si = (it, f) => Object.assign([...it], it, { si: f });
 const enLigne = (v) => v.mode === 'line';
 const APP_FICHE = [['grp', 'app', 'h.look.panel'], ['lookfiche']];
-/** La fiche de l'aide manette : memes gestes, ses propres reglages. `moment` : en jeu, ou aux commandes (apres Start + Select). */
+/** La fiche de l'aide manette : memes gestes, ses propres reglages. `moment` : en jeu, ou en mode Play (choisi dans le menu radial). */
 let moment = 'game';
 function ficheAide() {
   syncers = [];
@@ -1152,7 +1218,7 @@ function ficheMedia() {
   confirmable(del, () => t('media.del'), () => broadcast('media-suppr', null));
   cadre(() => NOTE_ICON, t('media.name'), [...groupes([
     ['grp', 'src', 'media.source'], FICHE_MEDIA.src, FICHE_MEDIA.quoi,
-    ['grp', 'lec', 'media.play'], FICHE_MEDIA.auto, FICHE_MEDIA.vol, FICHE_MEDIA.mini, FICHE_MEDIA.up,
+    ['grp', 'lec', 'media.play'], FICHE_MEDIA.vol, FICHE_MEDIA.mini, FICHE_MEDIA.up,
     ...APP_FICHE,
   ], 'fm:'), el('p', 'hint place', t('f.place.free')), del]);
 }
@@ -1178,7 +1244,13 @@ async function open(payload) {
   tint();
   if (kind === 'bubble') bubble(payload.payload);
   else if (kind === 'story') await story();
-  else if (kind === 'carte') carte(payload.payload?.tab);
+  else if (kind === 'carte') {
+    // Le tutoriel peut demander des groupes deplies (etape du build : « Build en cours »).
+    for (const k of payload.payload?.deplie || []) ouverts.add(k);
+    // Et des zones a mettre en avant (le champ a coller, le lien poe.ninja), jusqu'a la demande suivante.
+    brilles = new Set(payload.payload?.brille || []);
+    carte(payload.payload?.tab);
+  }
   else if (kind === 'fiche') ({ aide: ficheAide, media: ficheMedia }[payload.payload] || fiche)();
 }
 

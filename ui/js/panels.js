@@ -138,9 +138,15 @@ export function removePanel(settings, id) {
   return out;
 }
 
-/** L'apparence propre a ce panneau (0, un numero, 'aide' ou 'media'), ou null s'il suit les autres. */
+/** La base de l'apparence du mode edition. */
+export const EDITION_BASE = { theme: 'wraeclast', bg: 'obsidienne', frame: 'artistique' };
+/**
+ * L'apparence propre a ce panneau (0, un numero, 'aide', 'media'), ou null s'il suit les autres.
+ * Le mode edition ('edition') a toujours la sienne, complete : ce qu'il a enregistre, sinon sa base, le reste copie de tous.
+ */
 export function lookOf(settings, id) {
   if (id === 'aide') return settings.hlook || null;
+  if (id === 'edition') return { ...Object.fromEntries(LOOK_KEYS.map((k) => [k, structuredClone(settings[k])])), ...EDITION_BASE, ...(settings.elook || {}) };
   if (id === 'media') return settings.media?.look || null;
   if (id === 0) return settings.look || null;
   return find(settings, id)?.look || null;
@@ -148,6 +154,7 @@ export function lookOf(settings, id) {
 /** Range cette apparence propre (null : le panneau suit de nouveau les autres). */
 export function withLook(settings, id, look) {
   if (id === 'aide') return { ...settings, hlook: look };
+  if (id === 'edition') return { ...settings, elook: look };
   if (id === 'media') return { ...settings, media: { ...settings.media, look } };
   if (id === 0) return { ...settings, look };
   return { ...settings, panels: (settings.panels || []).map((p) => (p.id === id ? { ...p, look } : p)) };

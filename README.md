@@ -32,13 +32,14 @@ Compagnon POE2 ("companion" in French) is an overlay for **Path of Exile 2**. It
 
 A discreet bar, one large panel, or several panels placed wherever you like. Six themes, textures, shaded backgrounds like the game's quest tracker, frames including one sculpted in stone and gold, your own colours, and **Fontin**, the game's own font. Each panel can also have **its own look**.
 
-The **edit mode** (**F2**, the companion's yellow icon, or **Start + Select** on a controller) brings everything together: place and resize each element on top of the game, with a grid and snapping, and every setting in tabs. Town and maps each have their own layout, and so do **controller** and **mouse and keyboard**: the companion follows the last device you touch, just like the game. On first launch, everything is sized for your screen, and a **tutorial** shows you the essentials, step by step.
+The **edit mode** (through the **radial menu**: **F2**, or **L3 + R3** on a controller; or the companion's yellow icon) brings everything together: place and resize each element on top of the game, with a grid and snapping, and every setting in tabs. Town and maps each have their own layout, and so do **controller** and **mouse and keyboard**: the companion follows the last device you touch, just like the game. On first launch, everything is sized for your screen, and a **tutorial** shows you the essentials, step by step.
 
 <p align="center"><img src="images/en/themes.webp" alt="The same panel in four themes: Exile, Reliquary, Vaal and Frost" width="100%"></p>
 
 ## Your characters, your build
 
 - Each character keeps **its own build** and, if you want, **its own settings**.
+- On first launch, no build is loaded: the tutorial offers to load one (you can skip it).
 - A build is included for **each of the 10 classes**, summarised from a public guide and credited to its author.
 - Already have one? Paste your character's **poe.ninja** link (or a **Path of Building** code) in the *Characters* tab.
 
@@ -66,17 +67,19 @@ Later updates take one click, from the *About* tab.
 
 | Keyboard | Controller | Action |
 |---|---|---|
-| **F2** | **Start + Select** (Options + Create) | Open the edit mode, then return to the game |
-| **F3** | **L3 + R3** | Show or hide the companion |
+| **F2** | **L3 + R3**, short press | Open the radial menu: hide, edit mode, *Play*, or a thank-you to the devs (Ko-fi) |
+| **F3** | **L3 + R3**, long press | Show or hide the companion |
 
 Each shortcut can be changed or turned off in the edit mode, *Panels* tab, *Shortcuts* group.
 
 ## With a controller
 
+A short press on **L3 + R3** (or **F2** on the keyboard) opens a **radial menu**: *Hide*, *Edit mode* (selected by default), *Play* (move from ▶ button to ▶ button to hear the panels' voices, and drive the media player), and at the bottom a *Thanks* thumb, which opens the devs' Ko-fi page. The game does not get the controller while it is open. On the keyboard: arrows choose, Enter confirms, Esc returns to the game; a click works too.
+
 | Buttons | Action |
 |---|---|
-| **D-pad or left stick** | Move from button to button in the panels |
-| **A / ✕** and **B / ○** | Confirm, return to the game |
+| **D-pad or left stick** | Choose in the radial menu; in *Play* mode, move from ▶ button to ▶ button and onto the player's controls |
+| **A / ✕** and **B / ○** | Confirm (start or stop the voice), return to the game |
 | **L2 / R2** and **L1 / R1** | Change panel, change tab |
 
 Xbox and PlayStation controllers (DualShock 4, DualSense). This is brand new: let me know if yours does not respond.

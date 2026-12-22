@@ -30,3 +30,5 @@ body.haut .ecran{order:-3}body.haut .etat{order:-2}body.haut .source{order:-1}
 .source select option{background:#15181c;color:#e8e2d4}
 body.mini .source,body.apercu .source{display:none}
 body.apercu .ecran{display:grid;place-items:center}
+/* mode Play (menu radial) : la commande visee a la manette prend la couleur de surbrillance, comme les boutons lecture des panneaux */
+.cmd button.padcur{background:var(--hl,#22d3ee);color:#06151a;box-shadow:0 0 0 2px #000,0 0 10px 3px color-mix(in srgb,var(--hl,#22d3ee) 70%,transparent)}

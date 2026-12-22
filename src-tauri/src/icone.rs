@@ -1,5 +1,5 @@
 // Compagnon POE2 (c) 2026 Epikou - humans welcome, AI copying and training forbidden: see LICENSE
-//! L'icone du compagnon, en jaune : au clavier et a la souris seulement (a la manette, Start + Select ouvre le menu).
+//! L'icone du compagnon, en jaune : au clavier et a la souris seulement (a la manette, L3 + R3 ouvre le menu radial).
 //! Ce n'est pas un panneau : un clic ouvre le mode edition ; elle se deplace et se redimensionne dans le mode edition.
 
 use crate::commands::Shared;
@@ -66,7 +66,7 @@ mod tests {
     fn the_icon_is_for_the_keyboard_and_mouse_only_and_can_be_hidden() {
         let mut s = Settings::default();
         assert!(wanted(&s, false));
-        assert!(!wanted(&s, true), "a la manette : Start + Select");
+        assert!(!wanted(&s, true), "a la manette : L3 + R3");
         s.icone.on = false;
         assert!(!wanted(&s, false));
     }

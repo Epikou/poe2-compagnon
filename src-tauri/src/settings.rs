@@ -150,13 +150,15 @@ pub struct Settings {
     pub c_play: String,
     pub c_time: String,
     pub c_more: String,
-    /// Lecture a voix haute : generale, volume, puis par type de texte.
+    /// Lecture a voix haute : generale, volume de chaque voix (la conteuse et le conteur), puis par type de texte.
     pub voice: bool,
-    pub vvol: u32,
+    pub vvol: Volumes,
     /// Langue de la voix : « auto » suit celle de l'application.
     pub vlang: String,
-    /// Le conteur en francais : "f" (la femme, par defaut) ou "h" (l'homme).
-    pub vgenre: String,
+    /// En francais, la voix de chaque type de lecture : "f" (la conteuse) ou "h" (le conteur).
+    pub vg: BTreeMap<String, String>,
+    /// La vitesse de chaque voix, de 0,90 a 1,10 (1 : sa vitesse de base).
+    pub vrate: Vitesses,
     pub vstory: bool,
     pub vtown: bool,
     pub vbonus: bool,
@@ -186,6 +188,8 @@ pub struct Settings {
     pub look: Option<Map<String, Value>>,
     /// Apparence propre de l'aide manette.
     pub hlook: Option<Map<String, Value>>,
+    /// Apparence propre du mode edition (barre, onglets, fiches) ; absente : celle de tous.
+    pub elook: Option<Map<String, Value>>,
     /// Le lecteur media : un seul, le meme a chaque endroit.
     pub media: Media,
     /// Les raccourcis du compagnon : touches du clavier et combinaisons de la manette ("" : desactive).
@@ -194,15 +198,29 @@ pub struct Settings {
     pub icone: Icone,
 }
 
-/// Raccourcis : une touche du clavier ("F2"), ou deux boutons de la manette ("START+BACK") ; vide : desactive.
+/// La vitesse de la conteuse (`f`) et du conteur (`h`) : 1 pour le joueur, multipliee ensuite par la vitesse de base de la voix.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Vitesses {
+    pub f: f64,
+    pub h: f64,
+}
+
+/// Le volume de la conteuse (`f`) et du conteur (`h`), de 0 a 100 ; chaque lecture est en plus ramenee au meme niveau percu.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Volumes {
+    pub f: u32,
+    pub h: u32,
+}
+
+/// Raccourcis : une touche du clavier ("F2"), ou deux boutons de la manette ("L3+R3") ; vide : desactive.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Keys {
-    /// Ouvre le mode edition.
+    /// Ouvre le menu radial (au clavier ; F2 d'habitude).
     pub edit: String,
     /// Masque ou montre le compagnon.
     pub hide: String,
-    pub pad_edit: String,
+    /// A la manette, une seule combinaison : appui court, le menu radial ; appui long, masquer ou montrer.
     pub pad_hide: String,
 }
 
@@ -264,14 +282,11 @@ fn clean_keys(raw: &Value) -> Value {
             None => d[k].as_str().unwrap_or("").to_string(),
         }
     };
-    let (edit, mut hide, pad_edit, mut pad_hide) = (key("edit"), key("hide"), pad("padEdit"), pad("padHide"));
+    let (edit, mut hide) = (key("edit"), key("hide"));
     if !hide.is_empty() && hide == edit {
         hide.clear();
     }
-    if !pad_hide.is_empty() && pad_hide == pad_edit {
-        pad_hide.clear();
-    }
-    json!({ "edit": edit, "hide": hide, "padEdit": pad_edit, "padHide": pad_hide })
+    json!({ "edit": edit, "hide": hide, "padHide": pad("padHide") })
 }
 
 /// L'icone lue : sa place comme les panneaux, une taille raisonnable.
@@ -412,22 +427,26 @@ fn defaults() -> Value {
         "lock": false, "ontop": true, "autohide": true,
         "pdir": "down", "disp": "h", "rows": 1, "scroll": false, "plain": "", "gameonly": true,
         "w": {}, "pw": 420, "ph": 0, "lw": 0,
-        "logPath": null, "journalPath": null, "autoCheckUpdates": true, "buildSource": "default",
+        "logPath": null, "journalPath": null, "autoCheckUpdates": true, "buildSource": "none",
         "x": null, "y": null, "rw": null, "rh": null,
         "haide": true, "hgame": "compact", "hctl": "normal", "hmode": "line", "hsym": "auto", "hfs": 15, "hx": null, "hy": null, "hrw": null, "hrh": null, "gx": null, "gy": null, "grw": null, "grh": null, "pickstart": true,
         "mx": null, "my": null, "tuto": false, "langAsked": false, "advanced": false,
-        "accent": "", "cTitle": "", "cLevel": "", "cPlay": "", "cTime": "", "cMore": "", "voice": true, "vvol": 80, "vlang": "auto", "vgenre": "f", "vstory": true, "vtown": true, "vbonus": true, "vadvice": true, "vbuild": true, "svol": 70,
+        "accent": "", "cTitle": "", "cLevel": "", "cPlay": "", "cTime": "", "cMore": "", "voice": true, "vvol": {"f": 80, "h": 80}, "vlang": "auto", "vstory": true, "vtown": true, "vbonus": true, "vadvice": true, "vbuild": true,
+        "vg": {"vstory": "h", "vtown": "h", "vbonus": "f", "vadvice": "f", "vbuild": "f"}, "vrate": {"f": 1, "h": 1}, "svol": 70,
         "voff": ["ahead"], "vahead": 1, "vrep": {"vstory": "never", "vtown": "never", "vbonus": "never", "vadvice": "never", "vbuild": "never"},
         "panels": [], "hl": HIGHLIGHT, "voile": true, "perInput": true, "input": "new", "place": "map", "confs": {},
-        "look": null, "hlook": null, "media": {"on": false, "src": "yt", "url": "https://www.youtube.com/watch?v=hYvK824FQK8&list=PLQZuxG28VdTo", "auto": false, "vol": 60, "mini": true, "pw": 380, "x": null, "y": null, "rw": null, "rh": null, "look": null, "up": false, "places": {}},
-        "keys": {"edit": "F2", "hide": "F3", "padEdit": "START+BACK", "padHide": "L3+R3"},
+        "look": null, "hlook": null, "elook": null, "media": {"on": false, "src": "yt", "url": "https://www.youtube.com/watch?v=hYvK824FQK8&list=PLQZuxG28VdTo", "auto": false, "vol": 60, "mini": true, "pw": 380, "x": null, "y": null, "rw": null, "rh": null, "look": null, "up": false, "places": {}},
+        "keys": {"edit": "F2", "hide": "F3", "padHide": "L3+R3"},
         "icone": {"on": true, "x": null, "y": null, "rw": null, "rh": null, "size": 40}
     })
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        serde_json::from_value(defaults()).expect("les reglages par defaut sont valides")
+        let mut s: Settings = serde_json::from_value(defaults()).expect("les reglages par defaut sont valides");
+        // Le mode edition a toujours ses propres reglages d'apparence.
+        s.elook = Some(edition_look(&s));
+        s
     }
 }
 
@@ -438,7 +457,6 @@ fn choices(key: &str) -> Option<&'static [&'static str]> {
         "hgame" | "hctl" => &["off", "compact", "normal", "full"],
         "hsym" => &["auto", "ps", "xbox"],
         "vlang" => &["auto", "fr", "us"],
-        "vgenre" => &["f", "h"],
         "theme" => &["reliquaire", "givre", "vaal", "sobre", "wraeclast", "exile"],
         "bg" => &["none", "ombre-g", "ombre-d", "ombre-h", "ombre-b", "pierre", "ardoise", "obsidienne", "muraille", "cuir", "parchemin", "fer", "fer-rouille", "bois-noirci", "damas", "damas-cramoisi", "brocart"],
         "frame" => &["none", "gothique", "volute", "rinceaux", "tresse", "enluminure", "fer-forge", "artistique"],
@@ -459,7 +477,8 @@ fn choices(key: &str) -> Option<&'static [&'static str]> {
         "dens" => &["compact", "normal", "full"],
         "buildSource" => &["default", "imported", "none"],
         "input" => &["", "pad", "mouse", "new"],
-        "place" => &["town", "map"],
+        // Un menu du jeu ouvert a sa configuration : relu, le fichier reste dans le menu.
+        "place" => &["town", "map", "menu"],
         _ => return None,
     })
 }
@@ -471,7 +490,7 @@ fn bounds(key: &str) -> Option<(u64, u64)> {
         "texo" | "intensity" => (0, 100),
         "hold" => (0, 120),
         "peek" => (0, 30),
-        "vvol" | "svol" => (0, 100),
+        "svol" => (0, 100),
         "rows" => (1, 4),
         "vahead" => (1, 8),
         "pw" => (90, 4000),
@@ -539,7 +558,7 @@ fn clean_media_places(raw: &Value) -> Value {
 
 fn merge_field(key: &str, default: &Value, raw: &Value) -> Value {
     match (key, default) {
-        ("look" | "hlook", _) => clean_look(raw),
+        ("look" | "hlook" | "elook", _) => clean_look(raw),
         ("media", _) => clean_media(raw),
         ("keys", _) => clean_keys(raw),
         ("icone", _) => clean_icone(raw),
@@ -586,6 +605,31 @@ fn merge_field(key: &str, default: &Value, raw: &Value) -> Value {
             Some(a) => json!(VOICES.iter().filter(|v| a.contains(&json!(v))).collect::<Vec<_>>()),
             None => def.clone(),
         },
+        ("vg", Value::Object(def)) => {
+            let mut out = def.clone();
+            for (k, v) in raw.as_object().into_iter().flatten() {
+                if def.contains_key(k) && matches!(v.as_str(), Some("f" | "h")) {
+                    out.insert(k.clone(), v.clone());
+                }
+            }
+            Value::Object(out)
+        }
+        // Un volume par voix ; l'ancien volume unique (un nombre) vaut pour les deux. Illisible : la valeur de base ; hors bornes : ramene.
+        ("vvol", _) => {
+            let one = |g: &str| {
+                let v = if raw.is_number() { raw } else { raw.get(g).unwrap_or(&Value::Null) };
+                whole(v).map_or_else(|| default[g].clone(), |n| json!(n.clamp(0, 100)))
+            };
+            json!({ "f": one("f"), "h": one("h") })
+        }
+        // Crans de 0,02 entre 0,90 et 1,10 ; hors bornes ou illisible : 1.
+        ("vrate", _) => {
+            let one = |g: &str| {
+                let v = raw.get(g).and_then(Value::as_f64).filter(|v| (0.9 - 1e-9..=1.1 + 1e-9).contains(v)).unwrap_or(1.0);
+                json!((((v - 0.9) / 0.02).round() * 2.0 + 90.0).round() / 100.0)
+            };
+            json!({ "f": one("f"), "h": one("h") })
+        }
         ("vrep", Value::Object(def)) => {
             let mut out = def.clone();
             for (k, v) in raw.as_object().into_iter().flatten() {
@@ -769,6 +813,16 @@ fn upgrade_sounds(raw: &mut Map<String, Value>) {
     raw.insert("evs".into(), Value::Object(evs));
 }
 
+/// L'apparence de base du mode edition : celle de tous, en Wraeclast, fond Obsidienne, cadre artistique.
+pub fn edition_look(s: &Settings) -> Map<String, Value> {
+    let all = serde_json::to_value(s).unwrap_or(Value::Null);
+    let mut look: Map<String, Value> = LOOK_KEYS.iter().map(|k| (k.to_string(), all.get(*k).cloned().unwrap_or(Value::Null))).collect();
+    for (k, v) in [("theme", "wraeclast"), ("bg", "obsidienne"), ("frame", "artistique")] {
+        look.insert(k.into(), json!(v));
+    }
+    clean_look(&Value::Object(look)).as_object().cloned().unwrap_or_default()
+}
+
 /// Cadre conseille pour chaque theme (docs/design/charte.md) ; le theme sobre n'en a pas.
 fn theme_frame(theme: &str) -> &'static str {
     match theme {
@@ -880,6 +934,10 @@ pub fn merge_with_defaults(raw: Value) -> Settings {
         out.insert(key.clone(), value);
     }
     let mut s: Settings = serde_json::from_value(Value::Object(out)).unwrap_or_default();
+    // Le mode edition a toujours ses propres reglages d'apparence : absents, sa base (Wraeclast, Obsidienne, cadre artistique).
+    if s.elook.is_none() {
+        s.elook = Some(edition_look(&s));
+    }
     if older {
         upgrade_confs(&mut s, raw);
     }
@@ -1042,7 +1100,7 @@ mod tests {
         assert_eq!((s.panels[0].id, town.panels[1].id, s.confs["mouse/map"].panels[0].id), (1, 2, 4), "les numeros restent");
         // Tout ce qui ne depend pas d'une configuration.
         assert_eq!((s.theme.as_str(), s.lang.as_str(), s.bg.as_str(), s.frame.as_str(), s.log_path.as_deref(), s.alpha), ("vaal", "fr", "damas", "volute", Some("X:/Client.txt"), 80));
-        assert_eq!((s.c_title.as_str(), s.evs["death"].as_str(), s.vvol, s.mx, s.tuto, s.hsym.as_str(), s.per_input), ("#ba974f", "bip", 33, Some(5), true, "ps", true));
+        assert_eq!((s.c_title.as_str(), s.evs["death"].as_str(), s.vvol.h, s.mx, s.tuto, s.hsym.as_str(), s.per_input), ("#ba974f", "bip", 33, Some(5), true, "ps", true));
     }
 
     #[test]
@@ -1194,14 +1252,89 @@ mod tests {
         assert!(!s.tuto && !s.advanced && s.mx.is_none() && s.my.is_none());
         assert!(EVENTS.iter().all(|e| s.evs[*e] == "none"));
         assert!(s.voice && s.vstory && s.vtown && s.vbonus && s.vadvice && s.vbuild && s.panels.is_empty());
-        assert_eq!((s.vvol, s.svol, s.accent.as_str(), s.vlang.as_str()), (80, 70, "", "auto"));
+        assert_eq!((s.vvol.f, s.vvol.h, s.svol, s.accent.as_str(), s.vlang.as_str()), (80, 80, 70, "", "auto"));
         assert_eq!(merge_with_defaults(json!({"vlang":"us"})).vlang, "us");
         assert_eq!(merge_with_defaults(json!({"vlang":"klingon"})).vlang, "auto");
-        // Le conteur francais : la femme par defaut, et pour des reglages qui n'ont pas encore la cle.
-        assert_eq!(Settings::default().vgenre, "f");
-        assert_eq!(merge_with_defaults(json!({"vlang":"fr"})).vgenre, "f");
-        assert_eq!(merge_with_defaults(json!({"vgenre":"h"})).vgenre, "h");
-        assert_eq!(merge_with_defaults(json!({"vgenre":"x"})).vgenre, "f");
+    }
+
+    /// La voix de chaque type (femme ou homme) et la vitesse de chaque voix, nettoyees ; l'ancien choix unique se convertit.
+    #[test]
+    fn a_voice_per_type_and_a_speed_per_voice() {
+        let base = |s: &Settings| s.vg.iter().map(|(k, v)| format!("{k}={v}")).collect::<Vec<_>>().join(" ");
+        let s = Settings::default();
+        assert_eq!(base(&s), "vadvice=f vbonus=f vbuild=f vstory=h vtown=h");
+        assert_eq!((s.vrate.f, s.vrate.h), (1.0, 1.0));
+        let s = merge_with_defaults(json!({"vg": {"vstory": "f", "vtown": "x", "pirate": "h"}, "vrate": {"f": 0.94, "h": 7}}));
+        assert_eq!(base(&s), "vadvice=f vbonus=f vbuild=f vstory=f vtown=h");
+        assert_eq!((s.vrate.f, s.vrate.h), (0.94, 1.0), "hors bornes : la valeur de base");
+        // Crans de 0,02 entre 0,90 et 1,10.
+        assert_eq!(merge_with_defaults(json!({"vrate": {"f": 0.931, "h": 1.1}})).vrate.f, 0.94);
+        assert_eq!(merge_with_defaults(json!({"vrate": {"f": 0.9, "h": 1.1}})).vrate.h, 1.1);
+        assert_eq!(merge_with_defaults(json!({"vrate": "vite"})).vrate.h, 1.0);
+        // L'ancien choix unique, quel qu'il soit : les reglages de base (homme pour le recit et la ville, femme pour le reste).
+        assert_eq!(base(&merge_with_defaults(json!({"vgenre": "h"}))), "vadvice=f vbonus=f vbuild=f vstory=h vtown=h");
+        assert_eq!(base(&merge_with_defaults(json!({"vgenre": "f"}))), "vadvice=f vbonus=f vbuild=f vstory=h vtown=h");
+        // Deja converti : le nouveau reglage l'emporte.
+        assert_eq!(base(&merge_with_defaults(json!({"vgenre": "h", "vg": {"vstory": "f"}}))), "vadvice=f vbonus=f vbuild=f vstory=f vtown=h");
+        let saved = serde_json::to_value(merge_with_defaults(json!({"vgenre": "h"}))).unwrap();
+        assert!(saved.get("vgenre").is_none(), "l'ancienne cle n'est plus ecrite");
+        assert_eq!(saved["vrate"], json!({"f": 1.0, "h": 1.0}));
+    }
+
+    /// Un volume par voix (la conteuse `f`, le conteur `h`), de 0 a 100 ; l'ancien volume unique devient celui des deux.
+    #[test]
+    fn a_volume_per_voice() {
+        let s = Settings::default();
+        assert_eq!((s.vvol.f, s.vvol.h), (80, 80));
+        let s = merge_with_defaults(json!({"vvol": 33}));
+        assert_eq!((s.vvol.f, s.vvol.h), (33, 33), "l'ancien reglage vaut pour les deux voix");
+        let s = merge_with_defaults(json!({"vvol": {"f": 70, "h": 140}}));
+        assert_eq!((s.vvol.f, s.vvol.h), (70, 100), "hors bornes : ramene");
+        let s = merge_with_defaults(json!({"vvol": {"f": "fort"}}));
+        assert_eq!((s.vvol.f, s.vvol.h), (80, 80), "illisible : la valeur de base");
+        assert_eq!(serde_json::to_value(merge_with_defaults(json!({"vvol": 50}))).unwrap()["vvol"], json!({"f": 50, "h": 50}));
+        let given = json!({"vvol": {"f": 12, "h": 90}});
+        let s = with_general(&Settings::default(), given.as_object().unwrap());
+        assert_eq!((s.vvol.f, s.vvol.h), (12, 90));
+    }
+
+    /// Le mode edition a son apparence : de base Wraeclast, fond Obsidienne, cadre artistique. Un joueur qui avait choisi autre chose la garde.
+    #[test]
+    fn the_edition_has_its_own_look() {
+        let base = |s: &Settings| s.elook.as_ref().map(|l| (l["theme"].clone(), l["bg"].clone(), l["frame"].clone(), l.len()));
+        let want = Some((json!("wraeclast"), json!("obsidienne"), json!("artistique"), LOOK_KEYS.len()));
+        // Reglages d'avant, restes sur l'apparence de base : le mode edition prend sa nouvelle base.
+        let old = json!({"lang": "fr", "theme": "exile", "bg": "ardoise", "frame": "artistique", "cTitle": "#ba974f"});
+        let s = merge_with_defaults(old);
+        assert_eq!(base(&s), want);
+        assert_eq!(s.elook.as_ref().unwrap()["cTitle"], json!("#ba974f"), "le reste vient de l'apparence de tous");
+        // Le mode edition a toujours ses propres reglages (plus de « Comme les autres ») : absents, il prend sa base, le reste venant de tous.
+        let s = merge_with_defaults(json!({"lang": "fr", "theme": "givre", "bg": "ardoise", "frame": "artistique", "police": "spectral"}));
+        assert_eq!(base(&s), want);
+        assert_eq!(s.elook.as_ref().unwrap()["police"], json!("spectral"));
+        assert_eq!(base(&merge_with_defaults(json!({"theme": "exile", "bg": "ardoise", "frame": "artistique", "elook": null}))), want);
+        assert_eq!(base(&merge_with_defaults(json!({}))), want);
+        // Les siens, deja la : rien ne change ; les valeurs folles sont nettoyees.
+        let s = merge_with_defaults(json!({"elook": {"theme": "vaal", "bg": "pirate"}}));
+        assert_eq!(base(&s).unwrap().0, json!("vaal"));
+        assert_eq!(s.elook.as_ref().unwrap()["bg"], json!("muraille"));
+        // Une installation neuve : la base de la configuration de depart.
+        let n = crate::disposition::start_settings(&Settings::default(), true, crate::geometry::Rect { x: 0, y: 0, w: 2560, h: 1440 }, 1.0);
+        assert_eq!(base(&n), want);
+    }
+
+    /// Un menu du jeu ouvert a sa propre configuration : relu, le fichier reste a cet endroit (sinon celle des menus devient celle des maps).
+    #[test]
+    fn a_file_saved_in_a_menu_stays_in_the_menu() {
+        let mut s = crate::disposition::start_settings(&Settings::default(), true, crate::geometry::Rect { x: 0, y: 0, w: 2560, h: 1440 }, 1.0);
+        let map = crate::disposition::conf_of(&s);
+        assert!(crate::disposition::follow(&mut s, true, Some("menu")));
+        let menu = crate::disposition::conf_of(&s);
+        let again = parse(&serde_json::to_string(&s).unwrap());
+        assert_eq!((again.input.as_str(), again.place.as_str()), ("pad", "menu"));
+        assert_eq!(crate::disposition::conf_of(&again), menu);
+        assert_eq!(again.confs["pad/map"], map, "la map garde la sienne");
+        assert_eq!(again, s);
     }
 
     #[test]
@@ -1210,7 +1343,7 @@ mod tests {
         assert_eq!((s.evs["death"].as_str(), s.evs["zone"].as_str()), ("carillon", "none"));
         assert!(!s.evs.contains_key("pirate"));
         assert_eq!((s.mx, s.my, s.tuto, s.advanced), (Some(-40), Some(900), true, true));
-        assert_eq!((s.accent.as_str(), s.vvol), ("#aabbcc", 30));
+        assert_eq!((s.accent.as_str(), s.vvol.f, s.vvol.h), ("#aabbcc", 30, 30));
         assert_eq!(merge_with_defaults(json!({"mx":"loin","accent":"rouge"})).accent, "");
     }
 
@@ -1443,13 +1576,21 @@ mod tests {
     #[test]
     fn shortcuts_are_known_keys_or_two_pad_buttons_and_never_twice_the_same() {
         let d = Settings::default().keys;
-        assert_eq!((d.edit.as_str(), d.hide.as_str(), d.pad_edit.as_str(), d.pad_hide.as_str()), ("F2", "F3", "START+BACK", "L3+R3"));
+        assert_eq!((d.edit.as_str(), d.hide.as_str(), d.pad_hide.as_str()), ("F2", "F3", "L3+R3"), "a la manette, L3 + R3 seul : plus de Start + Select");
         let k = merge_with_defaults(json!({ "keys": { "edit": "f9", "hide": "F9", "padEdit": "back+start", "padHide": "A" } })).keys;
-        assert_eq!((k.edit.as_str(), k.hide.as_str(), k.pad_edit.as_str()), ("F9", "", "START+BACK"), "doublon : le second s'eteint");
+        assert_eq!((k.edit.as_str(), k.hide.as_str()), ("F9", ""), "doublon : le second s'eteint");
         assert_eq!(k.pad_hide, "L3+R3", "un seul bouton : refuse");
-        let k = merge_with_defaults(json!({ "keys": { "edit": "", "hide": "Ctrl+Z", "padEdit": "", "padHide": "LB+RB" } })).keys;
-        assert_eq!((k.edit.as_str(), k.hide.as_str(), k.pad_edit.as_str(), k.pad_hide.as_str()), ("", "F3", "", "LB+RB"));
+        let all = serde_json::to_value(&k).unwrap();
+        assert!(all.get("padEdit").is_none(), "l'ancien Start + Select est oublie");
+        let k = merge_with_defaults(json!({ "keys": { "edit": "", "hide": "Ctrl+Z", "padHide": "LB+RB" } })).keys;
+        assert_eq!((k.edit.as_str(), k.hide.as_str(), k.pad_hide.as_str()), ("", "F3", "LB+RB"));
         assert_eq!((key_code("F2"), key_code("f3"), key_code("Z"), key_code("7"), key_code("Home"), key_code("Ctrl")), (Some(0x71), Some(0x72), Some(0x5A), Some(0x37), Some(0x24), None));
+    }
+
+    #[test]
+    fn no_build_is_loaded_by_default() {
+        assert_eq!(Settings::default().build_source, "none");
+        assert_eq!(merge_with_defaults(json!({ "buildSource": "default" })).build_source, "default", "un choix deja fait reste");
     }
 
     #[test]

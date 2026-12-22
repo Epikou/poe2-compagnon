@@ -9,8 +9,8 @@ const M = {
   conseils: { survive: ['c_survive'], behind2: ['c_behind2'], behind1: ['c_behind1'], ahead: ['c_ahead'], aheadtips: ['c_aheadtips'] },
   annonces: { palier: ['a_palier'], keystone: ['a_keystone'], skills: ['a_skills'], ascend: ['a_ascend'], choice: ['a_choice'] },
 };
-// « Zone trop facile » est coupee de base : les essais la remettent pour l'entendre.
-const S = (plus = {}) => ({ ...structuredClone(DEFAULTS), lang: 'fr', voff: [], ...plus });
+// « Zone trop facile » et les annonces du build sont coupees de base : les essais les remettent pour les entendre.
+const S = (plus = {}) => ({ ...structuredClone(DEFAULTS), lang: 'fr', voff: [], vbuild: true, ...plus });
 const PERM = [{ kind: 'perm', key: 'z1:0' }];
 const etat = (plus = {}) => ({ character: { name: 'Ana', level: 10 }, zone: { id: 'z1' }, storyZone: 'z0', tips: [], skills: [], ...plus });
 const T0 = 1800000000000;

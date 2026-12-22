@@ -10,8 +10,8 @@ import { habilleur } from './cadre.js';
 import { clampSize, zoomSize, rowsWidth, rowsWant, rowLayout, partage, foldPlan, barLimit, stackClasses, isDrag, lineHeight, densOf, panelCols, expandStep, popUp, DENS } from './layout.js';
 import { startMarquee } from './marquee.js';
 import { view, store, panelIds, blankPanel } from './panels.js';
-import { tellNews, speak, speaks, voiceLang, loadVoice, stopVoice, hasStory, hostVoice, sectionVoices, voices, volume, garderMemoire, oublier, setSilence } from './voice.js';
-import { padFlat, padStart, padNext, padKeep, padIndex } from './pad.js';
+import { tellNews, speak, speaks, voiceLang, loadVoice, stopVoice, hasStory, hostVoice, sectionVoices, voices, volume, vitesse, garderMemoire, oublier, setSilence } from './voice.js';
+import { padFlat, padStart, padNext, padKeep, padIndex, PAD_SEL } from './pad.js';
 
 // Numero du panneau que cette fenetre affiche : 0 = le principal.
 const PANEL = Number(window.__PANEL__ ?? new URLSearchParams(location.search).get('panel') ?? 0) || 0;
@@ -410,14 +410,15 @@ function signaler(id) {
 listen('panel-focus', (e) => signaler(e.payload?.id ?? null));
 
 // ---------- manette ----------
-// Start + Select allume un bouton ; le stick passe de l'un a l'autre, dans tous les panneaux ; le bouton de validation clique.
+// Mode Play (menu radial de la manette) : un bouton lecture s'allume ; le stick passe de l'un a l'autre, dans tous les panneaux ;
+// le bouton de validation lance ou arrete la voix.
 // Chaque panneau annonce ses boutons ('pad-list'), la fenetre principale tient le curseur ('pad-cursor').
 let padOn = false;
 let menuUp = false; // les reglages sont ouverts : c'est leur fenetre qui suit la manette
 let padKey = null; // bouton allume dans ce panneau
 const padButtons = () => {
   const seen = {};
-  return [...win.querySelectorAll('.ptok,.all,.vplay,.handle')].filter((e) => e.offsetParent !== null && !e.closest('.sec.ico')).map((e) => {
+  return [...win.querySelectorAll(PAD_SEL)].filter((e) => e.offsetParent !== null && !e.closest('.sec.ico')).map((e) => {
     const act = e.dataset.act || 'menu';
     seen[act] = (seen[act] ?? -1) + 1;
     return { el: e, key: `${act}#${seen[act]}` };
@@ -755,6 +756,7 @@ listen('settings-changed', (e) => {
   C = view(ALL, PANEL);
   numero.textContent = panelIds(ALL).indexOf(PANEL) + 1;
   volume(C);
+  vitesse(C);
   if (PARLE) {
     if (!C.voice || !speaks(C) || before !== voiceLang(C)) stopVoice();
     hasStory(snap, C).then((has) => sayVoice({ has }));

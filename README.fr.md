@@ -32,13 +32,14 @@ Le Compagnon POE2 s'affiche par-dessus **Path of Exile 2** et te dit l'essentiel
 
 Une barre discrète, un grand panneau, ou plusieurs panneaux placés où tu veux. Six thèmes, des textures, des fonds en ombre comme ceux des quêtes du jeu, des cadres dont un sculpté en pierre et or, tes propres couleurs, et la police **Fontin**, celle du jeu. Chaque panneau peut aussi avoir **sa propre apparence**.
 
-Le **mode édition** (touche **F2**, l'icône jaune du compagnon, ou **Start + Select** à la manette) réunit tout : placer et agrandir chaque élément par-dessus le jeu, avec une grille et une accroche, et tous les réglages en onglets. La ville et les maps ont chacune leur disposition, tout comme **la manette** et **le clavier-souris** : le compagnon suit le dernier appareil que tu touches, comme le jeu. Au premier lancement, tout est calculé pour la taille de ton écran, et un **tutoriel** te montre l'essentiel, pas à pas.
+Le **mode édition** (par le **menu radial** : touche **F2** ou **L3 + R3** à la manette ; ou l'icône jaune du compagnon) réunit tout : placer et agrandir chaque élément par-dessus le jeu, avec une grille et une accroche, et tous les réglages en onglets. La ville et les maps ont chacune leur disposition, tout comme **la manette** et **le clavier-souris** : le compagnon suit le dernier appareil que tu touches, comme le jeu. Au premier lancement, tout est calculé pour la taille de ton écran, et un **tutoriel** te montre l'essentiel, pas à pas.
 
 <p align="center"><img src="images/themes.webp" alt="Le même panneau dans quatre thèmes : Exilé, Reliquaire, Vaal et Givre" width="100%"></p>
 
 ## Tes personnages, ton build
 
 - Chaque personnage garde **son build** et, si tu veux, **ses propres réglages**.
+- Au premier lancement, aucun build n'est chargé : le tutoriel te propose d'en charger un (tu peux passer).
 - Un build est fourni pour **chacune des 10 classes**, résumé d'un guide public et crédité à son auteur.
 - Tu as déjà le tien ? Colle le lien de ton personnage **poe.ninja** (ou un code **Path of Building**) dans l'onglet *Personnages*.
 
@@ -66,17 +67,19 @@ Les mises à jour suivantes se font d'un clic, depuis l'onglet *À propos*.
 
 | Clavier | Manette | Action |
 |---|---|---|
-| **F2** | **Start + Select** (Options + Create) | Ouvrir le mode édition, puis revenir au jeu |
-| **F3** | **L3 + R3** | Afficher ou masquer le compagnon |
+| **F2** | **L3 + R3**, appui court | Ouvrir le menu radial : masquer, mode édition, *Play*, ou un merci aux devs (Ko-fi) |
+| **F3** | **L3 + R3**, appui long | Afficher ou masquer le compagnon |
 
 Chaque raccourci se change ou se coupe dans le mode édition, onglet *Panneaux*, groupe *Raccourcis*.
 
 ## À la manette
 
+Un appui court sur **L3 + R3** (ou **F2** au clavier) ouvre un **menu radial** : *Masquer*, *Mode édition* (choisi d'office), *Play* (passer de bouton ▶ en bouton ▶ pour écouter les voix des panneaux, et piloter le lecteur multimédia), et en bas un pouce *Merci*, qui ouvre la page Ko-fi des devs. Le jeu ne reçoit plus la manette tant qu'il est ouvert. Au clavier : les flèches choisissent, Entrée valide, Échap revient au jeu ; un clic marche aussi.
+
 | Boutons | Action |
 |---|---|
-| **Croix ou stick gauche** | Passer de bouton en bouton dans les panneaux |
-| **A / ✕** et **B / ○** | Valider, revenir au jeu |
+| **Croix ou stick gauche** | Choisir dans le menu radial ; en mode *Play*, passer de bouton ▶ en bouton ▶ et sur les commandes du lecteur |
+| **A / ✕** et **B / ○** | Valider (lancer ou arrêter la voix), revenir au jeu |
 | **L2 / R2** et **L1 / R1** | Changer de panneau, changer d'onglet |
 
 Manettes Xbox et PlayStation (DualShock 4, DualSense). C'est tout nouveau : dis-moi si la tienne ne réagit pas.

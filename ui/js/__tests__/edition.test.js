@@ -360,3 +360,15 @@ describe('fiche du panneau', () => {
     expect(src).toMatch(/Math\.min\(kind === 'fiche' \|\| kind === 'carte' \? Infinity : MENU_MAX,/);
   });
 });
+
+describe('la transparence du fond, dans le mode edition', () => {
+  it('la barre du mode edition prend la transparence de son apparence (fond et cadre), comme les panneaux', async () => {
+    const { readFileSync } = await import('node:fs');
+    const ed = readFileSync('ui/js/edition.js', 'utf8');
+    const habille = ed.slice(ed.indexOf('function habille()'), ed.indexOf('function vide()'));
+    for (const k of ['alpha', 'calpha']) expect(habille, k).toContain(`barre.style.setProperty('--${k}', (V.${k} ?? 100) / 100);`);
+    const css = readFileSync('ui/css/edition.css', 'utf8');
+    expect(css).toMatch(/#barre>\.bgl\{[^}]*opacity:var\(--alpha,1\)/);
+    expect(css).toMatch(/#barre:not\(\.art\)::after\{[^}]*opacity:var\(--calpha,1\)/);
+  });
+});

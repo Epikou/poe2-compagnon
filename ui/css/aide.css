@@ -20,5 +20,5 @@ body.aide.d-compact .help{padding:1px 3px}
 body.aide.d-compact .his{gap:.45em}
 body.aide.d-compact .hi{gap:.12em}
 body.aide.d-compact .gl{height:1.2em;width:calc(1.2em*var(--r))}
-body.aide.d-compact .gl.ico{height:.9em;width:calc(.9em*var(--r))}
+body.aide.d-compact .gl.ico{height:1.05em;width:calc(1.05em*var(--r))}
 body.aide:not(.line):not(.d-compact) .help{padding:.3em .8em}

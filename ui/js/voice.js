@@ -7,13 +7,51 @@ export const VOICES = ['fr', 'us'];
 export const voiceLang = (settings) => (VOICES.includes(settings?.vlang) ? settings.vlang : settings?.lang);
 /** Dans une langue sans lecture, la voix se tait (le reglage du joueur, lui, est garde). */
 export const speaks = (settings, m) => !voiceLang(settings) || (m?.langs || VOICES).includes(voiceLang(settings));
-/** En francais, deux conteurs : la femme (par defaut, dossier fr-f) ou l'homme (dossier fr). */
+/** En francais, deux voix : la conteuse (dossier fr-f) et le conteur (dossier fr). Chaque type de lecture a la sienne. */
 export const GENRES = ['f', 'h'];
+/** Les voix de base : recit et ville en homme ; a ne pas rater, conseils et annonces du build en femme. */
+export const VG_BASE = { vstory: 'h', vtown: 'h', vbonus: 'f', vadvice: 'f', vbuild: 'f' };
+/** Le type d'une lecture, d'apres son nom (les passages d'un element « A ne pas rater », part_, suivent « A ne pas rater »). */
+export const typeDe = (id) => (/^ville_/.test(id) ? 'vtown' : /^(bonus_|reste_|part_|annonce_choice)/.test(id) ? 'vbonus' : /^conseil_/.test(id) ? 'vadvice' : /^annonce_/.test(id) ? 'vbuild' : 'vstory');
+/** La voix de cette lecture : celle de son type ; le tutoriel reste en voix d'homme. */
+export function genreDe(id, settings) {
+  if (id === 'tuto') return 'h';
+  const cat = typeDe(id);
+  const g = settings?.vg?.[cat];
+  return GENRES.includes(g) ? g : VG_BASE[cat];
+}
+/** Vitesse reelle : 1x pour le joueur vaut 0,90 pour la conteuse et 1,08 pour le conteur ; la reglette multiplie (0,90 a 1,10). */
+export const BASE_VITESSE = { f: 0.9, h: 1.08 };
+export const VITESSE = { min: 0.9, max: 1.1, pas: 0.02 };
+const reglette = (v) => (Number.isFinite(v) ? Math.min(VITESSE.max, Math.max(VITESSE.min, v)) : 1);
+/** La vitesse d'un fichier : celle de la voix qui le lit vraiment (le repli sur l'homme prend la sienne) ; une seule voix en anglais. */
+export function vitesseFichier(file, settings) {
+  const m = /\/voix\/(fr-f|fr)\//.exec(file || '');
+  if (!m) return 1;
+  const g = m[1] === 'fr-f' ? 'f' : 'h';
+  return BASE_VITESSE[g] * reglette(Number(settings?.vrate?.[g] ?? 1));
+}
+/** La voix d'un fichier : 'f' (fr-f), 'h' (fr, et l'anglais qui n'a qu'une voix). */
+const voixDuFichier = (file) => (/\/voix\/fr-f\//.test(file || '') ? 'f' : 'h');
+/** Le volume d'une voix (0 a 1) ; l'ancien volume unique (un nombre) vaut pour les deux. */
+function reglageVolume(settings, g) {
+  const v = settings?.vvol;
+  const n = Number(typeof v === 'object' && v ? v[g] : v ?? 80);
+  return Math.max(0, Math.min(1, (Number.isFinite(n) ? n : 80) / 100));
+}
+/** Le gain qui ramene ce fichier au niveau commun (voir tools/volume_voix.py) ; inconnu : 1. */
+function gainDe(file, gains) {
+  const m = /\/voix\/([^/]+)\/([^/]+)\.ogg$/.exec(file || '');
+  const g = m && Number(gains?.[`${m[1]}/${m[2]}`]);
+  return g > 0 && g <= 1 ? g : 1;
+}
+/** Le volume de lecture d'un fichier : la reglette de la voix qui le lit vraiment, fois son gain (toujours <= 1). */
+export const volumeFichier = (file, settings, gains = tableGains) => reglageVolume(settings, voixDuFichier(file)) * gainDe(file, gains);
 /** Les fichiers a essayer pour une lecture, dans l'ordre : la voix choisie, puis la voix d'origine de la langue (jamais de silence). */
 export function voiceFiles(id, settings) {
   const lang = VOICES.includes(voiceLang(settings)) ? voiceLang(settings) : VOICES[0];
   const base = `./voix/${lang}/${id}.ogg`;
-  return lang === 'fr' && settings?.vgenre !== 'h' ? [`./voix/fr-f/${id}.ogg`, base] : [base];
+  return lang === 'fr' && genreDe(id, settings) === 'f' ? [`./voix/fr-f/${id}.ogg`, base] : [base];
 }
 /** Le fichier d'une lecture, dans la langue et la voix choisies. */
 export const voiceFile = (id, settings) => voiceFiles(id, settings)[0];
@@ -122,6 +160,8 @@ const tell = () => watcher(chaining || (!!current && typeof current.pause === 'f
 
 let manifest = null;
 let loading = null;
+let tableGains = null; // le gain de chaque fichier (ui/public/voix/gains.json)
+let actuels = null; // les derniers reglages recus : la lecture suivante d'une file les prend
 let current = null;
 let currentId = null; // la lecture en cours (ou en pause)
 let chaining = false; // une lecture vient de finir, la suivante de la file va commencer
@@ -131,27 +171,35 @@ let run = 0; // change a chaque arret : une lecture ou une attente d'avant l'arr
 
 /** Charge la liste des lectures disponibles (une fois). */
 export function loadVoice() {
-  loading ||= fetch('./voix/index.json').then((r) => (r.ok ? r.json() : null)).then((m) => { manifest = m; return m; }).catch(() => null);
+  loading ||= Promise.all([
+    fetch('./voix/index.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch('./voix/gains.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+  ]).then(([m, g]) => { manifest = m; tableGains = g; return m; });
   return loading;
 }
 
-const level = (settings) => Math.max(0, Math.min(1, (settings?.vvol ?? 80) / 100));
-function next(settings, mine) {
+let currentFiles = []; // les fichiers possibles de la lecture en cours, dans l'ordre
+function next(demande, mine) {
   if (mine !== run) return;
+  // Les reglages du moment : une voix changee pendant la lecture precedente vaut pour la suivante.
+  const settings = actuels || demande;
   const item = queue.shift();
   const id = item?.id;
   chaining = false;
   currentId = id || null;
   if (!id) { current = null; tell(); return; }
   const files = voiceFiles(id, settings);
+  currentFiles = files;
   let k = 0;
   const a = new Audio(files[0]);
   current = a;
-  a.volume = level(settings);
+  a.preservesPitch = true;
+  const rythme = () => { a.volume = volumeFichier(files[k], settings); a.defaultPlaybackRate = a.playbackRate = vitesseFichier(files[k], settings); };
+  rythme();
   let done = false;
   const then = (wait) => { if (done || mine !== run) return; done = true; if (queue.length) { chaining = true; tell(); } setTimeout(() => next(settings, mine), wait); };
   // Le fichier de la voix choisie manque : celui de la voix d'origine, sans silence.
-  const repli = () => { if (done || mine !== run) return; if (k + 1 < files.length) { k += 1; a.src = files[k]; jouer(); } else then(0); };
+  const repli = () => { if (done || mine !== run) return; if (k + 1 < files.length) { k += 1; a.src = files[k]; rythme(); jouer(); } else then(0); };
   a.onended = () => then(700);
   a.onerror = repli;
   a.onplay = a.onpause = tell;
@@ -178,10 +226,17 @@ function begin(settings) {
   setTimeout(() => { if (mine === run) { current = null; next(settings, mine); } }, 900);
 }
 
-/** Bouton du recit : met en pause, reprend, ou relit le recit courant depuis le debut. */
+/** Bouton du recit : met en pause, reprend, ou relit le recit courant depuis le debut. La voix a change pendant la pause : il repart dans la nouvelle. */
 export async function toggleStory(snap, settings) {
+  if (settings) actuels = settings;
   if (current && typeof current.pause === 'function') {
-    if (current.paused) current.play().catch(() => {}); else current.pause();
+    if (!current.paused) { current.pause(); return; }
+    if (!currentId || voiceFiles(currentId, settings)[0] === currentFiles[0]) { current.play().catch(() => {}); return; }
+    const id = currentId;
+    const rest = queue;
+    stopVoice(true);
+    queue = [{ id }, ...rest];
+    next(settings, run);
     return;
   }
   const m = manifest || (await loadVoice());
@@ -194,6 +249,7 @@ export async function toggleStory(snap, settings) {
 
 /** Lit cette liste, dans l'ordre, a la place de tout ce qui etait en cours ou en attente. */
 export async function playList(ids, settings) {
+  if (settings) actuels = settings;
   const list = speaks(settings, manifest) ? knownIds(ids, manifest || (await loadVoice())) : [];
   if (!list.length) { stopVoice(); return; }
   stopVoice(true);
@@ -328,6 +384,7 @@ function enFile(list, settings, first = false) {
 }
 /** Lit ce que ces alertes appellent. Un changement de zone coupe la lecture precedente. */
 export async function speak(alerts, snap, settings) {
+  if (settings) actuels = settings;
   const m = manifest || (await loadVoice());
   if (entre(alerts)) stopVoice();
   const who = snap?.character?.name || '';
@@ -398,8 +455,69 @@ export const sampleOf = async () => sampleId(manifest || (await loadVoice()));
 export const tutoOf = async () => (manifest || (await loadVoice()))?.tuto || null;
 /** La liste des lectures, si elle est deja chargee. */
 export const voices = () => manifest;
-/** Le volume suit le reglage, meme en pleine phrase. */
-export function volume(settings) { if (current && typeof current.pause === 'function') current.volume = level(settings); }
+/** Le volume suit le reglage, meme en pleine phrase ; ces reglages valent aussi pour les lectures suivantes. */
+export function volume(settings) {
+  actuels = settings;
+  if (current && typeof current.pause === 'function') current.volume = volumeFichier(current.src, settings);
+}
+/** La vitesse aussi : celle de la voix qui lit la phrase en cours. */
+export function vitesse(settings) {
+  if (!current || typeof current.pause !== 'function') return;
+  const r = vitesseFichier(current.src, settings);
+  current.defaultPlaybackRate = current.playbackRate = r;
+}
+
+// ---------- l'exemple de chaque type, ecoute depuis le menu ----------
+/** L'exemple de chaque type de voix ; « vvol.f » / « vvol.h » (le volume d'une voix) font entendre le recit dans cette voix. */
+export const EXEMPLES = { vstory: 'g1_1', vtown: 'ville_g1_town', vbonus: 'bonus_g1_11', vadvice: 'conseil_ahead_1', vbuild: 'annonce_ascend_1' };
+const idExemple = (cat) => EXEMPLES[cat] || EXEMPLES.vstory;
+/** Les fichiers d'un exemple : « vrate.f » / « vrate.h », « vvol.f » / « vvol.h » (les reglettes d'une voix) font entendre le recit dans cette voix-la. */
+function fichiersExemple(c, s) {
+  const g = /^v(?:rate|vol)\.(f|h)$/.exec(c)?.[1];
+  return g ? voiceFiles(EXEMPLES.vstory, { ...s, vg: { ...s?.vg, vstory: g } }) : voiceFiles(idExemple(c), s);
+}
+/**
+ * L'ecoute d'un exemple, jouee dans la fenetre du menu (`Lecteur` : Audio). Lecture / arret (l'arret revient au debut), une fois,
+ * un seul a la fois ; `fini` previent quand il s'est tu tout seul. `suit` : la voix choisie a change, l'exemple bascule aussitot,
+ * et la vitesse et le volume suivent en direct.
+ */
+export function creeEcoute(Lecteur, fini = () => {}) {
+  let a = null;
+  let cat = null;
+  let fichier = null;
+  let premier = null; // le fichier voulu au lancement : s'il change (autre voix), l'exemple repart avec la nouvelle
+  const regle = (s) => { if (!a) return; a.volume = volumeFichier(fichier, s); a.defaultPlaybackRate = a.playbackRate = vitesseFichier(fichier, s); };
+  function stop() {
+    if (a) { a.pause(); a.currentTime = 0; a.removeAttribute('src'); }
+    a = null; cat = null; fichier = null; premier = null;
+  }
+  function lance(c, s) {
+    stop();
+    const files = fichiersExemple(c, s);
+    let k = 0;
+    fichier = premier = files[0];
+    a = new Lecteur(fichier);
+    cat = c;
+    const moi = a;
+    a.loop = false;
+    a.preservesPitch = true;
+    regle(s);
+    // Le fichier de la conteuse manque : celui du conteur, a sa vitesse.
+    a.onerror = () => { if (moi === a && k + 1 < files.length) { k += 1; fichier = files[k]; a.src = fichier; regle(s); a.play().catch(() => {}); } };
+    // Joue une fois : a la fin, retour au debut et le bouton revient a ▶.
+    a.onended = () => { if (moi !== a) return; stop(); fini(); };
+    a.play().catch(() => {});
+  }
+  return {
+    joue: () => cat,
+    stop,
+    bascule(c, s) { if (cat === c) stop(); else lance(c, s); },
+    suit(s) {
+      if (!a) return;
+      if (fichiersExemple(cat, s)[0] !== premier) lance(cat, s); else regle(s);
+    },
+  };
+}
 
 /** Le recit courant a-t-il une lecture, dans la langue du joueur ? */
 export async function hasStory(snap, settings) {

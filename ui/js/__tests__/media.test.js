@@ -43,9 +43,12 @@ describe('lecteur media', () => {
     expect(page).not.toMatch(/media_mouse|media-main|id="main"/);
     expect(readFileSync('src-tauri/src/media.rs', 'utf8')).not.toMatch(/click_through|pass_clicks/);
   });
-  it('Start + Select fait sortir du mode edition (comme Echap)', () => {
-    expect(readFileSync('src-tauri/src/manette.rs', 'utf8')).toContain('app.emit_to("edition", "edition-pad", "quit")');
-    expect(readFileSync('ui/js/edition.js', 'utf8')).toContain("if (edit && !demande()) quitte();");
+  it('○ fait sortir du mode edition (comme Echap) et rend la main au jeu', () => {
+    expect(readFileSync('src-tauri/src/manette.rs', 'utf8')).toContain('app.emit_to("edition", "edition-pad", "back")');
+    expect(readFileSync('src-tauri/src/manette.rs', 'utf8')).not.toContain('"quit"');
+    const ed = readFileSync('src-tauri/src/edition.rs', 'utf8');
+    const close = ed.slice(ed.indexOf('fn close(app: &AppHandle)'), ed.indexOf('pub fn follow_foreground'));
+    expect(close).toMatch(/let _ = w\.hide\(\);[\s\S]*native::focus_game\(\);/);
   });
   it('comprend les liens complets colles tels quels', () => {
     expect(lienYoutube('https://youtu.be/tZ_ogSIntQU?si=ClhEgVnvad3AYmyf')).toEqual({ video: 'tZ_ogSIntQU', liste: null });
@@ -83,11 +86,23 @@ describe('lecteur media', () => {
     // la position deplacee est gardee avec le lecteur
     expect(readFileSync('src-tauri/src/commands.rs', 'utf8')).toMatch(/crate::media::LABEL \{[^}]*let m = &mut a\.settings\.media;\s*\(m\.x, m\.y, m\.rw, m\.rh\)/);
   });
-  it('Start + Select hors du mode edition ouvre directement le mode edition, sans allumer la roue', () => {
+  it('hors du mode edition, L3 + R3 : court, le menu radial ; long, masquer ; le choix « Mode edition » ouvre le mode edition', () => {
     const rs = readFileSync('src-tauri/src/manette.rs', 'utf8');
-    const branche = rs.match(/\} else if combo != 0 && now & combo == combo && before & combo != combo \{([\s\S]*?)\} else if sticks != 0 && now & sticks/)[1];
-    expect(branche).toContain('crate::edition::open(&a, 0)');
-    expect(branche).not.toContain('set_active(&app, !active)');
+    expect(rs).toMatch(/Some\(Gesture::Short\) => \{\s*release\(&app\);\s*open_radial\(&app, true\)/);
+    expect(rs).toMatch(/Some\(Gesture::Long\) => \{[^}]*\}\s*crate::toggle_overlay\(&app\)/);
+    const pick = rs.slice(rs.indexOf('pub fn radial_pick'), rs.indexOf('pub fn radial_pick') + 900);
+    expect(pick).toContain('crate::edition::open(&a, 0)');
+    expect(pick).toContain('"play" => set_active(&app, true)');
+    expect(readFileSync('src-tauri/src/main.rs', 'utf8')).toContain('manette::radial_pick,');
+  });
+  it('la fiche du lecteur s\'ouvre : chaque reglage qu\'elle montre existe, et « Se deplie vers : le haut / le bas »', async () => {
+    const { FICHE_MEDIA } = await import('../menu.js');
+    const pop = readFileSync('ui/js/popup.js', 'utf8');
+    for (const [, k] of pop.matchAll(/FICHE_MEDIA\.(\w+)/g)) expect(FICHE_MEDIA[k], k).toBeDefined();
+    expect(FICHE_MEDIA.up[2]).toEqual([[true, 'media.up.up'], [false, 'media.up.down']]);
+    const { DICTS } = await import('../i18n.js');
+    expect([DICTS.fr['media.unfold'], DICTS.fr['media.up.up'], DICTS.fr['media.up.down']]).toEqual(['Se déplie vers', 'le haut', 'le bas']);
+    for (const l of ['us', 'es']) for (const k of ['media.unfold', 'media.up.up', 'media.up.down']) expect(DICTS[l][k], `${l} ${k}`).toBeTruthy();
   });
   it('les pastilles : la note du lecteur sans pastille, « + note » pour l\'ajouter, « + » pour un panneau d\'infos seulement', () => {
     const js = readFileSync('ui/js/edition.js', 'utf8');

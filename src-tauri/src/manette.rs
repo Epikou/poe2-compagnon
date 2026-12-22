@@ -5,21 +5,69 @@
 use crate::commands::{self, Shared};
 use crate::settings::Settings;
 use serde::Serialize;
+use serde_json::json;
 use std::sync::atomic::{AtomicBool, AtomicU8, Ordering::Relaxed};
 use tauri::{AppHandle, Emitter, LogicalSize, Manager, PhysicalPosition, WebviewWindow};
 
 /// Manette branchee : 0 aucune, 1 PlayStation, 2 Xbox (ou compatible).
 static KIND: AtomicU8 = AtomicU8::new(0);
-/// Start + Select : le joueur est aux commandes du compagnon.
+/// Mode Play (choisi dans le menu radial) : la manette passe de bouton lecture en bouton lecture.
 static ACTIVE: AtomicBool = AtomicBool::new(false);
 /// La fenetre du choix du personnage est ouverte.
 static PICKING: AtomicBool = AtomicBool::new(false);
+/// Cette fenetre montre le menu radial (L3 + R3, appui court).
+static RADIAL: AtomicBool = AtomicBool::new(false);
 /// Cette fenetre demande ou est le journal du jeu : tutoriel et personnage attendent.
 static LOG: AtomicBool = AtomicBool::new(false);
 /// Le joueur a masque le compagnon (L3 + R3 ou menu de la barre des taches).
 pub static HIDDEN: AtomicBool = AtomicBool::new(false);
 /// Le compagnon s'efface parce que le jeu n'est pas au premier plan.
 pub static AWAY: AtomicBool = AtomicBool::new(true);
+
+/// L3 + R3 tenus au moins ce temps (millisecondes) : appui long.
+pub const LONG_PRESS: u64 = 600;
+
+/// Ce que font les deux sticks enfonces ensemble.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Gesture {
+    /// Lache avant `LONG_PRESS` : le menu radial.
+    Short,
+    /// Tenu `LONG_PRESS` : masquer ou montrer, tout de suite, une seule fois.
+    Long,
+}
+
+/// Suit l'appui sur une combinaison, pour distinguer court et long.
+#[derive(Debug, Default)]
+pub struct Hold {
+    since: Option<u64>,
+    fired: bool,
+}
+
+impl Hold {
+    /// `down` : la combinaison est tenue ; `ms` : l'heure. Rend le geste quand il est fait.
+    pub fn step(&mut self, down: bool, ms: u64) -> Option<Gesture> {
+        match (down, self.since) {
+            (true, None) => {
+                (self.since, self.fired) = (Some(ms), false);
+                None
+            }
+            (true, Some(t)) if !self.fired && ms.saturating_sub(t) >= LONG_PRESS => {
+                self.fired = true;
+                Some(Gesture::Long)
+            }
+            (false, Some(_)) => {
+                self.since = None;
+                (!std::mem::take(&mut self.fired)).then_some(Gesture::Short)
+            }
+            _ => None,
+        }
+    }
+
+    /// Plus de manette, ou combinaison en cours de choix : l'appui en cours est oublie.
+    pub fn reset(&mut self) {
+        (self.since, self.fired) = (None, false);
+    }
+}
 
 /// Ce que la manette commande en ce moment.
 pub fn context(active: bool, picking: bool) -> &'static str {
@@ -45,7 +93,7 @@ pub fn help_shown(s: &Settings, kind: u8, ctx: &str, hidden: bool, away: bool) -
         "ctl" => s.haide && s.hctl != "off",
         _ => true,
     };
-    kind != 0 && wanted && !hidden && (!away || ctx == "pick")
+    kind != 0 && wanted && !hidden && (!away || matches!(ctx, "pick" | "radial"))
 }
 
 #[derive(Clone, Serialize)]
@@ -59,8 +107,17 @@ pub fn kind_name() -> &'static str {
     ["none", "ps", "xbox"][usize::from(KIND.load(Relaxed)).min(2)]
 }
 
+/// Le contexte de l'aide : le menu radial a la sienne.
+fn help_ctx(active: bool, picking: bool, radial: bool) -> &'static str {
+    if picking && radial {
+        "radial"
+    } else {
+        context(active, picking)
+    }
+}
+
 fn help() -> Help {
-    Help { kind: kind_name(), ctx: context(ACTIVE.load(Relaxed), PICKING.load(Relaxed)) }
+    Help { kind: kind_name(), ctx: help_ctx(ACTIVE.load(Relaxed), PICKING.load(Relaxed), RADIAL.load(Relaxed)) }
 }
 
 /// Le joueur est en jeu (ni aux commandes, ni au choix du personnage) ?
@@ -93,7 +150,7 @@ pub fn refresh(app: &AppHandle) {
         let state = app.state::<Shared>();
         let a = state.lock().unwrap_or_else(|p| p.into_inner());
         // Au clavier et a la souris (manette branchee mais posee), l'aide manette s'efface ; le choix du personnage la garde.
-        let kind = if crate::clavier::pad_input() || h.ctx == "pick" { KIND.load(Relaxed) } else { 0 };
+        let kind = if crate::clavier::pad_input() || matches!(h.ctx, "pick" | "radial") { KIND.load(Relaxed) } else { 0 };
         help_shown(&a.settings, kind, h.ctx, HIDDEN.load(Relaxed), AWAY.load(Relaxed))
     };
     crate::icone::show(app);
@@ -106,7 +163,7 @@ pub fn refresh(app: &AppHandle) {
     }
 }
 
-/// Fin des commandes a la manette sans rendre la main au jeu : une de nos fenetres va la prendre.
+/// Fin du mode Play sans rendre la main au jeu : une de nos fenetres va la prendre.
 pub fn release(app: &AppHandle) {
     if ACTIVE.swap(false, Relaxed) {
         let _ = app.emit("pad-mode", false);
@@ -134,7 +191,7 @@ fn set_active(app: &AppHandle, on: bool) {
     refresh(app);
 }
 
-/// Start + Select : focus sur un bouton du compagnon, puis le stick passe de bouton en bouton.
+/// L3 + R3 : appui court, le menu radial ; appui long, masquer ou montrer. En mode Play, le stick passe de bouton lecture en bouton lecture.
 #[cfg(windows)]
 pub fn watch(app: AppHandle) {
     use crate::native::pad;
@@ -144,6 +201,8 @@ pub fn watch(app: AppHandle) {
     std::thread::spawn(move || {
         let mut before = 0u32;
         let mut repeat = Instant::now();
+        let mut hold = Hold::default();
+        let start = Instant::now();
         pad::watch_sony();
         loop {
             let read = pad::read();
@@ -156,10 +215,11 @@ pub fn watch(app: AppHandle) {
                 }
                 refresh(&app);
             }
-            // Les deux combinaisons, telles que le joueur les a reglees (0 : desactivee) ; jamais pendant qu'il en choisit une.
-            let (combo, sticks) = if capturing() { (0, 0) } else { combos(&app) };
+            // La combinaison telle que le joueur l'a reglee (0 : desactivee) ; jamais pendant qu'il en choisit une.
+            let sticks = if capturing() { 0 } else { combo(&app) };
             let Some((_, now)) = read else {
                 before = 0;
+                hold.reset();
                 if ACTIVE.load(Relaxed) {
                     set_active(&app, false);
                 }
@@ -168,28 +228,44 @@ pub fn watch(app: AppHandle) {
             };
             let pressed = now & !before;
             let (active, picking) = (ACTIVE.load(Relaxed), PICKING.load(Relaxed));
+            if sticks == 0 {
+                hold.reset();
+            }
+            let gesture = hold.step(sticks != 0 && now & sticks == sticks, start.elapsed().as_millis() as u64);
             // Un vrai bouton (ou le stick pousse franchement) : la manette redevient l'appareil du joueur.
             if pressed != 0 && !AWAY.load(Relaxed) {
                 crate::clavier::pad_pressed();
             }
             if crate::edition::editing() {
-                // Mode edition (le menu) : la souris et le clavier ; Start + Select en sort, comme Echap (il demande si rien n'est enregistre).
-                if combo != 0 && now & combo == combo && before & combo != combo {
-                    let _ = app.emit_to("edition", "edition-pad", "quit");
-                }
-                // L3 + R3 : le tutoriel l'attend ; rien n'est masque pendant l'edition.
-                if sticks != 0 && now & sticks == sticks && before & sticks != sticks {
-                    let _ = app.emit_to("edition", "edition-touche", "hide");
+                // Mode edition (le menu) : la souris et le clavier. L3 + R3 : le tutoriel l'attend (court : le menu, long : masquer) ;
+                // rien n'est masque pendant l'edition.
+                match gesture {
+                    Some(Gesture::Short) => {
+                        let _ = app.emit_to("edition", "edition-touche", "edit");
+                    }
+                    Some(Gesture::Long) => {
+                        let _ = app.emit_to("edition", "edition-touche", "hide");
+                    }
+                    None => {}
                 }
                 // A / ✕ : valide une etape du tutoriel ; B / ○ : comme Echap (ferme ce qui est ouvert, sinon sort). Pas pendant le choix d'un raccourci.
-                if !capturing() && combo & pad::A == 0 && pressed & pad::A != 0 {
+                if !capturing() && sticks & pad::A == 0 && pressed & pad::A != 0 {
                     let _ = app.emit_to("edition", "edition-touche", "valider");
                 }
-                if !capturing() && combo & pad::B == 0 && pressed & pad::B != 0 && now & !pad::B & combo == 0 {
+                if !capturing() && sticks & pad::B == 0 && pressed & pad::B != 0 && now & !pad::B & sticks == 0 {
                     let _ = app.emit_to("edition", "edition-pad", "back");
+                }
+                // Stick ou croix : le tutoriel s'en sert pour choisir Oui ou Non (« Tu es sur ? »).
+                for (bit, name) in MOVES {
+                    if !capturing() && pressed & bit != 0 {
+                        let _ = app.emit_to("edition", "edition-pad", name);
+                    }
                 }
             } else if AWAY.load(Relaxed) && !active && !picking {
                 // Un autre jeu ou programme est devant : la manette ne nous concerne pas.
+            } else if matches!(gesture, Some(Gesture::Short) if radial_press(RADIAL.load(Relaxed), picking) == Radial::Close) {
+                // L3 + R3 court, menu radial ouvert : il se referme.
+                close_radial(&app);
             } else if picking {
                 if pressed != 0 && pick_hears(asking_log(), crate::native::foreground) {
                     for (bit, name) in MOVES.iter().chain(&KEYS) {
@@ -198,21 +274,21 @@ pub fn watch(app: AppHandle) {
                         }
                     }
                 }
-            } else if combo != 0 && now & combo == combo && before & combo != combo {
-                // Start + Select : ouvre directement le mode edition (le menu), sans passer par la roue.
-                if active {
-                    set_active(&app, false);
+            } else if gesture.is_some() {
+                // En mode Play aussi : le radial prend la main ; masquer la rend au jeu.
+                match gesture {
+                    Some(Gesture::Short) => {
+                        release(&app);
+                        open_radial(&app, true)
+                    }
+                    Some(Gesture::Long) => {
+                        if active {
+                            set_active(&app, false);
+                        }
+                        crate::toggle_overlay(&app)
+                    }
+                    None => {}
                 }
-                let a = app.clone();
-                std::thread::spawn(move || {
-                    let _ = crate::edition::open(&a, 0);
-                });
-            } else if sticks != 0 && now & sticks == sticks && before & sticks != sticks {
-                // L3 + R3 : affiche ou masque le compagnon.
-                if active {
-                    set_active(&app, false);
-                }
-                crate::toggle_overlay(&app);
             } else if active && pressed & pad::B != 0 {
                 set_active(&app, false);
             } else if active {
@@ -238,13 +314,72 @@ pub fn watch(app: AppHandle) {
 #[cfg(not(windows))]
 pub fn watch(_app: AppHandle) {}
 
-/// Les deux combinaisons reglees : mode edition (Start + Select), masquer (L3 + R3).
+/// La combinaison reglee (L3 + R3 d'habitude) : menu radial ou masquer.
 #[cfg(windows)]
-fn combos(app: &AppHandle) -> (u32, u32) {
+fn combo(app: &AppHandle) -> u32 {
     let state = app.state::<Shared>();
     let a = state.lock().unwrap_or_else(|p| p.into_inner());
-    let bits = |c: &str| crate::settings::pad_combo(c).map_or(0, |[x, y]| crate::native::pad::bit(x) | crate::native::pad::bit(y));
-    (bits(&a.settings.keys.pad_edit), bits(&a.settings.keys.pad_hide))
+    crate::settings::pad_combo(&a.settings.keys.pad_hide).map_or(0, |[x, y]| crate::native::pad::bit(x) | crate::native::pad::bit(y))
+}
+
+/// Le menu radial, dans la fenetre du milieu : sa page se dessine, puis la montre (`pick_ready`) et prend la main.
+/// Le choix « Masquer » dit « Afficher » quand le compagnon est masque. `pad` : ouvert a la manette (L3 + R3), sinon au clavier (F2).
+pub fn open_radial(app: &AppHandle, pad: bool) {
+    if asking_log() || asking_lang() || PICKING.load(Relaxed) {
+        return;
+    }
+    RADIAL.store(true, Relaxed);
+    let _ = app.emit_to("choix", "radial-open", json!({ "hidden": HIDDEN.load(Relaxed), "pad": pad }));
+}
+
+/// Ce que fait F2 (ou L3 + R3 court) : ouvrir le menu radial, ou le refermer s'il est deja a l'ecran.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Radial {
+    Open,
+    Close,
+}
+pub fn radial_press(radial: bool, picking: bool) -> Radial {
+    if radial && picking {
+        Radial::Close
+    } else {
+        Radial::Open
+    }
+}
+
+/// F2 : le menu radial ; rappuyer le referme et rend la main au jeu, comme Echap.
+pub fn toggle_radial(app: &AppHandle, pad: bool) {
+    match radial_press(RADIAL.load(Relaxed), PICKING.load(Relaxed)) {
+        Radial::Close => close_radial(app),
+        Radial::Open => open_radial(app, pad),
+    }
+}
+
+/// Referme le menu radial (la page l'apprend) et rend la main au jeu.
+fn close_radial(app: &AppHandle) {
+    let _ = app.emit_to("choix", "radial-close", ());
+    dismiss(app);
+}
+
+/// Le choix fait dans le menu radial : masquer (ou afficher), le mode edition, le mode Play, ou merci (la page Ko-fi, ouverte par la page
+/// avec `open_link` : le navigateur prend la main). Autre chose : retour au jeu.
+#[tauri::command]
+pub fn radial_pick(app: AppHandle, what: String) {
+    conceal(&app);
+    match what.as_str() {
+        "hide" => {
+            crate::toggle_overlay(&app);
+            crate::native::focus_game();
+        }
+        "edit" => {
+            let a = app.clone();
+            std::thread::spawn(move || {
+                let _ = crate::edition::open(&a, 0);
+            });
+        }
+        "play" => set_active(&app, true),
+        "kofi" => {}
+        _ => crate::native::focus_game(),
+    }
 }
 
 /// Le menu attend une combinaison de la manette : les combinaisons du compagnon se taisent un instant.
@@ -326,6 +461,7 @@ pub fn ask(app: &AppHandle, after: bool) {
             });
         }
         Ask::Character if !PICKING.load(Relaxed) => {
+            RADIAL.store(false, Relaxed);
             let _ = app.emit_to("choix", "pick-open", ());
         }
         _ => {}
@@ -335,6 +471,7 @@ pub fn ask(app: &AppHandle, after: bool) {
 /// Journal introuvable : la fenetre du milieu, tout de suite, meme jeu ferme.
 pub fn ask_log(app: &AppHandle) {
     LOG.store(true, Relaxed);
+    RADIAL.store(false, Relaxed);
     let _ = app.emit_to("choix", "log-open", ());
 }
 
@@ -357,10 +494,31 @@ pub fn fullscreen_done(app: AppHandle) {
     dismiss(&app);
 }
 
+/// La question d'apres le tutoriel attend la fin de la fermeture du mode edition.
+static ASK_AFTER: AtomicBool = AtomicBool::new(false);
+
+/// Poser la question maintenant ? Pas tant que le mode edition se ferme : il rend ensuite la main au jeu, et la fenetre du choix,
+/// ouverte trop tot, la perdrait (l'aide manette resterait alors sur le choix du personnage).
+fn ask_now(editing: bool) -> bool {
+    !editing
+}
+
 /// Le tutoriel vient d'etre ferme.
 #[tauri::command]
 pub fn tuto_done(app: AppHandle) {
-    ask(&app, true);
+    if ask_now(crate::edition::editing()) {
+        ask(&app, true);
+    } else {
+        ASK_AFTER.store(true, Relaxed);
+    }
+}
+
+/// Le mode edition est ferme : la question qui attendait la fin du tutoriel peut venir ; sinon l'aide manette se remet a jour.
+pub fn after_edition(app: &AppHandle) {
+    if ASK_AFTER.swap(false, Relaxed) {
+        ask(app, true);
+    }
+    refresh(app);
 }
 
 /// Le tutoriel a ete vu (fini) : seul ce drapeau est enregistre, rien d'autre ne change.
@@ -401,6 +559,7 @@ pub fn ask_lang(app: &AppHandle) {
     if LANG.swap(true, Relaxed) {
         return;
     }
+    RADIAL.store(false, Relaxed);
     let _ = app.emit_to("choix", "lang-open", ());
 }
 
@@ -476,6 +635,7 @@ pub fn conceal(app: &AppHandle) -> bool {
     LOG.store(false, Relaxed);
     // Cachee avant d'avoir repondu (plein ecran) : la langue sera redemandee.
     LANG.store(false, Relaxed);
+    RADIAL.store(false, Relaxed);
     if !PICKING.swap(false, Relaxed) {
         return false;
     }
@@ -491,6 +651,45 @@ mod tests {
     use super::*;
 
     #[test]
+    fn both_sticks_short_opens_the_radial_long_hides_once_without_waiting_for_release() {
+        let mut h = Hold::default();
+        assert_eq!(h.step(false, 0), None);
+        assert_eq!(h.step(true, 100), None);
+        assert_eq!(h.step(true, 300), None);
+        assert_eq!(h.step(false, 400), Some(Gesture::Short), "lache avant le delai : appui court");
+        assert_eq!(h.step(false, 500), None);
+        assert_eq!(h.step(true, 1000), None);
+        assert_eq!(h.step(true, 1000 + LONG_PRESS - 1), None);
+        assert_eq!(h.step(true, 1000 + LONG_PRESS), Some(Gesture::Long), "tenu : masque tout de suite");
+        assert_eq!(h.step(true, 5000), None, "une seule fois");
+        assert_eq!(h.step(false, 5100), None, "et rien au lacher");
+        assert_eq!(h.step(true, 6000), None);
+        h.reset();
+        assert_eq!(h.step(false, 6100), None, "manette debranchee : rien ne part");
+    }
+
+    #[test]
+    fn pressing_f2_or_both_sticks_again_closes_the_radial() {
+        assert_eq!(radial_press(false, false), Radial::Open);
+        assert_eq!(radial_press(true, false), Radial::Open, "pas encore a l'ecran : il s'ouvre");
+        assert_eq!(radial_press(true, true), Radial::Close, "a l'ecran : il se referme, la main au jeu");
+        assert_eq!(radial_press(false, true), Radial::Open, "le choix du personnage : rien ne se ferme (open_radial attend)");
+        let clavier = include_str!("clavier.rs");
+        assert!(clavier.contains("crate::manette::toggle_radial(&app, false);"));
+        let me = include_str!("manette.rs");
+        assert!(me.contains("matches!(gesture, Some(Gesture::Short) if radial_press(RADIAL.load(Relaxed), picking) == Radial::Close)"));
+    }
+
+    #[test]
+    fn the_radial_has_its_own_help() {
+        assert_eq!(help_ctx(false, true, true), "radial");
+        assert_eq!(help_ctx(false, true, false), "pick");
+        assert_eq!(help_ctx(true, false, false), "ctl");
+        let s = Settings::default();
+        assert!(help_shown(&s, 1, "radial", false, true), "comme le choix du personnage");
+    }
+
+    #[test]
     fn the_fullscreen_message_sits_at_the_top_and_the_question_in_the_middle() {
         let screen = crate::geometry::Rect { x: 100, y: 50, w: 2000, h: 1000 };
         assert_eq!(spot(screen, 400, 200, false), (900, 450));
@@ -504,6 +703,20 @@ mod tests {
         assert!(!pick_hears(true, || None));
         assert!(pick_hears(true, front("", true)) && pick_hears(true, front("PathOfExileSteam.exe", false)));
         assert!(pick_hears(false, front("autre-jeu.exe", false)), "la question du personnage ne change pas");
+    }
+
+    /// Fin du premier tutoriel : la question du personnage attend que le mode edition soit vraiment ferme. Posee pendant sa fermeture,
+    /// la fenetre du choix s'ouvrait puis perdait la main (le jeu reprend le focus a la fin) : l'aide manette restait sur « Selection ».
+    #[test]
+    fn after_the_tutorial_the_question_waits_for_the_edition_to_close() {
+        assert!(!ask_now(true), "edition encore ouverte : plus tard");
+        assert!(ask_now(false));
+        let me = include_str!("manette.rs");
+        assert!(me.contains("ASK_AFTER.store(true, Relaxed);"));
+        let ed = include_str!("edition.rs");
+        let close = &ed[ed.find("fn close(").unwrap()..];
+        let (stop, after) = (close.find("EDITING.store(false, SeqCst);").unwrap(), close.find("manette::after_edition(&app);").unwrap());
+        assert!(stop < after, "la question vient une fois l'edition finie");
     }
 
     #[test]

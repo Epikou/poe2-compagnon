@@ -182,6 +182,12 @@ impl App {
         self.chars.get(name).cloned().unwrap_or_default()
     }
 
+    /// Les choix d'un personnage qu'on retient pour la premiere fois : sans build si aucun n'a encore ete charge.
+    fn new_prefs(&self) -> CharPrefs {
+        let build = if self.settings.build_source == "none" { "none" } else { "auto" };
+        CharPrefs { build: build.into(), ..CharPrefs::default() }
+    }
+
     /// Enregistre les reglages actifs : dans le profil du personnage s'il a les siens, sinon dans les communs.
     /// Les reglages de l'application elle-meme (langue, journal...) vont toujours aussi dans les communs.
     pub fn save_settings(&self) -> std::io::Result<()> {
@@ -1334,7 +1340,8 @@ pub fn set_character_own(app: AppHandle, state: State<'_, Shared>, name: String,
         }
         let _ = std::fs::remove_file(&file);
     }
-    a.chars.entry(name).or_default().own_settings = own;
+    let fresh = a.new_prefs();
+    a.chars.entry(name).or_insert(fresh).own_settings = own;
     characters::save_prefs(&a.store().prefs(), &a.chars).map_err(|e| e.to_string())?;
     if !own {
         // Si c'etait le personnage en cours, on revient tout de suite aux communs.
@@ -1466,11 +1473,11 @@ mod window_tests {
         let mut now = town.clone();
         assert!(disposition::follow(&mut now, true, Some("map")));
         let mut sent = town;
-        (sent.fs, sent.vvol) = (30, 12);
+        (sent.fs, sent.vvol.f) = (30, 12);
         for places in [false, true] {
             let got = accept(&now, serde_json::json!(sent), false, places);
             assert_eq!(disposition::conf_of(&got), disposition::conf_of(&now));
-            assert_eq!((got.place.as_str(), got.vvol, &got.confs), ("map", 12, &now.confs));
+            assert_eq!((got.place.as_str(), got.vvol.f, &got.confs), ("map", 12, &now.confs));
         }
     }
 
@@ -1635,5 +1642,16 @@ mod log_tests {
         p.write("2026/12/20 10:06:00 1 3ef2336d [INFO Client 1] : Exilee (Witch) is now level 3\n");
         assert!(a.tick(false).settings_changed, "les pages doivent oublier ce qu'elles gardaient de l'autre profil");
         assert_eq!(a.profile.as_deref(), Some("Exilee"));
+    }
+
+    #[test]
+    fn a_character_remembered_before_any_build_still_has_none() {
+        let p = place("sans-build");
+        p.write(TOWN);
+        let mut a = p.app(true);
+        assert_eq!(a.settings.build_source, "none", "aucun build charge au premier lancement");
+        assert_eq!(a.new_prefs().build, "none");
+        a.settings.build_source = "imported".into();
+        assert_eq!(a.new_prefs().build, "auto");
     }
 }

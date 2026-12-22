@@ -39,3 +39,10 @@ export function adresseDe(src, url) {
 
 /** L'adresse ou le protocole « media » sert un fichier du PC. */
 export const adresseFichier = (chemin, proto = location.protocol) => `${proto}//media.localhost/${encodeURIComponent(chemin)}`;
+
+/**
+ * Mode Play (menu radial) : les commandes du lecteur que la manette parcourt, dans l'ordre de la barre, seulement celles qui sont la
+ * (`vus` : { prev, lire, suiv, muet } montres ou non ; Twitch n'a ni precedent, ni lecture, ni suivant ; Spotify garde son volume).
+ */
+export const MEDIA_PAD = [['prev', 'mprev'], ['lire', 'mplay'], ['suiv', 'mnext'], ['muet', 'mmute']];
+export const mediaPad = (vus) => MEDIA_PAD.filter(([b]) => vus[b]).map(([, k]) => `${k}#0`);

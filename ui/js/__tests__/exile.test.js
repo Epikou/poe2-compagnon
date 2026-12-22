@@ -166,7 +166,7 @@ describe('la fenetre principale joue pour les autres', () => {
     const handlers = {};
     const states = [];
     const emit = async (ev, payload) => { for (const h of handlers[ev] || []) await h({ payload }); };
-    hostVoice({ listen: (ev, h) => { (handlers[ev] ||= []).push(h); }, broadcast: (ev, p) => { if (ev === 'voice-state') states.push({ ...p }); }, snap: () => ({ storyZone: 'g2_1' }), settings: () => ({ vvol: 50, vgenre: 'h' }) });
+    hostVoice({ listen: (ev, h) => { (handlers[ev] ||= []).push(h); }, broadcast: (ev, p) => { if (ev === 'voice-state') states.push({ ...p }); }, snap: () => ({ storyZone: 'g2_1' }), settings: () => ({ vvol: { f: 50, h: 50 }, vgenre: 'h' }) });
     const last = () => states.at(-1);
 
     await emit('voice-play', { ids: ['g1_2', '../x', 'g1_4'] });

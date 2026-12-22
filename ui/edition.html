@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="./art/polices/polices.css">
 <link rel="stylesheet" href="./css/jetons.css">
 <link rel="stylesheet" href="./css/popup.css">
+<link rel="stylesheet" href="./css/radial.css">
 <link rel="stylesheet" href="./css/edition.css"></head>
 <body><div id="ecran">
   <div id="voile"></div><div id="grille"></div><div class="guide v" id="gv"></div><div class="guide h" id="gh"></div>
@@ -40,7 +41,7 @@
       </div></div>
     <div id="toast" class="menu" role="status"><i class="bgl"></i><div><svg viewBox="0 0 40 40" fill="none" stroke="#6fcf6a" stroke-width="3.5"><circle cx="20" cy="20" r="17"/><path d="M12 21l6 6 11-13"/></svg><span><b id="t1"></b><small id="t2"></small></span></div></div>
     <div id="fond"><div class="menu" role="alertdialog" aria-modal="true" aria-labelledby="q1" aria-describedby="q2"><i class="bgl"></i><div id="quest"><b id="q1" data-t="ask"></b><p id="q2"></p><div><button class="act go" id="qo" data-t="save"></button><button class="act" id="qn" data-t="drop"></button><button class="act" id="qr" data-t="continue"></button></div></div></div></div>
-    <div id="tuto" aria-live="polite"><div class="trou"></div><div class="menu bulle" role="dialog"><i class="bgl"></i><div class="tc"><b class="th"></b><p class="tp"></p><small class="td"></small><div class="tb"><span class="dots"></span><button class="act go" id="tgo"></button></div></div></div></div>
+    <div id="tuto" aria-live="polite"><div class="trou"></div><div id="tradial" hidden></div><div class="menu bulle" role="dialog"><i class="bgl"></i><div class="tc"><b class="th"></b><p class="tp"></p><small class="td"></small><div class="tb"><span class="dots"></span><button class="act" id="tskip" hidden></button><button class="act go" id="tgo"></button></div></div></div></div>
   </div>
 </div>
 <script type="module" src="./js/edition.js"></script>

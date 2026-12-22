@@ -6,6 +6,8 @@ import journal from '../i18n/journal.json';
 import { esc } from './sections.js';
 import { applyLook, artUrl } from './look.js';
 import { FLAGS, FLAG_NAMES } from './drapeaux.js';
+import { RADIAL, radialVers, radialDepart, radialHtml, radialAllume } from './radial.js';
+import { padFamily } from './pad.js';
 
 for (const l of Object.keys(DICTS)) Object.assign(DICTS[l], journal[l]);
 const root = document.getElementById('root');
@@ -17,6 +19,7 @@ let turn = 0; // chaque ouverture a son numero : une attente d'une fenetre prece
 let buttons = [];
 let at = 0;
 let langView = false; // la question de la langue est affichee
+let radialView = false; // le menu radial de la manette est affiche
 
 let light = function light(i) {
   if (!buttons.length) return;
@@ -35,6 +38,7 @@ async function choose(name) {
 async function show() {
   const mine = ++turn;
   langView = false;
+  radialView = false;
   logView = null;
   mouseOnly = false;
   const C = await invoke('get_settings');
@@ -73,6 +77,7 @@ async function show() {
 async function warn() {
   const mine = ++turn;
   langView = false;
+  radialView = false;
   logView = null;
   mouseOnly = true;
   const C = await invoke('get_settings');
@@ -115,6 +120,7 @@ async function askLog() {
   open = false;
   logView = null;
   langView = false;
+  radialView = false;
   const C = await invoke('get_settings');
   if (mine !== turn) return;
   mouseOnly = false;
@@ -193,6 +199,7 @@ function logFound() {
 async function askLang() {
   const mine = ++turn;
   logView = null;
+  radialView = false;
   mouseOnly = false;
   const C = await invoke('get_settings');
   if (mine !== turn) return;
@@ -231,10 +238,57 @@ async function askLang() {
 const lightLang = light;
 light = (i) => { lightLang(i); if (langView && buttons[at]) { setLang(['fr', 'us', 'es'][at]); root.querySelector('.tt').textContent = t('lang.ask'); root.querySelector('.ltext').textContent = t('lang.sub'); } };
 
+/** Le menu radial (L3 + R3 appui court, ou F2) : quatre choix en anneau, la selection sur « Mode edition ».
+ * Stick, croix ou fleches visent ; ✕ ou Entree valide ; ○ ou Echap ferme et rend la main au jeu. Un clic sur un segment le choisit.
+ * `e.payload` : { hidden : le compagnon est masque, pad : ouvert a la manette }. */
+let radialCache = false;
+async function radial(e) {
+  const mine = ++turn;
+  logView = null;
+  langView = false;
+  mouseOnly = false;
+  const [C, p] = await Promise.all([invoke('get_settings'), invoke('pad_state').catch(() => null)]);
+  if (mine !== turn) return;
+  radialView = true;
+  radialCache = !!e?.payload?.hidden;
+  setLang(C.lang);
+  const lk = applyLook(root, C, { menu: true });
+  document.body.classList.toggle('lightwin', lk.light);
+  document.body.classList.toggle('halo', lk.halo);
+  root.style.setProperty('--hl', C.hl && C.hl !== 'none' ? C.hl : '#22d3ee');
+  const pad = e?.payload?.pad ?? (location.search.includes('clavier') ? false : true);
+  at = radialDepart();
+  root.innerHTML = radialHtml({ sel: at, cache: radialCache, pad, fam: padFamily(p?.kind, C.hsym) });
+  const box = root.firstElementChild;
+  buttons = [...box.querySelectorAll('.rseg')];
+  buttons.forEach((g, i) => {
+    g.addEventListener('mouseenter', () => light(i));
+    g.addEventListener('click', () => { light(i); radialChoisit(); });
+  });
+  // Un clic au centre (ou a cote des segments) ferme, comme ○.
+  box.addEventListener('click', (ev) => { if (!ev.target.closest('.rseg')) choose(null); });
+  open = true;
+  measure();
+}
+/** Le choix vise : « Merci » ouvre la page Ko-fi (comme « Soutiens les devs ») ; tout choix ferme le menu. */
+function radialChoisit() {
+  if (!open || !radialView) return;
+  const what = RADIAL[at]?.id;
+  open = false;
+  radialView = false;
+  if (what === 'kofi') invoke('open_link', { name: 'kofi' });
+  invoke('radial_pick', { what });
+}
+const lightRadial = light;
+light = (i) => { if (radialView) { at = (i + buttons.length) % buttons.length; radialAllume(root, at, radialCache); return; } lightRadial(i); };
+
 const STEP = { up: -1, left: -1, down: 1, right: 1 };
-Promise.all([listen('pick-open', show), listen('full-open', warn), listen('log-open', askLog), listen('log-found', logFound), listen('lang-open', askLang)]).then(() => { if (inTauri) invoke('page_ready'); });
+Promise.all([listen('pick-open', show), listen('full-open', warn), listen('log-open', askLog), listen('log-found', logFound), listen('lang-open', askLang), listen('radial-open', radial)]).then(() => { if (inTauri) invoke('page_ready'); });
+// F2 (ou L3 + R3) rappuye : le menu radial se referme, la main revient au jeu.
+listen('radial-close', () => { if (radialView) { open = false; radialView = false; } });
 listen('pick-pad', (e) => {
   if (!open || mouseOnly) return;
+  if (radialView) { if (e.payload === 'back') choose(null); else if (STEP[e.payload]) light(radialVers(at, e.payload)); else if (e.payload === 'ok') radialChoisit(); return; }
   if (STEP[e.payload]) light(at + STEP[e.payload]);
   else if (e.payload === 'ok') buttons[at]?.click();
   else if (e.payload === 'back' && !langView) choose(null);
@@ -247,8 +301,16 @@ document.addEventListener('keydown', (e) => {
     if (typing && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); light(e.key === 'ArrowUp' ? 0 : 1); return; }
     if (e.key === 'Enter' && e.target?.tagName === 'BUTTON') return;
   }
+  if (radialView) {
+    const dir = { ArrowUp: 'up', ArrowLeft: 'left', ArrowDown: 'down', ArrowRight: 'right' }[e.key];
+    if (dir) { e.preventDefault(); light(radialVers(at, dir)); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); radialChoisit(); } else if (e.key === 'Escape') choose(null);
+    return;
+  }
   const key = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
   if (key) { e.preventDefault(); light(at + key); } else if (e.key === 'Enter') { e.preventDefault(); buttons[at]?.click(); } else if (e.key === 'Escape' && !langView) choose(null);
 });
-document.addEventListener('contextmenu', (e) => { if (inTauri && !(logView && e.target === logView.input)) e.preventDefault(); });
-if (!inTauri) { document.body.style.background = '#1c2226'; if (location.search.includes('full')) warn(); else if (location.search.includes('lang')) askLang(); else if (location.search.includes('log')) askLog(); else show(); }
+document.addEventListener('contextmenu', (e) => {
+  // Un clic droit sur le menu radial le ferme, comme ○.
+  if (radialView && open) { e.preventDefault(); choose(null); return; }
+  if (inTauri && !(logView && e.target === logView.input)) e.preventDefault(); });
+if (!inTauri) { document.body.style.background = '#1c2226'; if (location.search.includes('radial')) radial(); else if (location.search.includes('full')) warn(); else if (location.search.includes('lang')) askLang(); else if (location.search.includes('log')) askLog(); else show(); }

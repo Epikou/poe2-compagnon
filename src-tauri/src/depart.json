@@ -63,7 +63,10 @@
     "cTime": "",
     "cMore": "#ea672e",
     "voice": true,
-    "vvol": 90,
+    "vvol": {
+      "f": 90,
+      "h": 90
+    },
     "vstory": true,
     "vtown": true,
     "vbonus": true,
@@ -194,7 +197,6 @@
     "keys": {
       "edit": "F2",
       "hide": "F3",
-      "padEdit": "START+BACK",
       "padHide": "L3+R3"
     },
     "icone": {
@@ -205,7 +207,49 @@
       "rh": 25,
       "size": 25
     },
-    "vgenre": "f"
+    "vg": {
+      "vstory": "h",
+      "vtown": "h",
+      "vbonus": "f",
+      "vadvice": "f",
+      "vbuild": "f"
+    },
+    "vrate": {
+      "f": 1,
+      "h": 1
+    },
+    "elook": {
+      "theme": "wraeclast",
+      "bg": "obsidienne",
+      "texo": 100,
+      "alpha": 100,
+      "calpha": 100,
+      "balpha": 100,
+      "frame": "artistique",
+      "artPierre": "sombre",
+      "artOr": "discret",
+      "artHaut": "petite",
+      "artBas": "petite",
+      "artCotes": "avec",
+      "artPointes": "deux",
+      "artTaille": "normale",
+      "accent": "",
+      "cTitle": "#ba974f",
+      "cLevel": "#1fdb45",
+      "cPlay": "#1fdb45",
+      "cTime": "",
+      "cMore": "#ea672e",
+      "plain": "",
+      "police": "fontin",
+      "gamecolors": false,
+      "fx": true,
+      "intensity": 60,
+      "particles": true,
+      "ambient": true,
+      "trans": true,
+      "pulse": true,
+      "toast": true
+    }
   },
   "pad": {
     "main": {

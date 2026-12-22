@@ -59,7 +59,7 @@ describe('menu : tout est la, range dans des groupes repliables', () => {
 });
 
 describe('tutoriel du premier lancement', () => {
-  it('les etapes dans l\'ordre', () => expect(TUTO_STEPS.map((s) => s.id)).toEqual(['bienvenue', 'panneaux', 'icone', 'aide', 'menu', 'masquer', 'raccourcis', 'lecteur', 'apropos', 'fin']));
+  it('les etapes dans l\'ordre', () => expect(TUTO_STEPS.map((s) => s.id)).toEqual(['bienvenue', 'panneaux', 'icone', 'aide', 'menu', 'raccourcis', 'lecteur', 'build', 'apropos', 'fin']));
   it('textes presents dans les trois langues', () => {
     for (const key of tutoKeys()) for (const l of ['us', 'es', 'fr']) expect(DICTS[l][key], `${l} ${key}`).toBeTypeOf('string');
   });

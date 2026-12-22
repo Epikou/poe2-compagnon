@@ -2,15 +2,17 @@
 // Raccourcis (F2, F3, combinaisons de la manette), icone jaune du compagnon, bascule manette / clavier, champ de source du lecteur.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { nomTouche, combinaison, doublon, montre, BOUTONS } from '../raccourcis.js';
+import { nomTouche, combinaison, doublon, montre, BOUTONS, MANETTE } from '../raccourcis.js';
 import { DEFAULTS } from '../bridge.js';
 import { MENU } from '../menu.js';
 
 const lit = (f) => readFileSync(f, 'utf8');
 
 describe('raccourcis', () => {
-  it('F2 ouvre le mode edition, F3 masque ; a la manette Start + Select et L3 + R3', () => {
-    expect(DEFAULTS.keys).toEqual({ edit: 'F2', hide: 'F3', padEdit: 'START+BACK', padHide: 'L3+R3' });
+  it('F2 ouvre le mode edition, F3 masque ; a la manette L3 + R3 seul (court : menu radial, long : masquer), plus de Start + Select', () => {
+    expect(DEFAULTS.keys).toEqual({ edit: 'F2', hide: 'F3', padHide: 'L3+R3' });
+    expect(MANETTE).toEqual(['padHide']);
+    for (const f of ['ui/js/bridge.js', 'src-tauri/src/settings.rs', 'src-tauri/src/depart.json', 'src-tauri/src/manette.rs']) expect(lit(f).split('#[cfg(test)]')[0], f).not.toMatch(/START\+BACK|padEdit|pad_edit/);
   });
   it('lit la touche comme l\'application : F1-F24, lettre, chiffre, quelques touches nommees ; le reste est refuse', () => {
     expect(nomTouche({ key: 'F2', code: 'F2' })).toBe('F2');
@@ -27,10 +29,10 @@ describe('raccourcis', () => {
     expect(BOUTONS).toEqual(lit('src-tauri/src/settings.rs').match(/PAD_BUTTONS: \[&str; 16\] = \[([^\]]+)\]/)[1].split(',').map((s) => s.trim().replace(/"/g, '')));
   });
   it('refuse les doublons, appareil par appareil', () => {
-    const k = { edit: 'F2', hide: 'F3', padEdit: 'START+BACK', padHide: 'L3+R3' };
+    const k = { edit: 'F2', hide: 'F3', padHide: 'L3+R3' };
     expect(doublon(k, 'hide', 'F2')).toBe('edit');
     expect(doublon(k, 'edit', 'F2')).toBeNull();
-    expect(doublon(k, 'padHide', 'START+BACK')).toBe('padEdit');
+    expect(doublon(k, 'padHide', 'L3+R3')).toBeNull();
     expect(doublon(k, 'hide', '')).toBeNull();
   });
   it('montre les boutons de la manette du joueur', () => {
@@ -51,10 +53,10 @@ describe('raccourcis', () => {
   });
   it('l\'application lit F2, F3 et les combinaisons reglees ; jamais pendant l\'edition, rien n\'est envoye au jeu', () => {
     const c = lit('src-tauri/src/clavier.rs');
-    expect(c).toMatch(/if !crate::edition::editing\(\) \{\s*if now\.0 && !before\.0 \{[\s\S]*crate::edition::open\(&a, 0\)[\s\S]*\} else if now\.1 && !before\.1 \{\s*crate::toggle_overlay\(&app\);/);
+    expect(c).toMatch(/if !crate::edition::editing\(\) \{\s*if now\.0 && !before\.0 \{\s*crate::manette::toggle_radial\(&app, false\);\s*\} else if now\.1 && !before\.1 \{\s*crate::toggle_overlay\(&app\);/);
     expect(c).not.toMatch(/SendInput|keybd_event|SetWindowsHookEx|GetKeyboardState|ToUnicode/);
     const m = lit('src-tauri/src/manette.rs');
-    expect(m).toContain('let (combo, sticks) = if capturing() { (0, 0) } else { combos(&app) };');
+    expect(m).toContain('let sticks = if capturing() { 0 } else { combo(&app) };');
   });
 });
 
@@ -106,7 +108,8 @@ describe('fiche d\'un panneau et transparences du lecteur', () => {
     expect(css).toContain('.fiche .row{flex-wrap:wrap;row-gap:4px}');
     expect(css).toContain('.row>small.note:not([hidden]){flex:1 0 100%;order:3;');
     expect(css).toContain('.fiche .thumbs.t3{grid-template-columns:repeat(3,minmax(0,1fr))}');
-    expect(lit('ui/js/popup.js')).toContain('row.append(span, ctl(input, auto), note);');
+    // la note d'une couleur : une marque ⓘ a place reservee (menu2.test.js)
+    expect(lit('ui/js/popup.js')).toContain('row.append(span, ctl(input, auto));');
     // une fiche tres haute se pose sous la barre et defile
     expect(lit('ui/js/edition.js')).toContain('if (dessous >= 240) { top = Math.round(b.bottom + 6); h = Math.min(h, dessous); }');
   });

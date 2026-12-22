@@ -89,9 +89,33 @@ iframe{position:absolute;border:0;background:transparent;color-scheme:normal;vis
 #tuto .tc{position:relative;padding:14px 16px 12px}
 #tuto .th{display:block;font:600 16px/1.25 var(--title);letter-spacing:.04em;color:var(--accent);margin-bottom:6px}
 #tuto .tp{margin:0 0 8px;font-size:13.5px;line-height:1.5;color:var(--text)}
+#tuto .tkofi{all:unset;cursor:pointer;color:var(--hl,var(--accent));font-weight:600;text-decoration:underline;text-underline-offset:2px}
+#tuto .tkofi:hover,#tuto .tkofi:focus-visible{filter:brightness(1.25)}
 #tuto .td{display:block;color:var(--hl,#22d3ee);font-weight:600;font-size:12.5px}
 #tuto .tb{display:flex;align-items:center;gap:10px;margin-top:10px}
 #tuto .dots{display:flex;gap:5px;flex:1}#tuto .dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}#tuto .dots i.on{background:var(--accent)}
 #tuto #tgo{margin:0}#tuto #tgo[hidden]{display:none}
+#tuto #tskip{margin:0 0 0 auto}#tuto #tskip[hidden]{display:none}#tuto #tskip:not([hidden])+#tgo{margin:0}
+#tuto .appui{color:var(--dim);font-weight:500;font-size:.92em}
+#tuto .trou.rond{border-radius:50%}
+/* L3 + R3 ou F2 : le menu radial, tel qu'il s'ouvre en jeu, au-dessus du voile */
+#tuto #tradial{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);pointer-events:none}
+#tuto #tradial[hidden]{display:none}
+#tuto .td{line-height:1.6}
+#tuto .td .gl{height:1.35em;width:calc(1.35em * var(--r,1));vertical-align:-.3em}
+/* « Tu es sur ? » : les deux boutons sur leur propre ligne, de meme largeur ; celui que vise la manette est cerne */
+#tuto.sur .tb{flex-wrap:wrap}
+#tuto.sur .tb .dots{flex-basis:100%}
+#tuto.sur .tb .act{flex:1 1 0;white-space:nowrap;min-width:0;margin:0;padding-left:8px;padding-right:8px}
+#tuto .tb .act.padcur{border-color:var(--hl,#22d3ee);box-shadow:0 0 0 2px var(--win),0 0 0 4px var(--hl,#22d3ee)}
 #tuto .lien{background:none;border:0;padding:2px 0;color:var(--dim);font:400 11.5px/1 var(--ui);text-decoration:underline;cursor:pointer;opacity:.8}
 #tuto .lien:hover{color:var(--text);opacity:1}
+
+/* ---- le cadre artistique sur la barre du mode edition : le bord de pierre et ses ornements (cadre.js), qui depassent sans etre coupes ---- */
+#barre.art{overflow:visible;padding:var(--art-t) var(--art-x) var(--art-b)!important;border-radius:0}
+#root[data-frame=artistique] #barre.art::after{display:none}
+/* la transparence choisie pour le mode edition : le fond, puis le cadre du theme */
+#barre>.bgl{opacity:var(--alpha,1)}#barre:not(.art)::after{opacity:var(--calpha,1)}
+#barre .artc{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:var(--calpha,1)}
+#barre .artc i{position:absolute;display:block;background-repeat:no-repeat}
+#barre .artc .rail{inset:-12px;border:22px solid transparent;border-image-slice:44;border-image-repeat:repeat}

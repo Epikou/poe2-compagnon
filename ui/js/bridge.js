@@ -16,10 +16,10 @@ export const DEFAULTS = {
   fx: true, particles: true, ambient: true, trans: true, pulse: true, intensity: 60,
   ev: { zone: 'hl', level: 'flash', palier: 'hl', death: 'flash', under: 'hl', perm: 'hl', advice: 'hl', lore: 'hl' }, evs: { zone: 'none', level: 'none', palier: 'none', death: 'none', under: 'none', perm: 'none', advice: 'none', lore: 'none' }, hold: 12, toast: true, lang: 'us', hl: '#22d3ee', voile: true, haide: true, voff: ['ahead'], vahead: 1, vrep: { vstory: 'never', vtown: 'never', vbonus: 'never', vadvice: 'never', vbuild: 'never' },
   anchor: 'left', vanchor: 'top', pop: 'up', lock: false, ontop: true, autohide: true, pdir: 'down', disp: 'h', rows: 1, scroll: false, plain: '', gameonly: true, w: {}, pw: 420, ph: 0, lw: 0,
-  logPath: null, journalPath: null, autoCheckUpdates: true, buildSource: 'default', x: null, y: null, rw: null, rh: null, hgame: 'compact', hctl: 'normal', hmode: 'line', hsym: 'auto', hfs: 15, hx: null, hy: null, hrw: null, hrh: null, gx: null, gy: null, grw: null, grh: null, pickstart: true, mx: null, my: null, tuto: false, langAsked: false, vgenre: 'f', advanced: false,
-  accent: '', cTitle: '', cLevel: '', cPlay: '', cTime: '', cMore: '', voice: true, vvol: 80, vlang: 'auto', vstory: true, vtown: true, vbonus: true, vadvice: true, vbuild: true, svol: 70, perInput: true, input: 'new', place: 'map', confs: {}, panels: [], dens: 'normal', peek: 6,
-  look: null, hlook: null, media: { on: false, src: 'yt', url: 'https://www.youtube.com/watch?v=hYvK824FQK8&list=PLQZuxG28VdTo', auto: false, vol: 60, mini: true, pw: 380, x: null, y: null, rw: null, rh: null, look: null, up: false, places: {} },
-  keys: { edit: 'F2', hide: 'F3', padEdit: 'START+BACK', padHide: 'L3+R3' },
+  logPath: null, journalPath: null, autoCheckUpdates: true, buildSource: 'none', x: null, y: null, rw: null, rh: null, hgame: 'compact', hctl: 'normal', hmode: 'line', hsym: 'auto', hfs: 15, hx: null, hy: null, hrw: null, hrh: null, gx: null, gy: null, grw: null, grh: null, pickstart: true, mx: null, my: null, tuto: false, langAsked: false, advanced: false,
+  accent: '', cTitle: '', cLevel: '', cPlay: '', cTime: '', cMore: '', voice: true, vvol: { f: 80, h: 80 }, vlang: 'auto', vstory: true, vtown: true, vbonus: true, vadvice: true, vbuild: true, vg: { vstory: 'h', vtown: 'h', vbonus: 'f', vadvice: 'f', vbuild: 'f' }, vrate: { f: 1, h: 1 }, svol: 70, perInput: true, input: 'new', place: 'map', confs: {}, panels: [], dens: 'normal', peek: 6,
+  look: null, hlook: null, elook: null, media: { on: false, src: 'yt', url: 'https://www.youtube.com/watch?v=hYvK824FQK8&list=PLQZuxG28VdTo', auto: false, vol: 60, mini: true, pw: 380, x: null, y: null, rw: null, rh: null, look: null, up: false, places: {} },
+  keys: { edit: 'F2', hide: 'F3', padHide: 'L3+R3' },
   icone: { on: true, x: null, y: null, rw: null, rh: null, size: 40 },
 };
 

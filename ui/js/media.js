@@ -2,11 +2,11 @@
 // Le lecteur media integre : YouTube, Twitch, fichiers du PC, et la telecommande de Spotify.
 // Le lecteur recoit les clics comme une fenetre ordinaire (les autres panneaux les laissent au jeu).
 // Seul le volume du lecteur se regle : le son du jeu n'est jamais touche (aucun melangeur, aucune baisse).
-import { invoke, listen, inTauri, inFrame } from './bridge.js';
+import { invoke, listen, broadcast, inTauri, inFrame } from './bridge.js';
 import { setLang, t } from './i18n.js';
 import { applyLook } from './look.js';
 import { isDrag } from './layout.js';
-import { lienYoutube, chaineTwitch, adresseFichier, adresseDe } from './media-liens.js';
+import { lienYoutube, chaineTwitch, adresseFichier, adresseDe, mediaPad, MEDIA_PAD } from './media-liens.js';
 
 const B = document.body;
 const $ = (id) => document.getElementById(id);
@@ -20,6 +20,9 @@ let cle = '';
 let L = null;
 let muet = false;
 let sonde = null;
+// Mode Play (menu radial) : la manette passe aussi sur les commandes du lecteur ; `padKey` : celle qu'elle vise.
+let padOn = false;
+let padKey = null;
 
 const SON = /\.(mp3|ogg|opus|wav|flac|m4a|aac)$/i;
 
@@ -148,6 +151,7 @@ function boutons() {
   $('vol').hidden = sp;
   $('muet').hidden = sp;
   $('muet').textContent = muet ? '🔇' : '🔊';
+  padAnnonce();
 }
 
 async function monte() {
@@ -179,6 +183,7 @@ function draw() {
   win.style.setProperty('--calpha', (V.calpha ?? 100) / 100);
   win.style.setProperty('--balpha', (V.balpha ?? 100) / 100);
   win.style.width = `${M.pw || 380}px`;
+  win.style.setProperty('--hl', C.hl && C.hl !== 'none' ? C.hl : '#22d3ee');
   $('vol').value = M.vol;
   $('prev').title = t('media.prev');
   $('lire').title = t('media.toggle');
@@ -296,6 +301,18 @@ if (!inFrame && !apercu) {
   listen('drag-end', () => { if (!tire) return; tire = false; garde({ pw: M.pw }); });
 }
 document.addEventListener('contextmenu', (e) => { if (inTauri) e.preventDefault(); });
+
+// ---------- mode Play (menu radial) : la manette passe aussi par les commandes du lecteur ----------
+// Comme un panneau : le lecteur annonce ses boutons ('pad-list', sous le nom 'media'), le panneau principal tient le curseur.
+const PAD_BOUTON = Object.fromEntries(MEDIA_PAD.map(([b, k]) => [k, b])); // mprev -> prev...
+const padCles = () => (C?.media?.on && !apercu && !inFrame ? mediaPad(Object.fromEntries(MEDIA_PAD.map(([b]) => [b, !$(b).hidden]))) : []);
+function padAnnonce() {
+  for (const [b, k] of MEDIA_PAD) $(b).classList.toggle('padcur', padOn && padKey === `${k}#0`);
+  if (padOn) broadcast('pad-list', { id: 'media', x: window.screenX, y: window.screenY, keys: padCles() });
+}
+listen('pad-mode', (e) => { padOn = !!e.payload; padKey = null; padAnnonce(); });
+listen('pad-cursor', (e) => { padKey = e.payload?.id === 'media' ? e.payload.key : null; padAnnonce(); });
+listen('pad', (e) => { if (e.payload === 'ok' && padOn && padKey) $(PAD_BOUTON[padKey.split('#')[0]])?.click(); });
 
 listen('settings-changed', (e) => { C = e.payload; draw(); });
 // Le jeu s'est ferme : pause. Rien ne relance la lecture, sauf le joueur.

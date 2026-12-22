@@ -4,13 +4,14 @@
 // Tout se voit tout de suite et rien n'est enregistre avant « Enregistrer » ; « Annuler » remet tout comme avant.
 import { invoke, listen, inTauri, DEFAULTS } from './bridge.js';
 import { setLang, t } from './i18n.js';
-import { applyLook, artUrl, themeOf } from './look.js';
+import { applyLook, artUrl, themeOf, artCadre, ART } from './look.js';
+import { habilleur } from './cadre.js';
 import { shownIds, mainGone, view, addPanel, addPanelWhy, lookOf } from './panels.js';
 import { padFamily } from './pad.js';
 import { ACTIVE } from './sections.js';
 import { hostVoice, loadVoice, stopVoice } from './voice.js';
-import { etapes, avance, raccourcisHtml } from './tuto.js';
-import { nomTouche } from './raccourcis.js';
+import { etapes, avance, recule, raccourcisHtml } from './tuto.js';
+import { radialHtml } from './radial.js';
 import { MARGE, PAS, contenuEdition, menuOuvert, lieuPour, ancresChangees, conseils, autreLieu, avecConf, bilan, conf, confDe, deduit, depart, dit, enReel, etire, glisse, lignesDe, placeAide, placeCss, placeFiche, placeLibre, poser, resultat, separe, cleLecteur, lecteurIci } from './edition-regles.js';
 
 const $ = (s) => document.querySelector(s);
@@ -36,7 +37,7 @@ let ecran = { w: 0, h: 0 }; // l'ecran du jeu, en pixels CSS
 let edit = false; // l'edition est ouverte et repond
 let prete = false; // la fenetre a ete montree
 let sel = 0; // panneau choisi, 'aide', ou null
-let moment = 'game'; // ce que montre l'aide manette : en jeu ('game') ou aux commandes ('ctl')
+let moment = 'game'; // ce que montre l'aide manette : en jeu ('game') ou en mode Play ('ctl')
 let grille = 40;
 let accroche = true;
 let tire = null; // pendant qu'on tire un coin : { id, x, y } qui ne bougent pas
@@ -69,7 +70,7 @@ const aidePossible = () => (separees() ? e.input === 'pad' : !!D.pad);
 const aideOn = () => e.S.haide !== false && aidePossible();
 const aideVue = () => aideOn() && e.S[moment === 'game' ? 'hgame' : 'hctl'] !== 'off';
 const mediaOn = () => !!e.S.media?.on;
-/** L'icone du compagnon va avec la disposition du clavier et de la souris (a la manette, Start + Select ouvre le menu). */
+/** L'icone du compagnon va avec la disposition du clavier et de la souris (a la manette, le menu radial ouvre le menu). */
 const iconeOn = () => e.S.icone?.on !== false && (separees() ? e.input === 'mouse' : !D.pad);
 const aideEtat = () => ({ kind: D.kind && D.kind !== 'none' ? D.kind : 'xbox', ctx: moment });
 
@@ -247,6 +248,8 @@ window.HOTE = {
     if (CMD[c]) return CMD[c](w, a || {}) ?? null;
     if (!REEL.has(c)) return null;
     const r = await invoke(c, a);
+    // Tutoriel, etape du build : un build vient d'etre charge (importe, ou celui fourni), on avance.
+    if (visite && (c === 'import_build' || c === 'use_default_build')) tutoGeste('build');
     if (e) {
       // Ce que l'application vient de changer elle-meme (build, journal) : repris des deux cotes, l'edition n'y voit pas de changement.
       try { const vrais = await invoke('get_settings'); for (const k of REPRIS) { e.S[k] = vrais?.[k] ?? null; avant.S[k] = vrais?.[k] ?? null; } } catch (err) { console.error(err); }
@@ -522,7 +525,12 @@ $('#onglets').onclick = (ev) => {
   if (fiche) fiche.at = null;
   requestAnimationFrame(poseFiche);
 };
-const demandeCarte = () => { if (carte?.prete && onglet) envoie(carte.f.contentWindow, 'popup-open', { kind: 'carte', payload: { tab: onglet } }); };
+/** Tutoriel, etape du build : l'onglet Personnages s'ouvre avec « Build en cours » et le lien a coller deplies. */
+const DEPLIE_BUILD = ['persos:build', 'persos:paste'];
+/** Et deux zones y respirent doucement : le champ « Importer en collant » et le lien poe.ninja. */
+const BRILLE_BUILD = ['paste', 'ninja'];
+const enBuild = () => visite?.liste[visite.i]?.geste === 'build';
+const demandeCarte = () => { if (carte?.prete && onglet) envoie(carte.f.contentWindow, 'popup-open', { kind: 'carte', payload: { tab: onglet, deplie: enBuild() ? DEPLIE_BUILD : [], brille: enBuild() ? BRILLE_BUILD : [] } }); };
 for (const c of [...COULEURS, 'none']) {
   const b = document.createElement('button');
   b.dataset.c = c; b.onclick = () => regle({ hl: c });
@@ -617,10 +625,12 @@ $('#qr').onclick = () => { question(false); window.focus(); };
 function touche(ev) {
   if (!edit) return;
   if (visite) {
-    // Pendant le tutoriel : on ne peut pas en sortir ; le raccourci explique le fait avancer ; Entree valide le bouton de la bulle.
-    if (ev.key === 'Enter' || ev.key === ' ') { tutoGeste('bouton'); ev.preventDefault(); return; }
-    const k = nomTouche(ev); const keys = e.S.keys || {};
-    if (k && k === keys.edit) tutoGeste('edit'); else if (k && k === keys.hide) tutoGeste('hide');
+    // Pendant le tutoriel : on ne peut pas en sortir ; Echap revient d'une etape, Entree avance (ou valide Oui / Non).
+    if (ev.key === 'Escape') { tutoRetour(); ev.preventDefault(); return; }
+    // Etape du build : on tape le lien dans l'onglet Personnages, rien n'est retenu.
+    if (visite.liste[visite.i]?.geste === 'build' && ev.view === carte?.f.contentWindow) return;
+    if (visite.sur && /^Arrow/.test(ev.key)) { tutoChoix(); ev.preventDefault(); return; }
+    if (ev.key === 'Enter' || ev.key === ' ') { tutoGeste(visite.sur ? 'valider' : 'bouton'); ev.preventDefault(); return; }
     ev.preventDefault();
     return;
   }
@@ -669,7 +679,14 @@ function tutoCible(nom) {
   if (nom === 'barre') return $('#barre');
   if (nom === 'onglet-panneaux') return $('#onglets [data-p=panneaux]');
   if (nom === 'onglet-apropos') return $('#onglets [data-p=apropos]');
+  if (nom === 'carte') return onglet ? carte?.f || null : null;
+  if (nom === 'radial') return tutoRadial();
   return null;
+}
+/** Le menu radial, dessine tel qu'il s'ouvre en jeu (L3 + R3 appui court, ou F2), le temps de son etape. */
+function tutoRadial() {
+  const r = $('#tradial');
+  return r.hidden ? null : r.firstElementChild;
 }
 function tutoStart(premier) {
   if (!edit || !e) return;
@@ -687,28 +704,53 @@ function tutoStart(premier) {
   window.focus();
 }
 function tutoArret() {
+  const brillait = !!visite?.brille;
   if (visite) clearInterval(visite.t);
   visite = null;
+  // Les zones mises en avant s'eteignent avec le tutoriel.
+  if (brillait) demandeCarte();
+  $('#tradial').hidden = true;
+  $('#tradial').innerHTML = '';
+  T.style.clipPath = '';
   E.classList.remove('tuto');
 }
 function tutoDessine() {
   const s = visite.liste[visite.i];
-  const r = raccourcisHtml(e.S.keys, visite.pad, padFamily(D.kind, e.S.hsym));
-  const k = { ...r, edit: r.edit || esc(t('tuto.none')), hide: r.hide || esc(t('tuto.none')) };
+  // Le build se charge dans l'onglet Personnages, tel quel, « Build en cours » deplie (une fois en arrivant sur l'etape).
+  if (s.geste === 'build' && visite.dessinee !== visite.i) { visite.brille = true; onglet = 'persos'; demandeCarte(); etatBarre(); }
+  visite.dessinee = visite.i;
+  // En quittant l'etape du build (en avant ou en arriere), ses deux zones s'eteignent.
+  if (visite.brille !== enBuild()) { visite.brille = enBuild(); demandeCarte(); }
+  const fam = padFamily(D.kind, e.S.hsym);
+  const r = raccourcisHtml(e.S.keys, visite.pad, fam);
+  const k = { ...r, edit: r.edit || esc(t('tuto.none')), hide: r.hide || esc(t('tuto.none')), kofi: '<button type="button" class="tkofi">Ko-fi</button>' };
   T.querySelector('.th').textContent = t(`tuto.${s.id}.h`);
   T.querySelector('.tp').innerHTML = avecIcones(t(`tuto.${s.id}.p`), k);
-  // Ce qu'il faut faire : a la manette, A / ✕ vaut le clic et le bouton.
-  const quoi = s.geste === 'edit' || s.geste === 'hide' ? s.geste : visite.pad ? 'ok' : s.geste === 'clic' ? 'clic' : '';
+  // L3 + R3 ou F2 : on montre le menu radial lui-meme.
+  const rad = $('#tradial');
+  rad.hidden = s.cible !== 'radial';
+  rad.innerHTML = rad.hidden ? '' : radialHtml({ pad: visite.pad, fam: padFamily(D.kind, e.S.hsym) });
+  // Ce qu'il faut faire : ✕ (Entree) continuer, ○ (Echap) revenir ; au build, en charger un ou passer.
   const d = T.querySelector('.td');
-  d.innerHTML = quoi ? avecIcones(t(`tuto.do.${quoi}`), k) : '';
-  d.hidden = !quoi;
+  const quoi = s.geste === 'build' ? t('tuto.do.build') : s.geste === 'clic' && !visite.pad ? t('tuto.do.clic') : '';
+  d.innerHTML = visite.sur ? esc(t('tuto.build.sure')) : [quoi && esc(quoi), avecIcones(t(visite.i ? 'tuto.do.nav' : 'tuto.do.first'), k)].filter(Boolean).join('<br>');
+  d.hidden = false;
   const go = $('#tgo');
-  go.hidden = s.geste !== 'bouton';
-  go.textContent = t(visite.i === visite.liste.length - 1 ? 'tuto.end' : 'tuto.go');
+  go.hidden = s.geste === 'build' && !visite.sur;
+  go.textContent = visite.sur ? t('tuto.build.no') : t(visite.i === visite.liste.length - 1 ? 'tuto.end' : visite.i ? 'tuto.next' : 'tuto.go');
+  // Le build peut se passer, apres « Tu es sur ? » : Oui ou Non, choisis au stick, a la croix ou aux fleches.
+  const skip = $('#tskip');
+  skip.hidden = s.geste !== 'build';
+  skip.textContent = t(visite.sur ? 'tuto.build.yes' : 'tuto.skip');
+  skip.classList.toggle('padcur', !!visite.sur && !!visite.oui);
+  go.classList.toggle('padcur', !!visite.sur && !visite.oui);
+  T.classList.toggle('sur', !!visite.sur);
   T.querySelector('.dots').innerHTML = visite.liste.map((_, i) => `<i class="${i === visite.i ? 'on' : ''}"></i>`).join('');
   T.classList.toggle('clic', s.geste === 'clic');
   tutoPlace();
-  if (s.geste === 'bouton') go.focus();
+  if (visite.sur) (visite.oui ? skip : go).focus();
+  else if (!go.hidden) go.focus();
+  else skip.focus();
 }
 /** Le trou autour de la cible, et la bulle a cote (dessous, sinon dessus, sinon a cote), dans l'ecran. */
 function tutoPlace() {
@@ -722,7 +764,10 @@ function tutoPlace() {
   if (b && b.width > 0 && b.height > 0) {
     const r = { x: b.left - M, y: b.top - M, w: b.width + 2 * M, h: b.height + 2 * M };
     visite.rect = r;
+    // Etape du build : le voile laisse passer la souris dans le trou (l'onglet Personnages repond vraiment).
+    T.style.clipPath = s.geste === 'build' ? `path(evenodd, "M0 0H${W}V${H}H0Z M${r.x} ${r.y}h${r.w}v${r.h}h${-r.w}Z")` : '';
     trou.classList.remove('vide');
+    trou.classList.toggle('rond', s.cible === 'radial');
     Object.assign(trou.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
     const bw = bulle.offsetWidth, bh = bulle.offsetHeight, g = 14;
     let x = r.x + r.w / 2 - bw / 2, y;
@@ -732,19 +777,54 @@ function tutoPlace() {
     Object.assign(bulle.style, { left: `${Math.max(8, Math.min(W - bw - 8, x))}px`, top: `${Math.max(8, Math.min(H - bh - 8, y))}px` });
   } else {
     visite.rect = null;
+    T.style.clipPath = '';
     trou.classList.add('vide');
     Object.assign(trou.style, { left: `${W / 2}px`, top: `${H / 2}px`, width: '0px', height: '0px' });
     Object.assign(bulle.style, { left: `${Math.round((W - bulle.offsetWidth) / 2)}px`, top: `${Math.round((H - bulle.offsetHeight) / 2)}px` });
   }
 }
-/** Le joueur a fait un geste : s'il est celui de l'etape, on avance. */
+/** Le joueur a fait un geste : ✕ ou Entree avancent toujours ; au build, ils demandent « Tu es sur ? ». */
 function tutoGeste(fait) {
   if (!visite) return;
   const s = visite.liste[visite.i];
-  if (!avance(s, fait, visite.pad)) return;
+  // « Tu es sur ? » : ✕ valide le bouton choisi (Oui ou Non).
+  if (visite.sur && fait === 'valider') { (visite.oui ? $('#tskip') : $('#tgo')).click(); return; }
+  // A l'etape du build, ✕ ou Entree : comme « Passer » (la question, puis la confirmation).
+  if (s.geste === 'build' && (fait === 'valider' || fait === 'bouton')) { tutoPasse(); return; }
+  if (!avance(s, fait)) return;
+  visite.sur = false;
   if (visite.i >= visite.liste.length - 1) { tutoFin(); return; }
   visite.i += 1;
   tutoDessine();
+}
+/** « Passer » l'etape du build : d'abord « Tu es sur ? », puis on passe. */
+function tutoPasse() {
+  if (!visite) return;
+  // « Non » est choisi d'abord : passer demande un geste de plus.
+  if (!visite.sur) { visite.sur = true; visite.oui = false; tutoDessine(); return; }
+  visite.sur = false;
+  tutoGeste('passe');
+}
+/** Stick, croix ou fleches pendant « Tu es sur ? » : de Oui a Non, et retour. */
+function tutoChoix() {
+  if (!visite?.sur) return;
+  visite.oui = !visite.oui;
+  tutoDessine();
+}
+/** ○ (B) ou Echap : « Non » a la question, sinon l'etape d'avant (rien avant la premiere). */
+function tutoRetour() {
+  if (!visite) return;
+  if (tutoReste()) return;
+  if (visite.i === 0) return;
+  visite.i = recule(visite.i);
+  tutoDessine();
+}
+/** « Non » a la question : on reste sur l'etape du build. */
+function tutoReste() {
+  if (!visite?.sur) return false;
+  visite.sur = false;
+  tutoDessine();
+  return true;
 }
 /** Fini ou passe : seul « tutoriel vu » est enregistre. Premier lancement : on sort de l'edition sans rien changer ; rejoue : retour a A propos. */
 async function tutoFin() {
@@ -766,16 +846,31 @@ T.addEventListener('pointerdown', (ev) => {
   if (r && ev.clientX >= r.x && ev.clientX <= r.x + r.w && ev.clientY >= r.y && ev.clientY <= r.y + r.h) tutoGeste('clic');
 });
 T.addEventListener('contextmenu', (ev) => ev.preventDefault());
-$('#tgo').onclick = () => tutoGeste('bouton');
+$('#tgo').onclick = () => { if (!tutoReste()) tutoGeste('bouton'); };
+$('#tskip').onclick = () => tutoPasse();
+// Le dernier mot : Ko-fi s'ouvre comme « Soutiens les devs ».
+T.addEventListener('click', (ev) => { if (ev.target.closest?.('.tkofi')) invoke('open_link', { name: 'kofi' }); });
 addEventListener('resize', () => tutoPlace());
 
 // ---------- habillage, ouverture, fermeture ----------
+/** Le cadre artistique de la barre (cadre.js) : il suit sa taille. */
+const habit = habilleur($('#barre'), artCadre);
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => habit.pose()).observe($('#barre'));
 function habille() {
   const root = $('#root');
   setLang(e.S.lang);
   document.documentElement.lang = e.S.lang === 'us' ? 'en' : e.S.lang;
-  const lk = applyLook(root, e.S, { menu: true });
+  // Le mode edition a son apparence propre (de base : Wraeclast, Obsidienne, cadre artistique), sinon celle de tous.
+  const V = view(e.S, 'edition');
+  const lk = applyLook(root, V, { menu: true });
+  // La transparence de son apparence : le fond de la barre et son cadre (le cadre artistique suit --calpha, voir edition.css).
+  const barre = $('#barre');
+  barre.style.setProperty('--alpha', (V.alpha ?? 100) / 100);
+  barre.style.setProperty('--calpha', (V.calpha ?? 100) / 100);
   document.body.classList.toggle('lightwin', lk.light); document.body.classList.toggle('halo', !!lk.halo);
+  // Le cadre artistique habille la barre : ses ornements se posent autour, une fois sa taille connue.
+  habit.prepare(V, lk.frame === ART ? { panneau: true } : null);
+  requestAnimationFrame(() => habit.pose());
   root.style.setProperty('--orn-titre', artUrl('ornements/feuille-aldine.svg'));
   affichage();
   for (const x of document.querySelectorAll('[data-t]')) x.textContent = t(`ed.${x.dataset.t}`);
@@ -846,17 +941,14 @@ function ouvre(data) {
 
 // Le contenu du jeu suit la partie : les panneaux de l'edition montrent ce que le joueur a en jeu.
 listen('snapshot', (ev) => { vrai = ev.payload; if (e) raconte(); });
-// Start + Select a la manette : comme Echap, on sort (avec la question si quelque chose n'est pas enregistre).
-listen('edition-pad', (ev) => {
-  if (ev.payload === 'back') { rond(); return; }
-  if (visite) { tutoGeste('edit'); return; }
-  if (edit && !demande()) quitte();
-});
-// Les raccourcis pressés pendant l'edition (clavier lu par l'application, L3 + R3) : seul le tutoriel s'en sert.
+// ○ (B) a la manette : comme Echap.
+listen('edition-pad', (ev) => { if (ev.payload === 'back') rond(); else if (['left', 'right', 'up', 'down'].includes(ev.payload)) tutoChoix(); });
+// Les raccourcis pressés pendant l'edition (clavier lu par l'application, L3 + R3 court ou long) : seul le tutoriel s'en sert.
 listen('edition-touche', (ev) => { if (visite) tutoGeste(ev.payload); });
 /** ○ (B) a la manette : comme Echap. Ce qui est ouvert se ferme d'abord (question, choix d'un raccourci, liste) ; sinon on sort. Jamais pendant le tutoriel. */
 function rond() {
-  if (!edit || visite) return;
+  if (visite) { tutoRetour(); return; }
+  if (!edit) return;
   if (demande()) { question(false); window.focus(); return; }
   if (POPG.classList.contains('on')) { fermeGrille(); return; }
   for (const f of [carte?.f, fiche?.f]) {

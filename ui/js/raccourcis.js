@@ -3,7 +3,8 @@
 // Memes regles que l'application (src-tauri/src/settings.rs : key_code, pad_combo).
 
 export const CLAVIER = ['edit', 'hide'];
-export const MANETTE = ['padEdit', 'padHide'];
+/** A la manette, une seule combinaison : appui court, le menu radial ; appui long, masquer. */
+export const MANETTE = ['padHide'];
 /** Les boutons qu'une combinaison peut prendre, dans l'ordre de l'application. */
 export const BOUTONS = ['START', 'BACK', 'L3', 'R3', 'LB', 'RB', 'LT', 'RT', 'A', 'B', 'X', 'Y', 'UP', 'DOWN', 'LEFT', 'RIGHT'];
 const NOMMEES = { Insert: 'INSERT', Delete: 'DELETE', Home: 'HOME', End: 'END', PageUp: 'PAGEUP', PageDown: 'PAGEDOWN', Pause: 'PAUSE', ScrollLock: 'SCROLLLOCK' };

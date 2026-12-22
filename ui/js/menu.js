@@ -48,7 +48,7 @@ const noFx = (v) => !v.fx;
 const noVoice = (v) => !v.voice;
 /** Langues de la voix ; « auto » suit la langue de l'application. */
 export const VOICE_LANGS = [['auto', 'opt.auto'], ['fr', 'vlang.fr'], ['us', 'vlang.us']];
-/** Le conteur en francais : la femme (par defaut) ou l'homme. */
+/** En francais, chaque type de voix : la femme ou l'homme. */
 export const VOICE_GENRES = [['f', 'vgenre.f'], ['h', 'vgenre.h']];
 /** Reglages de la voix : grises dans une langue sans lecture. */
 const F = (it) => Object.assign(it, { voix: true });
@@ -74,6 +74,7 @@ export const VOIX = [
   ['vtown', 'opt.vtown', []],
   ['vbonus', 'opt.vbonus', [['first', 'vq.part.first'], ['back', 'vq.part.back'], ['choice', 'vq.part.choice']]],
   ['vadvice', 'opt.vadvice', [['survive', 'vq.part.survive'], ['behind2', 'vq.part.behind2', true], ['behind1', 'vq.part.behind1', true], ['ahead', 'vq.part.ahead', true]]],
+  ['vbuild', 'opt.vbuild', [['palier', 'vq.palier'], ['keystone', 'vq.keystone'], ['skills', 'vq.skills'], ['ascend', 'vq.ascend']]],
 ];
 /** Regles de repetition d'un sujet. */
 export const REPETER = ['never', 'some', 'always'];
@@ -133,8 +134,10 @@ export const MENU = [
   ['tab.sound', [
     G('voix', 'h.voice'), ['voicenote'], F(['sw', 'voice', 'opt.voice']),
     D(['seg', 'vlang', VOICE_LANGS, 'opt.vlang', 'opt.vlang.sub'], noVoice, 'why.voice'),
-    Object.assign(D(['seg', 'vgenre', VOICE_GENRES, 'opt.vgenre', 'opt.vgenre.sub'], noVoice, 'why.voice'), { si: (v) => voiceLang(v) === 'fr' }),
-    F(D(['vvol'], noVoice, 'why.voice')),
+    // Le volume de chaque voix : la conteuse et le conteur (chaque lecture est deja ramenee au meme niveau percu).
+    F(D(['vvols'], noVoice, 'why.voice')),
+    // La vitesse de chaque voix (en francais seulement) : 1x est la vitesse de base de cette voix.
+    Object.assign(F(D(['vrates'], noVoice, 'why.voice')), { si: (v) => voiceLang(v) === 'fr' }),
     PLUS('voice.what'), F(D(['voixquoi'], noVoice, 'why.voice')),
     G('sons', 'h.sounds'), ['range', 'svol', 'opt.svol', 0, 100, 5, '%', 'opt.svol.sub'], PLUS('h.evsounds'), ['evtable'],
   ]],
@@ -174,7 +177,7 @@ export const FICHE_MEDIA = {
   vol: ['range', 'media.vol', 'media.volume', 0, 100, 5, '%', 'media.volume.sub'],
   mini: ['sw', 'media.mini', 'media.minibar'],
   // la petite fleche replie ou deplie dans ce sens : le bord oppose reste fixe
-  up: ['seg', 'media.up', [[false, 'media.up.down'], [true, 'media.up.up']], 'media.unfold'],
+  up: ['seg', 'media.up', [[true, 'media.up.up'], [false, 'media.up.down']], 'media.unfold'],
 };
 
 /** Le menu tel qu'il est montre : tout, range dans ses groupes repliables. */
@@ -196,8 +199,8 @@ export const CHECK_ROWS = [];
 const PATHS = {
   seg: (it) => [it[1]], sw: (it) => [it[1]], range: (it) => [it[1]], color: (it) => [it[1]],
   delpanel: () => ['panels'], contenus: () => ['secs', 'order'], mediaquoi: () => ['media.url'], raccourcis: () => ['keys'],
-  voixquoi: () => ['voff', 'vahead', ...VOIX.flatMap(([cat]) => [cat, `vrep.${cat}`])],
-  themes: () => ['theme', 'bg', 'frame', 'accent', 'plain'], bgs: () => ['bg'], frames: () => ['frame'], artinv: () => ['artHaut', 'artBas'], flags: () => ['lang'], vvol: () => ['vvol'],
+  voixquoi: () => ['voff', 'vahead', ...VOIX.flatMap(([cat]) => [cat, `vrep.${cat}`, `vg.${cat}`])], vrates: () => ['vrate.f', 'vrate.h'],
+  themes: () => ['theme', 'bg', 'frame', 'accent', 'plain'], bgs: () => ['bg'], frames: () => ['frame'], artinv: () => ['artHaut', 'artBas'], flags: () => ['lang'], vvols: () => ['vvol.f', 'vvol.h'],
   evtable: () => EVENTS.flatMap((k) => [`ev.${k}`, `evs.${k}`]),
 };
 const KEYS = {
@@ -211,21 +214,22 @@ const KEYS = {
   delpanel: () => ['panel.name', 'panel.remove', 'btn.confirm'],
   mediaquoi: () => ['media.url.yt', 'media.url.tw', 'media.url.pc', 'media.pick', 'media.sp.note'],
   contenus: () => [...Object.values(SECS).flat(), 'h.content', 'sec.up', 'sec.down', 'sec.last', 'panel.in', 'panel.only'],
-  voixquoi: () => ['vq.n', 'vq.rep', 'vq.min', ...REPETER.map((r) => `vq.${r}`), 'vq.oubli', 'vq.oubli.sub', 'vq.oubli.go', 'vq.oubli.ok',
+  voixquoi: () => ['vq.n', 'vq.rep', 'vq.min', 'vq.ex', 'voix.stop', ...VOICE_GENRES.map(([, l]) => l), ...REPETER.map((r) => `vq.${r}`), 'vq.oubli', 'vq.oubli.sub', 'vq.oubli.go', 'vq.oubli.ok',
     ...VOIX.flatMap(([cat, label, parts]) => [label, ...REPETER.map((r) => `vq.${cat}.${r}`), ...parts.flatMap(([, name, sub]) => (sub ? [name, `${name}.sub`] : [name]))])],
   themes: () => THEMES.flatMap(([v]) => [`theme.${v}`, `theme.${v}.sub`]),
   bgs: () => BGS.map((b) => `bg.${b}`),
   artinv: () => ['art.inv'],
   frames: () => FRAME_NAMES.map((f) => `frame.${f}`),
   evtable: () => [...EVENTS.map((k) => `ev.${k}`), ...EVO.map((o) => o[1]), ...EVS.map((s) => `snd.${s}`), 'col.event', 'col.screen', 'col.sound', 'snd.play', 'why.nosound'],
-  vvol: () => ['opt.vvol', 'voice.sample'],
+  vvols: () => ['opt.vvol.f', 'opt.vvol.h', 'vvol.ex.f', 'vvol.ex.h', 'voix.stop'],
+  vrates: () => ['opt.vrate.f', 'opt.vrate.h', 'vrate.def'],
   checks: () => CHECK_ROWS.flatMap(([, , label]) => [label, `${label}.sub`]), padinfo: () => ['pad.none', 'pad.ps', 'pad.xbox', ...PAD_KEYS.map(([, k]) => k)], helpplace: () => ['opt.hplace', 'opt.hplace.go', 'f.aide', 'f.aide.del', 'f.moment', 'opt.hgame', 'opt.hctl', 'btn.confirm'],
   links: () => LINKS.map(([n]) => `link.${n}`),
   tuto: () => ['tuto.again'],
   credits: () => ['credits', 'credits.fontin'],
   kofi: () => ['kofi.p', 'kofi.go'],
   voicenote: () => ['voice.hint', 'voice.ok'],
-  raccourcis: () => ['keys.edit', 'keys.hide', 'keys.padEdit', 'keys.padHide', 'keys.on', 'keys.off', 'keys.press', 'keys.presspad', 'keys.wait', 'keys.waitpad', 'keys.click', 'keys.clickpad', 'keys.bad', 'keys.dup', 'keys.back'],
+  raccourcis: () => ['keys.edit', 'keys.hide', 'keys.padHide', 'keys.on', 'keys.off', 'keys.press', 'keys.presspad', 'keys.wait', 'keys.waitpad', 'keys.click', 'keys.clickpad', 'keys.bad', 'keys.dup', 'keys.back'],
 };
 
 const FICHES = [...Object.values(FICHE), ...Object.values(FICHE_AIDE), ...Object.values(FICHE_MEDIA)];

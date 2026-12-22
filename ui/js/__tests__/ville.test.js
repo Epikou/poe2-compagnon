@@ -67,7 +67,7 @@ describe('import : le lien poe.ninja d\'abord', () => {
 
 describe('touches de manette et soutien', () => {
   it('toutes les touches, dont L3 + R3, avec les symboles de la manette', () => {
-    expect(PAD_KEYS.map(([keys]) => keys.join('+'))).toEqual(['back+start', 'lr', 'ok', 'no', 'l3+r3']);
+    expect(PAD_KEYS.map(([keys]) => keys.join('+'))).toEqual(['l3+r3', 'lr', 'ok', 'no', 'l3+r3']);
     expect(padKeysHtml('ps')).toContain('L3');
     expect(padKeysHtml('xbox')).toContain('RS');
     for (const l of ['us', 'es', 'fr']) for (const [, k] of PAD_KEYS) expect(DICTS[l][k], `${l} ${k}`).toBeTruthy();

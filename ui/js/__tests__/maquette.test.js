@@ -84,7 +84,7 @@ describe('la voix existe en francais et en anglais', () => {
   });
   it('chaque langue lit ses propres fichiers', () => {
     for (const lang of ['fr', 'us']) {
-      const C = { ...DEFAULTS, lang, vgenre: 'h' };
+      const C = { ...DEFAULTS, lang, vbuild: true };
       expect(voiceFor(['lore'], s, C, m)).toEqual(['z']);
       expect(newsIds(['palier'], C, m)).toEqual(['a']);
       expect(voiceFile('z', C)).toBe(`./voix/${lang}/z.ogg`);
@@ -92,7 +92,7 @@ describe('la voix existe en francais et en anglais', () => {
   });
   it('la langue de la voix se choisit a part ; sans choix, elle suit celle de l application', () => {
     expect(DEFAULTS.vlang).toBe('auto');
-    const file = (lang, vlang) => voiceFile('z', { ...DEFAULTS, lang, vlang, vgenre: 'h' }); // le conteur (homme) ; la conteuse : voix-genre.test.js
+    const file = (lang, vlang) => voiceFile('z', { ...DEFAULTS, lang, vlang }); // le recit : le conteur (homme) ; la conteuse : voix-genre.test.js
     expect(file('us', 'auto')).toBe('./voix/us/z.ogg');
     expect(file('fr', 'auto')).toBe('./voix/fr/z.ogg');
     expect(file('fr', 'us')).toBe('./voix/us/z.ogg');
