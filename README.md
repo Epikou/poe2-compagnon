@@ -1,166 +1,166 @@
 <p align="center">
-  <img src="images/en/banner.webp" alt="Compagnon POE2: a status bar and help panels shown on top of Path of Exile 2" width="100%">
+  <img src="images/banniere.webp" alt="Compagnon POE2 : le verdict sur un objet copié, les repères d'une zone et le livre Guide ouvert" width="100%">
 </p>
 
 <p align="center">
-  <a href="https://github.com/Epikou/poe2-compagnon/releases/latest"><img src="https://img.shields.io/github/v/release/Epikou/poe2-compagnon?label=version&color=e0b86c&style=for-the-badge" alt="Latest version"></a>
-  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-605d58?style=for-the-badge" alt="Windows 10 and 11">
-  <img src="https://img.shields.io/badge/languages-EN%20%C2%B7%20FR%20%C2%B7%20ES-605d58?style=for-the-badge" alt="English, French, Spanish">
+  <a href="https://github.com/Epikou/poe2-compagnon/releases/latest"><img src="https://img.shields.io/github/v/release/Epikou/poe2-compagnon?label=version&color=e0b86c&style=for-the-badge" alt="Dernière version"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-605d58?style=for-the-badge" alt="Windows 10 et 11">
+  <img src="https://img.shields.io/badge/langues-FR%20%C2%B7%20EN%20%C2%B7%20ES-605d58?style=for-the-badge" alt="Français, anglais, espagnol">
 </p>
 
 <h3 align="center">
-  <a href="https://github.com/Epikou/poe2-compagnon/releases/latest">Download the latest version</a>
+  <a href="https://github.com/Epikou/poe2-compagnon/releases/latest">Télécharger la dernière version</a>
 </h3>
 
-<p align="center"><b>English</b> · <a href="README.fr.md">Français</a></p>
+<p align="center"><b>Français</b> · <a href="README.en.md">English</a></p>
 
-Compagnon POE2 ("companion" in French) is an overlay for **Path of Exile 2**. It tells you what matters at the right moment: where you stand, what not to miss in the zone, what to take next in your build, and what the story is about. It is made for a first run through the campaign, without taking your eyes off the game.
+Le Compagnon POE2 s'affiche par-dessus **Path of Exile 2** et te dit l'essentiel au bon moment : où tu en es, ce qu'il ne faut pas rater dans la zone, quoi prendre dans ton build, et ce que raconte l'histoire. Il est pensé pour une première traversée de la campagne, sans quitter le jeu des yeux.
 
-## 1. An item drops: Ctrl + C, and you know
+## 1. Un objet tombe : Ctrl + C, et tu sais
 
-Hover the item in the game, press **Ctrl + C** (or **L3** on a controller). The companion compares it with what you wear and answers at a glance: **equip it**, **leave it**, or **your call**.
+Survole l'objet dans le jeu, appuie sur **Ctrl + C** (ou **L3** à la manette). Le Compagnon le compare à ce que tu portes et répond en un coup d'œil : **équipe-le**, **laisse**, ou **à toi de juger**.
 
-<p align="center"><img src="images/en/copy.webp" alt="Animation: Ctrl + C on an item, the companion answers Equip it, +210% damage, then Equip it in the game now" width="720"></p>
+<p align="center"><img src="images/copie.webp" alt="Animation : Ctrl + C sur un objet, le Compagnon répond Équipe-le, +210 % de dégâts, puis Équipe-le en jeu maintenant" width="720"></p>
 
-- The gap in **damage per second**, **resistances** and **item rarity** is given in numbers.
-- Damage follows the rules of **Path of Building**, the community's reference: against a monster of your level in the campaign, against an endgame boss in maps.
-- An item your class cannot wear is flagged right away.
-- For a ring, both slots are compared side by side.
-- Effects of a unique that the calculation cannot put a number on are listed, not hidden.
+- L'écart de **dégâts par seconde**, de **résistances** et de **rareté des objets** est chiffré.
+- Les dégâts suivent les règles de **Path of Building**, la référence de la communauté : contre un monstre de ton niveau en campagne, contre un boss de fin de jeu en cartes.
+- Un objet que ta classe ne peut pas porter est signalé tout de suite.
+- Pour une bague, les deux emplacements sont comparés côte à côte.
+- Les effets d'un unique que le calcul ne sait pas chiffrer sont listés, pas cachés.
 
-## 2. At each level: what to take, which passive to place
+## 2. À chaque niveau : quoi prendre, quel talent placer
 
-You level up: a message tells you **what to take now** (flask, weapon, gem) and **how many passive points to place**. The points to take are your build's, highlighted in the game's own planner. No guide open on the side.
+Tu montes de niveau : un message te dit **ce qu'il faut prendre maintenant** (flacon, arme, gemme) et **combien de talents placer**. Les points à prendre sont ceux de ton build, surlignés dans le planificateur du jeu. Pas de guide ouvert à côté.
 
-<p align="center"><img src="images/en/talent.webp" alt="Two companion messages: at level 4, take the medium life flask; then 2 points, place your passives" width="720"></p>
+<p align="center"><img src="images/talent.webp" alt="Deux messages du Compagnon : au niveau 4, prends le flacon de vie moyen ; puis 2 points, place tes talents" width="720"></p>
 
-## 3. Don't miss
+## 3. À ne pas rater
 
-In each zone, what you would regret missing: **permanent bonuses**, hidden bosses, useful items, good spots for experience or gold. The companion warns you on arrival, and reminds you of a permanent bonus left behind.
+Dans chaque zone, ce qu'on regrette d'avoir manqué : **bonus permanents**, boss cachés, objets utiles, bonnes zones d'expérience ou d'or. Le Compagnon te prévient en arrivant, et te rappelle un bonus permanent laissé derrière toi.
 
-<p align="center"><img src="images/en/dont-miss.webp" alt="The markers of a zone: an optional boss that gives 2 points, a side zone not to miss, a hidden vendor" width="520"></p>
+<p align="center"><img src="images/a-ne-pas-rater.webp" alt="Les repères d'une zone : un boss facultatif qui donne 2 points, une zone annexe à ne pas manquer, une marchande cachée" width="520"></p>
 
-## 4. The story, told and read aloud
+## 4. L'histoire, racontée et lue à voix haute
 
-The story of the game as you go, **read aloud**, with nothing spoiled in advance. Skipped a dialogue too quickly? In the Guide, *My story* keeps the summary of each finished act, to read or listen to again with one press.
+L'histoire du jeu au fil de tes pas, **lue à voix haute**, sans rien dévoiler à l'avance. Un dialogue passé trop vite ? Dans le Guide, *Mon histoire* garde le résumé de chaque acte terminé, à relire ou à réécouter d'un seul appui.
 
-<p align="center"><img src="images/en/story.webp" alt="The My story page: the summary of an act with its play button" width="100%"></p>
+<p align="center"><img src="images/histoire.webp" alt="La page Mon histoire : le résumé d'un acte avec son bouton de lecture" width="100%"></p>
 
-## And also
+## Et aussi
 
 | | |
 |---|---|
-| **The Guide** | A book that opens on top of the game, with a controller or a mouse: where you stand, bosses, your gear, currencies, gems, "I am stuck", the endgame. |
-| **Level and zone** | Your level against the zone's, so you know whether you are ahead or behind. |
-| **Advice** | A word when you keep dying in the same place or move on too fast. |
-| **Music** | A player for YouTube, Twitch, your files or Spotify, without touching the game's sound. |
+| **Le Guide** | Un livre qui s'ouvre par-dessus le jeu, à la manette comme à la souris : où tu en es, boss, ton équipement, monnaies, gemmes, « Je suis bloqué », fin de jeu. |
+| **Niveau et zone** | Ton niveau face à celui de la zone, pour savoir si tu es en avance ou en retard. |
+| **Conseil** | Un mot quand tu meurs souvent au même endroit ou que tu avances trop vite. |
+| **Musique** | Un lecteur pour YouTube, Twitch, tes fichiers ou Spotify, sans toucher au son du jeu. |
 
-## Make it yours
+## À ton goût
 
-A discreet bar, one large panel, or several panels placed wherever you like. Six themes, textures, shaded backgrounds like the game's quest tracker, frames including one sculpted in stone and gold, your own colours, and **Fontin**, the game's own font. Each panel can also have **its own look**.
+Une barre discrète, un grand panneau, ou plusieurs panneaux placés où tu veux. Six thèmes, des textures, des fonds en ombre comme ceux des quêtes du jeu, des cadres dont un sculpté en pierre et or, tes propres couleurs, et la police **Fontin**, celle du jeu. Chaque panneau peut aussi avoir **sa propre apparence**.
 
-The **edit mode** (through the **radial menu**: **F2**, or **L3 + R3** on a controller; or the companion's yellow icon) brings everything together: place and resize each element on top of the game, with a grid and snapping, and every setting in tabs. Town and maps each have their own layout, and so do **controller** and **mouse and keyboard**: the companion follows the last device you touch, just like the game. On first launch, everything is sized for your screen, and a **tutorial** shows you the essentials, step by step.
+Le **mode édition** (par le **menu radial** : touche **F2** ou **L3 + R3** à la manette ; ou l'icône jaune du compagnon) réunit tout : placer et agrandir chaque élément par-dessus le jeu, avec une grille et une accroche, et tous les réglages en onglets. La ville et les maps ont chacune leur disposition, tout comme **la manette** et **le clavier-souris** : le compagnon suit le dernier appareil que tu touches, comme le jeu. Au premier lancement, tout est calculé pour la taille de ton écran, et un **tutoriel** te montre l'essentiel, pas à pas.
 
-<p align="center"><img src="images/en/themes.webp" alt="The same panel in four themes: Exile, Reliquary, Vaal and Frost" width="100%"></p>
+<p align="center"><img src="images/themes.webp" alt="Le même panneau dans quatre thèmes : Reliquaire, Givre, Vaal et Exilé" width="100%"></p>
 
-## Your characters, your build
+## Tes personnages, ton build
 
-- Each character keeps **its own build** and, if you want, **its own settings**.
-- On first launch, no build is loaded: the tutorial offers to load one (you can skip it).
-- A build is included for **each of the 10 classes**, summarised from a public guide and credited to its author.
-- Already have one? Paste your character's **poe.ninja** link (or a **Path of Building** code) in the *Characters* tab.
+- Chaque personnage garde **son build** et, si tu veux, **ses propres réglages**.
+- Au premier lancement, aucun build n'est chargé : le tutoriel te propose d'en charger un (tu peux passer).
+- Un build est fourni pour **chacune des 10 classes**, résumé d'un guide public et crédité à son auteur.
+- Tu as déjà le tien ? Colle le lien de ton personnage **poe.ninja** (ou un code **Path of Building**) dans l'onglet *Personnages*.
 
-<p align="center"><img src="images/en/settings.webp" alt="The settings: character list and appearance options" width="100%"></p>
+<p align="center"><img src="images/reglages.webp" alt="Les réglages dans le Guide : le choix du personnage et de son build, et l'apparence du livre" width="100%"></p>
 
 
 
-## Your music while you play
+## Ta musique en jouant
 
-A **media player** sits wherever you like: a **YouTube** playlist, a **Twitch** channel, a music folder from your PC, or a remote for **Spotify**. Change the link on the fly, fold it with one click, and it remembers one spot in town and one in maps. The game's sound stays yours: the companion never touches it.
+Un **lecteur multimédia** se pose où tu veux : une playlist **YouTube**, une chaîne **Twitch**, un dossier de musiques de ton PC, ou une télécommande pour **Spotify**. Tu changes de lien à la volée, tu le replies d'un clic, et il retient une place en ville et une en map. Le son du jeu, lui, reste à toi : le compagnon n'y touche jamais.
 
 ## Installation
 
-1. Download **`Compagnon-POE2_…_x64-setup.exe`** from the [latest release](https://github.com/Epikou/poe2-compagnon/releases/latest).
-2. Run it. Windows may show "Windows protected your PC", because the program has no paid certificate: click *More info*, then *Run anyway*.
-3. Start the game in **Windowed Fullscreen** or **Windowed** mode (in Fullscreen, it minimises as soon as the companion opens). The companion finds the game's log and guides you from there.
+1. Télécharge **`Compagnon-POE2_…_x64-setup.exe`** depuis la [dernière version](https://github.com/Epikou/poe2-compagnon/releases/latest).
+2. Lance-le. Windows peut afficher « Windows a protégé votre ordinateur », car le programme n'a pas de certificat payant : clique sur *Informations complémentaires*, puis *Exécuter quand même*.
+3. Démarre le jeu en **plein écran fenêtré** ou en **fenêtré** (en plein écran, il se réduit dès que le compagnon s'ouvre). Le compagnon trouve le journal du jeu et te guide pour la suite.
 
-Later updates take one click, from the *About* tab.
+Les mises à jour suivantes se font d'un clic, depuis l'onglet *À propos*.
 
-## Shortcuts
+## Raccourcis
 
-| Keyboard | Controller | Action |
+| Clavier | Manette | Action |
 |---|---|---|
-| **F2** | **L3 + R3**, short press | Open the radial menu: hide, edit mode, *Play*, or a thank-you to the devs (Ko-fi) |
-| **F3** | **L3 + R3**, long press | Show or hide the companion |
+| **F2** | **L3 + R3**, appui court | Ouvrir le menu radial : masquer, mode édition, *Play*, ou un merci aux devs (Ko-fi) |
+| **F3** | **L3 + R3**, appui long | Afficher ou masquer le compagnon |
 
-Each shortcut can be changed or turned off in the edit mode, *Panels* tab, *Shortcuts* group.
+Chaque raccourci se change ou se coupe dans le mode édition, onglet *Panneaux*, groupe *Raccourcis*.
 
-## With a controller
+## À la manette
 
-A short press on **L3 + R3** (or **F2** on the keyboard) opens a **radial menu**: *Hide*, *Edit mode* (selected by default), *Play* (move from ▶ button to ▶ button to hear the panels' voices, and drive the media player), and at the bottom a *Thanks* thumb, which opens the devs' Ko-fi page. The game does not get the controller while it is open. On the keyboard: arrows choose, Enter confirms, Esc returns to the game; a click works too.
+Un appui court sur **L3 + R3** (ou **F2** au clavier) ouvre un **menu radial** : *Masquer*, *Mode édition* (choisi d'office), *Play* (passer de bouton ▶ en bouton ▶ pour écouter les voix des panneaux, et piloter le lecteur multimédia), et en bas un pouce *Merci*, qui ouvre la page Ko-fi des devs. Le jeu ne reçoit plus la manette tant qu'il est ouvert. Au clavier : les flèches choisissent, Entrée valide, Échap revient au jeu ; un clic marche aussi.
 
-| Buttons | Action |
+| Boutons | Action |
 |---|---|
-| **D-pad or left stick** | Choose in the radial menu; in *Play* mode, move from ▶ button to ▶ button and onto the player's controls |
-| **A / ✕** and **B / ○** | Confirm (start or stop the voice), return to the game |
-| **L2 / R2** and **L1 / R1** | Change panel, change tab |
+| **Croix ou stick gauche** | Choisir dans le menu radial ; en mode *Play*, passer de bouton ▶ en bouton ▶ et sur les commandes du lecteur |
+| **A / ✕** et **B / ○** | Valider (lancer ou arrêter la voix), revenir au jeu |
+| **L2 / R2** et **L1 / R1** | Changer de panneau, changer d'onglet |
 
-Xbox and PlayStation controllers (DualShock 4, DualSense). This is brand new: let me know if yours does not respond.
+Manettes Xbox et PlayStation (DualShock 4, DualSense). C'est tout nouveau : dis-moi si la tienne ne réagit pas.
 
-## What it does not do
+## Ce qu'il ne fait pas
 
-- It reads the game's `Client.txt` log, read-only, and the game's sound settings file, which it never writes to.
-- It does not read game memory, does not modify any game file and **never plays for you**.
-- When you load a build, it adds its own file to the Build Planner folder that the game reads in your Documents, so the game can highlight the points. The other files in that folder are left alone.
-- To tell keyboard from controller, it only checks whether a few game keys are pressed: nothing is recorded.
-- To compare an item, it reads the clipboard **once**, when you press the copy key. On a controller, your press on **L3** sends a single Ctrl + C to the game: one press, one copy, never in a loop.
-- It never touches the game's sound.
-- It asks for no account and no password. Your data stays on your computer.
+- Il lit le journal `Client.txt` du jeu, en lecture seule, et le fichier des réglages de son du jeu, sans jamais l'écrire.
+- Il ne lit pas la mémoire du jeu, ne modifie aucun de ses fichiers et **ne joue jamais à ta place**.
+- Quand tu charges un build, il ajoute son propre fichier dans le dossier du planificateur que le jeu lit dans tes Documents, pour que le jeu surligne les points. Il ne touche pas aux autres fichiers de ce dossier.
+- Pour savoir si tu joues au clavier ou à la manette, il regarde seulement si quelques touches de jeu sont appuyées : rien n'est enregistré.
+- Pour comparer un objet, il lit le presse-papiers **une fois**, quand tu appuies sur la touche de copie. À la manette, ton appui sur **L3** envoie un seul Ctrl + C au jeu : un appui, une copie, jamais en boucle.
+- Il ne touche jamais au son du jeu.
+- Il ne demande ni compte ni mot de passe. Tes données restent sur ton ordinateur.
 
-Since the log does not say everything, you are the one who tells it which character you are playing and which points you have already allocated.
+Comme le journal ne dit pas tout, c'est toi qui indiques le personnage que tu joues et les points que tu as déjà placés.
 
-## Known limits
+## Limites connues
 
-- Skill and passive point names are in English only.
-- Edit mode settings are made with the mouse.
-- Item comparison does not count your passive tree or your gems yet: it compares two items, it is not your real damage.
-- The voice exists in English and French (female or male narrator in French, picked in *Sound & voice*), not in Spanish.
-- The builds included for the Mercenary and the Huntress have no passive point order.
+- Les noms de compétences et de points passifs sont en anglais.
+- Les réglages du mode édition se font à la souris.
+- La comparaison d'objets ne compte pas encore ton arbre de talents ni tes gemmes : elle compare deux objets, elle ne donne pas tes dégâts réels.
+- La voix existe en français (conteuse ou conteur, au choix dans *Sons et voix*) et en anglais, pas en espagnol.
+- Les builds fournis pour le Mercenaire et la Chasseresse n'ont pas d'ordre de points passifs.
 
-A problem, an idea? [Open an issue](https://github.com/Epikou/poe2-compagnon/issues).
+Un problème, une idée ? [Ouvre un ticket](https://github.com/Epikou/poe2-compagnon/issues).
 
 ## Licence
 
-Compagnon POE2 is free to download and use. Its source code is not published here. You may not redistribute, modify or resell the program: see [`LICENSE`](LICENSE). Third-party parts keep their own licence.
+Le Compagnon POE2 se télécharge et s'utilise gratuitement. Son code source n'est pas publié ici. Tu ne peux ni le redistribuer, ni le modifier, ni le revendre : voir [`LICENSE`](LICENSE). Les éléments d'autres auteurs gardent leur propre licence.
 
-## Credits
+## Crédits
 
-- **Campaign data and gem levels**: [Exile-UI](https://github.com/Lailloken/Exile-UI), by Lailloken (MIT licence).
-- **Passive tree and damage rules**: Path of Building Community project (PoE2), MIT licence, © 2016 David Gowor.
-- **Textures and ornaments**: Poly Haven, The Metropolitan Museum of Art, Openclipart (CC0).
-- **Fonts**: Fontin © Jos Buivenga ([exljbris](https://www.exljbris.com)), included with the author's permission; Cinzel, Source Sans 3, Spectral (SIL Open Font License).
-- **Class portraits**: © Grinding Gear Games.
+- **Données de campagne et niveaux des gemmes** : [Exile-UI](https://github.com/Lailloken/Exile-UI), par Lailloken (licence MIT).
+- **Arbre passif et règles de calcul des dégâts** : projet Path of Building Community (PoE2), licence MIT, © 2016 David Gowor.
+- **Textures et ornements** : Poly Haven, The Metropolitan Museum of Art, Openclipart (CC0).
+- **Polices** : Fontin © Jos Buivenga ([exljbris](https://www.exljbris.com)), embarquée avec la permission de l'auteur ; Cinzel, Source Sans 3, Spectral (SIL Open Font License).
+- **Portraits des classes** : © Grinding Gear Games.
 
 <details>
-<summary><b>Authors of the included builds</b></summary>
+<summary><b>Auteurs des builds fournis</b></summary>
 
-| Class | Guide | Author |
+| Classe | Guide | Auteur |
 |---|---|---|
-| Huntress | [\[1.0\] CaptainLance9's Spirit Walker Beast Master](https://mobalytics.gg/poe-2/builds/spirit-walker-beast-master) | CaptainLance9 |
-| Druid | [\[1.0\] Shaman BEAR Druid Build - League Starter to Endgame](https://mobalytics.gg/poe-2/builds/bear-druid-build-league-starter-to-endgame) | Ronarray |
-| Duelist | [\[1.0\] Cyclone / Charged Slash - Master At Arms Duelist Build - League Starter to Endgame](https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter) | Ronarray |
-| Sorceress | [\[1.0\] SPARK COMET Stormweaver – Complete League Starter Guide (Level 1 to Endgame)](https://mobalytics.gg/poe-2/builds/animeprincess-stormweaver-sorc-league-starter) | animeprincess |
-| Warrior | [\[1.0\] Behemoth - Aftershock/Armour Stacking Titan](https://mobalytics.gg/poe-2/builds/carnarius-behemoth-aftershock-armour-stacking-titan) | Carnarius |
-| Mercenary | [\[0.5.5\] Grenades Gemling League Starter (Level 1 to Endgame)](https://mobalytics.gg/poe-2/builds/deadrabbit-grenades-gemling-league-starter) | DEADRABB1T |
-| Monk | [\[1.0\] Chayula Chaos Dagger Master of Shades](https://mobalytics.gg/poe-2/builds/chaos-dagger-chayula-shade-master) | CaptainLance9 |
-| Shadow | [\[1.0\] Shadow leveling Guide by Fubgun](https://mobalytics.gg/poe-2/builds/shadow-league-starter-leveling-guide) | Fubgun |
-| Ranger | [\[1.0\] Ice Shot Deadeye Leveling Guide by Fubgun](https://mobalytics.gg/poe-2/builds/ice-shot-deadeye-leveling-guide) | Fubgun |
-| Witch | [FASTEST 1.0 Infernalist SPD LEVELING 1-35-70+ Paths](https://mobalytics.gg/poe-2/builds/god-slayer-minions-mattjestic) | Mattjestic MultiGaming |
+| Chasseresse | [\[1.0\] CaptainLance9's Spirit Walker Beast Master](https://mobalytics.gg/poe-2/builds/spirit-walker-beast-master) | CaptainLance9 |
+| Druide | [\[1.0\] Shaman BEAR Druid Build - League Starter to Endgame](https://mobalytics.gg/poe-2/builds/bear-druid-build-league-starter-to-endgame) | Ronarray |
+| Duelliste | [\[1.0\] Cyclone / Charged Slash - Master At Arms Duelist Build - League Starter to Endgame](https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter) | Ronarray |
+| Magicienne | [\[1.0\] SPARK COMET Stormweaver – Complete League Starter Guide (Level 1 to Endgame)](https://mobalytics.gg/poe-2/builds/animeprincess-stormweaver-sorc-league-starter) | animeprincess |
+| Guerrier | [\[1.0\] Behemoth - Aftershock/Armour Stacking Titan](https://mobalytics.gg/poe-2/builds/carnarius-behemoth-aftershock-armour-stacking-titan) | Carnarius |
+| Mercenaire | [\[0.5.5\] Grenades Gemling League Starter (Level 1 to Endgame)](https://mobalytics.gg/poe-2/builds/deadrabbit-grenades-gemling-league-starter) | DEADRABB1T |
+| Moine | [\[1.0\] Chayula Chaos Dagger Master of Shades](https://mobalytics.gg/poe-2/builds/chaos-dagger-chayula-shade-master) | CaptainLance9 |
+| Ombre | [\[1.0\] Shadow leveling Guide by Fubgun](https://mobalytics.gg/poe-2/builds/shadow-league-starter-leveling-guide) | Fubgun |
+| Rôdeuse | [\[1.0\] Ice Shot Deadeye Leveling Guide by Fubgun](https://mobalytics.gg/poe-2/builds/ice-shot-deadeye-leveling-guide) | Fubgun |
+| Sorcière | [FASTEST 1.0 Infernalist SPD LEVELING 1-35-70+ Paths](https://mobalytics.gg/poe-2/builds/god-slayer-minions-mattjestic) | Mattjestic MultiGaming |
 
 </details>
 
-The full list is in [`CREDITS.md`](CREDITS.md) and in the app, in the *About* tab. Licence texts: [`LICENCES-TIERCES.md`](LICENCES-TIERCES.md).
+La liste complète est dans [`CREDITS.md`](CREDITS.md) et dans l'application, onglet *À propos*. Textes des licences : [`LICENCES-TIERCES.md`](LICENCES-TIERCES.md).
 
 ---
 
-<sub>Path of Exile 2 is a trademark of Grinding Gear Games. This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</sub>
+<sub>Path of Exile 2 est une marque de Grinding Gear Games. This product isn't affiliated with or endorsed by Grinding Gear Games in any way. (Ce projet n'est ni affilié à Grinding Gear Games ni approuvé par eux.)</sub>
