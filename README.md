@@ -59,7 +59,7 @@ L'histoire du jeu au fil de tes pas, **lue à voix haute**, sans rien dévoiler 
 
 Une barre discrète, un grand panneau, ou plusieurs panneaux placés où tu veux. Six thèmes, des textures, des fonds en ombre comme ceux des quêtes du jeu, des cadres dont un sculpté en pierre et or, tes propres couleurs, et la police **Fontin**, celle du jeu. Chaque panneau peut aussi avoir **sa propre apparence**.
 
-Le **mode édition** (par le **menu radial** : touche **F2** ou **L3 + R3** à la manette ; ou l'icône jaune du compagnon) réunit tout : placer et agrandir chaque élément par-dessus le jeu, avec une grille et une accroche, et tous les réglages en onglets. La ville et les maps ont chacune leur disposition, tout comme **la manette** et **le clavier-souris** : le compagnon suit le dernier appareil que tu touches, comme le jeu. Au premier lancement, tout est calculé pour la taille de ton écran, et un **tutoriel** te montre l'essentiel, pas à pas.
+Le **mode édition** (par le **menu rond** : touche **F2**, ou **L3 + R3** à la manette ; ou l'icône jaune du compagnon) sert à placer et agrandir chaque élément par-dessus le jeu, avec une grille et une accroche, à la souris comme à la manette. Les réglages, eux, sont dans le Guide, chapitre *Réglages*. La ville et les maps ont chacune leur disposition, tout comme **la manette** et **le clavier-souris** : le compagnon suit le dernier appareil que tu touches, comme le jeu. Au premier lancement, tout est calculé pour la taille de ton écran, et un **tutoriel** te montre l'essentiel.
 
 <p align="center"><img src="images/themes.webp" alt="Le même panneau dans quatre thèmes : Reliquaire, Givre, Vaal et Exilé" width="100%"></p>
 
@@ -68,7 +68,7 @@ Le **mode édition** (par le **menu radial** : touche **F2** ou **L3 + R3** à l
 - Chaque personnage garde **son build** et, si tu veux, **ses propres réglages**.
 - Au premier lancement, aucun build n'est chargé : le tutoriel te propose d'en charger un (tu peux passer).
 - Un build est fourni pour **chacune des 10 classes**, résumé d'un guide public et crédité à son auteur.
-- Tu as déjà le tien ? Colle le lien de ton personnage **poe.ninja** (ou un code **Path of Building**) dans l'onglet *Personnages*.
+- Tu as déjà le tien ? Colle le lien de ton personnage **poe.ninja** (ou un code **Path of Building**) dans le Guide, *Réglages*, page *Personnages*.
 
 <p align="center"><img src="images/reglages.webp" alt="Les réglages dans le Guide : le choix du personnage et de son build, et l'apparence du livre" width="100%"></p>
 
@@ -84,28 +84,43 @@ Un **lecteur multimédia** se pose où tu veux : une playlist **YouTube**, une c
 2. Lance-le. Windows peut afficher « Windows a protégé votre ordinateur », car le programme n'a pas de certificat payant : clique sur *Informations complémentaires*, puis *Exécuter quand même*.
 3. Démarre le jeu en **plein écran fenêtré** ou en **fenêtré** (en plein écran, il se réduit dès que le compagnon s'ouvre). Le compagnon trouve le journal du jeu et te guide pour la suite.
 
-Les mises à jour suivantes se font d'un clic, depuis l'onglet *À propos*.
+Les mises à jour suivantes se font d'un clic : le compagnon les propose tout seul, et tu peux les chercher dans le Guide, *Réglages*, page *Tutoriel et à propos*.
 
 ## Raccourcis
 
 | Clavier | Manette | Action |
 |---|---|---|
-| **F2** | **L3 + R3**, appui court | Ouvrir le menu radial : masquer, mode édition, *Play*, ou un merci aux devs (Ko-fi) |
+| **Ctrl + C** sur un objet | **L3** sur un objet | Comparer l'objet à ce que tu portes |
+| **F2** | **L3 + R3**, appui court | Ouvrir le menu rond |
 | **F3** | **L3 + R3**, appui long | Afficher ou masquer le compagnon |
 
-Chaque raccourci se change ou se coupe dans le mode édition, onglet *Panneaux*, groupe *Raccourcis*.
+Les raccourcis se changent dans le Guide, *Réglages*, page *Touches*.
+
+## Le menu rond
+
+**F2**, ou un appui court sur **L3 + R3**, ouvre un menu en cercle :
+
+| Où | Choix | Ce qu'il fait |
+|---|---|---|
+| En haut, choisi d'office | **Guide** | Ouvrir le livre |
+| À gauche | **Masquer** | Cacher tout le compagnon, ou le remontrer |
+| En bas | **Mode édition** | Déplacer et régler les panneaux |
+| À droite, à la manette | **Navigation** | Piloter les panneaux à la manette : passer de bouton ▶ en bouton ▶ pour écouter les voix, et commander le lecteur de musique |
+| À droite | **Merci** | Ouvrir la page Ko-fi des créateurs |
+
+Le jeu ne reçoit plus la manette tant que le menu est ouvert. Au clavier : les flèches choisissent, Entrée valide, Échap revient au jeu ; un clic marche aussi.
 
 ## À la manette
 
-Un appui court sur **L3 + R3** (ou **F2** au clavier) ouvre un **menu radial** : *Masquer*, *Mode édition* (choisi d'office), *Play* (passer de bouton ▶ en bouton ▶ pour écouter les voix des panneaux, et piloter le lecteur multimédia), et en bas un pouce *Merci*, qui ouvre la page Ko-fi des devs. Le jeu ne reçoit plus la manette tant qu'il est ouvert. Au clavier : les flèches choisissent, Entrée valide, Échap revient au jeu ; un clic marche aussi.
-
 | Boutons | Action |
 |---|---|
-| **Croix ou stick gauche** | Choisir dans le menu radial ; en mode *Play*, passer de bouton ▶ en bouton ▶ et sur les commandes du lecteur |
-| **A / ✕** et **B / ○** | Valider (lancer ou arrêter la voix), revenir au jeu |
-| **L2 / R2** et **L1 / R1** | Changer de panneau, changer d'onglet |
+| **Croix ou stick gauche** | Choisir dans le menu rond, se déplacer dans le Guide et dans les panneaux |
+| **A / ✕** | Valider, lancer ou arrêter une voix |
+| **B / ○** | Revenir au jeu |
+| **L2 / R2** | Dans le Guide, changer de chapitre |
+| **L1 / R1** | Dans le Guide, changer de page |
 
-Manettes Xbox et PlayStation (DualShock 4, DualSense). C'est tout nouveau : dis-moi si la tienne ne réagit pas.
+Manettes Xbox et PlayStation (DualShock 4, DualSense). Dis-moi si la tienne ne réagit pas.
 
 ## Ce qu'il ne fait pas
 
@@ -122,10 +137,8 @@ Comme le journal ne dit pas tout, c'est toi qui indiques le personnage que tu jo
 ## Limites connues
 
 - Les noms de compétences et de points passifs sont en anglais.
-- Les réglages du mode édition se font à la souris.
 - La comparaison d'objets ne compte pas encore ton arbre de talents ni tes gemmes : elle compare deux objets, elle ne donne pas tes dégâts réels.
-- La voix existe en français (conteuse ou conteur, au choix dans *Sons et voix*) et en anglais, pas en espagnol.
-- Les builds fournis pour le Mercenaire et la Chasseresse n'ont pas d'ordre de points passifs.
+- La voix existe en français (Ronan raconte l'histoire, Ysée donne les astuces) et en anglais, pas en espagnol.
 
 Un problème, une idée ? [Ouvre un ticket](https://github.com/Epikou/poe2-compagnon/issues).
 

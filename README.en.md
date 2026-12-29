@@ -59,7 +59,7 @@ The story of the game as you go, **read aloud**, with nothing spoiled in advance
 
 A discreet bar, one large panel, or several panels placed wherever you like. Six themes, textures, shaded backgrounds like the game's quest tracker, frames including one sculpted in stone and gold, your own colours, and **Fontin**, the game's own font. Each panel can also have **its own look**.
 
-The **edit mode** (through the **radial menu**: **F2**, or **L3 + R3** on a controller; or the companion's yellow icon) brings everything together: place and resize each element on top of the game, with a grid and snapping, and every setting in tabs. Town and maps each have their own layout, and so do **controller** and **mouse and keyboard**: the companion follows the last device you touch, just like the game. On first launch, everything is sized for your screen, and a **tutorial** shows you the essentials, step by step.
+The **edit mode** (through the **round menu**: **F2**, or **L3 + R3** on a controller; or the companion's yellow icon) is where you place and resize each element on top of the game, with a grid and snapping, with a mouse or a controller. The settings themselves are in the Guide, *Settings* chapter. Town and maps each have their own layout, and so do **controller** and **mouse and keyboard**: the companion follows the last device you touch, just like the game. On first launch, everything is sized for your screen, and a **tutorial** shows you the essentials.
 
 <p align="center"><img src="images/en/themes.webp" alt="The same panel in four themes: Reliquary, Frost, Vaal and Exile" width="100%"></p>
 
@@ -68,7 +68,7 @@ The **edit mode** (through the **radial menu**: **F2**, or **L3 + R3** on a cont
 - Each character keeps **its own build** and, if you want, **its own settings**.
 - On first launch, no build is loaded: the tutorial offers to load one (you can skip it).
 - A build is included for **each of the 10 classes**, summarised from a public guide and credited to its author.
-- Already have one? Paste your character's **poe.ninja** link (or a **Path of Building** code) in the *Characters* tab.
+- Already have one? Paste your character's **poe.ninja** link (or a **Path of Building** code) in the Guide, *Settings*, *Characters* page.
 
 <p align="center"><img src="images/en/settings.webp" alt="The settings in the Guide: choosing the character and its build, and the look of the book" width="100%"></p>
 
@@ -84,28 +84,43 @@ A **media player** sits wherever you like: a **YouTube** playlist, a **Twitch** 
 2. Run it. Windows may show "Windows protected your PC", because the program has no paid certificate: click *More info*, then *Run anyway*.
 3. Start the game in **Windowed Fullscreen** or **Windowed** mode (in Fullscreen, it minimises as soon as the companion opens). The companion finds the game's log and guides you from there.
 
-Later updates take one click, from the *About* tab.
+Later updates take one click: the companion offers them by itself, and you can look for one in the Guide, *Settings*, *Tutorial and about* page.
 
 ## Shortcuts
 
 | Keyboard | Controller | Action |
 |---|---|---|
-| **F2** | **L3 + R3**, short press | Open the radial menu: hide, edit mode, *Play*, or a thank-you to the devs (Ko-fi) |
+| **Ctrl + C** on an item | **L3** on an item | Compare the item with what you wear |
+| **F2** | **L3 + R3**, short press | Open the round menu |
 | **F3** | **L3 + R3**, long press | Show or hide the companion |
 
-Each shortcut can be changed or turned off in the edit mode, *Panels* tab, *Shortcuts* group.
+Shortcuts can be changed in the Guide, *Settings*, *Keys* page.
+
+## The round menu
+
+**F2**, or a short press on **L3 + R3**, opens a ring menu:
+
+| Where | Choice | What it does |
+|---|---|---|
+| Top, selected by default | **Guide** | Open the book |
+| Left | **Hide** | Hide the whole companion, or show it again |
+| Bottom | **Edit mode** | Move and set up the panels |
+| Right, on a controller | **Navigation** | Drive the panels with the controller: move from ▶ button to ▶ button to hear the voices, and control the music player |
+| Right | **Thanks** | Open the creators' Ko-fi page |
+
+The game no longer receives the controller while the menu is open. On the keyboard: arrows choose, Enter confirms, Escape returns to the game; a click works too.
 
 ## With a controller
 
-A short press on **L3 + R3** (or **F2** on the keyboard) opens a **radial menu**: *Hide*, *Edit mode* (selected by default), *Play* (move from ▶ button to ▶ button to hear the panels' voices, and drive the media player), and at the bottom a *Thanks* thumb, which opens the devs' Ko-fi page. The game does not get the controller while it is open. On the keyboard: arrows choose, Enter confirms, Esc returns to the game; a click works too.
-
 | Buttons | Action |
 |---|---|
-| **D-pad or left stick** | Choose in the radial menu; in *Play* mode, move from ▶ button to ▶ button and onto the player's controls |
-| **A / ✕** and **B / ○** | Confirm (start or stop the voice), return to the game |
-| **L2 / R2** and **L1 / R1** | Change panel, change tab |
+| **D-pad or left stick** | Choose in the round menu, move around the Guide and the panels |
+| **A / ✕** | Confirm, start or stop a voice |
+| **B / ○** | Return to the game |
+| **L2 / R2** | In the Guide, change chapter |
+| **L1 / R1** | In the Guide, change page |
 
-Xbox and PlayStation controllers (DualShock 4, DualSense). This is brand new: let me know if yours does not respond.
+Xbox and PlayStation controllers (DualShock 4, DualSense). Let me know if yours does not respond.
 
 ## What it does not do
 
@@ -122,10 +137,8 @@ Since the log does not say everything, you are the one who tells it which charac
 ## Known limits
 
 - Skill and passive point names are in English only.
-- Edit mode settings are made with the mouse.
 - Item comparison does not count your passive tree or your gems yet: it compares two items, it is not your real damage.
-- The voice exists in English and French (female or male narrator in French, picked in *Sound & voice*), not in Spanish.
-- The builds included for the Mercenary and the Huntress have no passive point order.
+- The voice exists in French (Ronan tells the story, Ysée gives the tips) and in English, not in Spanish.
 
 A problem, an idea? [Open an issue](https://github.com/Epikou/poe2-compagnon/issues).
 
