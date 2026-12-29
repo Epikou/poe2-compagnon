@@ -30,7 +30,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Path of Building Community, PoE2 (arbre passif / passive tree)
+## Path of Building Community, PoE2 (arbre passif, règles de calcul des dégâts / passive tree, damage rules)
 
 https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2
 

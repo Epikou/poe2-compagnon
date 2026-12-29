@@ -16,17 +16,44 @@
 
 Compagnon POE2 ("companion" in French) is an overlay for **Path of Exile 2**. It tells you what matters at the right moment: where you stand, what not to miss in the zone, what to take next in your build, and what the story is about. It is made for a first run through the campaign, without taking your eyes off the game.
 
-## What it does
+## 1. An item drops: Ctrl + C, and you know
+
+Hover the item in the game, press **Ctrl + C** (or **L3** on a controller). The companion compares it with what you wear and answers at a glance: **equip it**, **leave it**, or **your call**.
+
+<p align="center"><img src="images/en/copy.webp" alt="Animation: Ctrl + C on an item, the companion answers Equip it, +210% damage, then Equip it in the game now" width="720"></p>
+
+- The gap in **damage per second**, **resistances** and **item rarity** is given in numbers.
+- Damage follows the rules of **Path of Building**, the community's reference: against a monster of your level in the campaign, against an endgame boss in maps.
+- An item your class cannot wear is flagged right away.
+- For a ring, both slots are compared side by side.
+- Effects of a unique that the calculation cannot put a number on are listed, not hidden.
+
+## 2. At each level: what to take, which passive to place
+
+You level up: a message tells you **what to take now** (flask, weapon, gem) and **how many passive points to place**. The points to take are your build's, highlighted in the game's own planner. No guide open on the side.
+
+<p align="center"><img src="images/en/talent.webp" alt="Two companion messages: at level 4, take the medium life flask; then 2 points, place your passives" width="720"></p>
+
+## 3. Don't miss
+
+In each zone, what you would regret missing: **permanent bonuses**, hidden bosses, useful items, good spots for experience or gold. The companion warns you on arrival, and reminds you of a permanent bonus left behind.
+
+<p align="center"><img src="images/en/dont-miss.webp" alt="The markers of a zone: an optional boss that gives 2 points, a side zone not to miss, a hidden vendor" width="520"></p>
+
+## 4. The story, told and read aloud
+
+The story of the game as you go, **read aloud**, with nothing spoiled in advance. Skipped a dialogue too quickly? In the Guide, *My story* keeps the summary of each finished act, to read or listen to again with one press.
+
+<p align="center"><img src="images/en/story.webp" alt="The My story page: the summary of an act with its play button" width="100%"></p>
+
+## And also
 
 | | |
 |---|---|
+| **The Guide** | A book that opens on top of the game, with a controller or a mouse: where you stand, bosses, your gear, currencies, gems, "I am stuck", the endgame. |
 | **Level and zone** | Your level against the zone's, so you know whether you are ahead or behind. |
-| **Don't miss** | 94 markers across acts 1 to 4: permanent bonuses, hidden bosses, useful items, good spots for experience or gold. |
-| **Build step** | The skill to take, as soon as your level allows it. One click on ✓ moves on to the next. |
-| **Passive points** | The next point to allocate, in your build's order. |
-| **Ascendancy** | The next ascendancy point to place, once a trial is completed. |
 | **Advice** | A word when you keep dying in the same place or move on too fast. |
-| **Story** | The story of acts 1 to 4, told as you go and **read aloud** in English or French. Nothing is spoiled in advance. |
+| **Music** | A player for YouTube, Twitch, your files or Spotify, without touching the game's sound. |
 
 ## Make it yours
 
@@ -45,11 +72,7 @@ The **edit mode** (through the **radial menu**: **F2**, or **L3 + R3** on a cont
 
 <p align="center"><img src="images/en/settings.webp" alt="The settings: character list and appearance options" width="100%"></p>
 
-## The story, whenever you want
 
-Skipped a dialogue too quickly? Your whole adventure stays there to read or listen to again, chapter by chapter or act by act.
-
-<p align="center"><img src="images/en/story.webp" alt="The story window, with a play button for each chapter" width="430"></p>
 
 ## Your music while you play
 
@@ -86,10 +109,11 @@ Xbox and PlayStation controllers (DualShock 4, DualSense). This is brand new: le
 
 ## What it does not do
 
-- It **only reads the game's `Client.txt` log**, read-only.
+- It reads the game's `Client.txt` log, read-only, and the game's sound settings file, which it never writes to.
 - It does not read game memory, does not modify any game file and **never plays for you**.
 - When you load a build, it adds its own file to the Build Planner folder that the game reads in your Documents, so the game can highlight the points. The other files in that folder are left alone.
-- To tell keyboard from controller, it only checks whether a few game keys are pressed (Space, WASD, ZQSD, A, E, Q): nothing is recorded, nothing is sent to the game.
+- To tell keyboard from controller, it only checks whether a few game keys are pressed: nothing is recorded.
+- To compare an item, it reads the clipboard **once**, when you press the copy key. On a controller, your press on **L3** sends a single Ctrl + C to the game: one press, one copy, never in a loop.
 - It never touches the game's sound.
 - It asks for no account and no password. Your data stays on your computer.
 
@@ -99,7 +123,7 @@ Since the log does not say everything, you are the one who tells it which charac
 
 - Skill and passive point names are in English only.
 - Edit mode settings are made with the mouse.
-- The story and the markers stop at act 4 for now.
+- Item comparison does not count your passive tree or your gems yet: it compares two items, it is not your real damage.
 - The voice exists in English and French (female or male narrator in French, picked in *Sound & voice*), not in Spanish.
 - The builds included for the Mercenary and the Huntress have no passive point order.
 
@@ -112,7 +136,7 @@ Compagnon POE2 is free to download and use. Its source code is not published her
 ## Credits
 
 - **Campaign data and gem levels**: [Exile-UI](https://github.com/Lailloken/Exile-UI), by Lailloken (MIT licence).
-- **Passive tree**: Path of Building Community project (PoE2).
+- **Passive tree and damage rules**: Path of Building Community project (PoE2), MIT licence, © 2016 David Gowor.
 - **Textures and ornaments**: Poly Haven, The Metropolitan Museum of Art, Openclipart (CC0).
 - **Fonts**: Fontin © Jos Buivenga ([exljbris](https://www.exljbris.com)), included with the author's permission; Cinzel, Source Sans 3, Spectral (SIL Open Font License).
 - **Class portraits**: © Grinding Gear Games.

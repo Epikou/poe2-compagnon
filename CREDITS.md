@@ -18,7 +18,12 @@ Cinzel, Source Sans 3 et Spectral sont fournies avec le compagnon (SIL Open Font
 La police Fontin (petites capitales, romain, italique et gras), celle des quêtes du jeu, est fournie avec le compagnon et sert par défaut (Apparence › Texte › Police). Auteur : **Jos Buivenga (exljbris Font Foundry)**, https://www.exljbris.com/fontin.html ; conversion TrueType de Charles Dye. Fichiers repris tels quels de l'archive officielle `fontin2_pc.zip`, non modifiés. **Fontin © Jos Buivenga (exljbris) — embarquée avec la permission de l'auteur** (accord donné en décembre 2026, à condition de le mentionner) : https://www.exljbris.com. Licence d'origine : exljbris Free Font License (https://www.exljbris.com/eula.html), jointe dans `art/polices/LICENCE-fontin.txt` ; la police reste la propriété de Jos Buivenga.
 
 ## Jeu
-Path of Exile 2 est une marque de Grinding Gear Games. Ce compagnon n'est ni affilié à Grinding Gear Games ni approuvé par eux. Il ne lit que le journal `Client.txt` du jeu, en lecture seule.
+Path of Exile 2 est une marque de Grinding Gear Games. Ce compagnon n'est ni affilié à Grinding Gear Games ni approuvé par eux. Il lit le journal `Client.txt` du jeu et son fichier de réglages de son, en lecture seule, et le presse-papiers une fois quand tu copies un objet.
+
+## Calcul des dégâts
+Dégâts par seconde d'une attaque (précision et chances de toucher, critique, ordre des dégâts, armure de l'ennemi, vitesse, deux armes, carquois) : règles de calcul et tables par niveau reprises de **Path of Building Community (PoE2)**, version 0.28.1, licence MIT. Copyright (c) 2016 David Gowor, Path of Building Community. https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2
+
+Ces règles sont réécrites dans le compagnon : le moteur de Path of Building n'est pas embarqué. Les données du jeu (tables des monstres, attaques de base) appartiennent à Grinding Gear Games.
 
 ## Arbre passif
 Noms, effets et liaisons des points passifs : fichier de l'arbre du projet **Path of Building Community (PoE2)**, converti par `tools/convert_pob_tree.py`. Les données de l'arbre appartiennent à Grinding Gear Games.
