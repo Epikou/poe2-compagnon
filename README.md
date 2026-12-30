@@ -78,6 +78,8 @@ Le **mode édition** (par le **menu rond** : touche **F2**, ou **L3 + R3** à la
 
 Un **lecteur multimédia** se pose où tu veux : une playlist **YouTube**, une chaîne **Twitch**, un dossier de musiques de ton PC, ou une télécommande pour **Spotify**. Tu changes de lien à la volée, tu le replies d'un clic, et il retient une place en ville et une en map. Le son du jeu, lui, reste à toi : le compagnon n'y touche jamais.
 
+<p align="center"><img src="images/lecteur.webp" alt="Trois lecteurs côte à côte : une chaîne Twitch en direct, la télécommande Spotify et une playlist YouTube" width="100%"></p>
+
 ## Installation
 
 1. Télécharge **`Compagnon-POE2_…_x64-setup.exe`** depuis la [dernière version](https://github.com/Epikou/poe2-compagnon/releases/latest).

@@ -78,6 +78,8 @@ The **edit mode** (through the **round menu**: **F2**, or **L3 + R3** on a contr
 
 A **media player** sits wherever you like: a **YouTube** playlist, a **Twitch** channel, a music folder from your PC, or a remote for **Spotify**. Change the link on the fly, fold it with one click, and it remembers one spot in town and one in maps. The game's sound stays yours: the companion never touches it.
 
+<p align="center"><img src="images/en/player.webp" alt="Three players side by side: a live Twitch channel, the Spotify remote and a YouTube playlist" width="100%"></p>
+
 ## Installation
 
 1. Download **`Compagnon-POE2_…_x64-setup.exe`** from the [latest release](https://github.com/Epikou/poe2-compagnon/releases/latest).
